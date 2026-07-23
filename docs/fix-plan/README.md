@@ -69,7 +69,7 @@ they may have drifted.
 | [x] | BUILD-02 | Use catalog alias for parcelize plugin |
 | [x] | BUILD-03 | Remove hand-pinned androidx Compose artifacts from androidMain |
 | [x] | BUILD-04 | wearOs: delete ignored `composeOptions`, modernize `kotlinOptions`, fix BOM bypass |
-| [ ] | BUILD-05 | Prune ~10 unused version-catalog entries |
+| [x] | BUILD-05 | Prune ~10 unused version-catalog entries |
 | [ ] | BUILD-06 | gradle.properties: drop `kotlin.native.cacheKind=none`, add parallel |
 | [ ] | BUILD-07 | settings.gradle.kts: drop unused feature preview, scope JitPack repo |
 | [ ] | BUILD-08 | CI: temurin, Gradle caching, wrapper validation, iOS compile job |
