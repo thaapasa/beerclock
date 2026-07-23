@@ -1,7 +1,7 @@
 [versions]
 app-version-code = "23"
 app-version-name = "1.2.6"
-agp = "8.11.1"
+agp = "8.13.2"
 android-compileSdk = "36"
 # Oreo, required by Time.android.kt
 android-minSdk = "26"
