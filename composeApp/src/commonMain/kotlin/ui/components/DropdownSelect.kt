@@ -50,7 +50,7 @@ fun <T> DropdownSelect(
         )
         ExposedDropdownMenu(
             expanded = expanded,
-            modifier = Modifier.exposedDropdownSize(matchTextFieldWidth = true),
+            modifier = Modifier.exposedDropdownSize(),
             onDismissRequest = { expanded = false }
         )
         {

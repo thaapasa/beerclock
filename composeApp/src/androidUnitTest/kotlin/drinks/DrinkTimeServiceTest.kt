@@ -31,7 +31,7 @@ class DrinkTimeServiceTest {
         originalTz = TimeZone.getDefault()
         originalLocale = Locale.getDefault()
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Helsinki"))
-        Locale.setDefault(Locale("fi", "FI"))
+        Locale.setDefault(Locale.forLanguageTag("fi-FI"))
         startTestKoin()
     }
 
