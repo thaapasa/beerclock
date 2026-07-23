@@ -96,24 +96,30 @@ loop keeps running and the error is logged.
 
 ---
 
-## BUG-04 — `selectLatestDrinks` ordering is wrong
+## BUG-04 — `selectLatestDrinks` ordering is plan-dependent
 
-**Severity:** Medium — user-visible ("latest drinks" list not in recency order).
-**Effort:** Trivial.
+**Severity:** Low-medium (downgraded during fix — see note). **Effort:** Trivial.
 
 **Problem:** `composeApp/src/commonMain/sqldelight/fi/tuska/beerclock/database/DrinkRecord.sq:86-90`
-uses `SELECT DISTINCT producer, name, ... ORDER BY time DESC`. SQLite orders by an
-*arbitrary* row's `time` per distinct group, not the group's latest. Reproduced
-against sqlite3 during review: a drink drunk at t=100 and t=200 sorted *after* a
-drink drunk once at t=150. Consumed via `DrinkService.getLatestDrinks`
-(`drinks/DrinkService.kt:86-93`).
+used `SELECT DISTINCT producer, name, ... ORDER BY time DESC`. `time` is not in
+the select list, so which row's `time` orders a deduplicated group is not defined
+by SQL semantics — it depends on the query plan. Consumed via
+`DrinkService.getLatestDrinks` (`drinks/DrinkService.kt:86-93`).
 
-**Fix:** `GROUP BY producer, name, ... ORDER BY MAX(time) DESC` (keep the selected
-column set; SQLite allows bare columns functionally dependent on the group key —
-or select `MAX(time)` explicitly).
+**Severity note (2026-07-23):** the original review claimed a concrete
+misordering repro; re-verification with the real schema could NOT reproduce it —
+with the `drinkRecord_time` index present, SQLite (3.51, JVM and CLI) walks the
+index DESC and dedup keeps the latest row, producing correct order. The repro
+likely omitted the index. The hazard is real but latent: iOS platform SQLite
+versions or planner changes can silently change the order, since nothing in the
+query contract guarantees it.
 
-**Verify:** `./gradlew verifySqlDelightMigration`; manual: record drink A twice
-(old + new), drink B once in between → list shows A before B.
+**Fix (applied):** `GROUP BY producer, name, category, quantity_liters, abv,
+image ORDER BY MAX(time) DESC` — makes recency ordering contractual regardless
+of plan. Regression tests in
+`composeApp/src/androidUnitTest/kotlin/database/DrinkRecordQueriesTest.kt`
+(note: they passed even pre-fix on JVM SQLite; they pin the contract, they do
+not reproduce the original claim).
 
 ---
 

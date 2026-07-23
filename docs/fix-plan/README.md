@@ -24,7 +24,7 @@ they may have drifted.
 | [x] | BUG-01 | Four preferences persisted but never loaded | High, user-visible |
 | [ ] | BUG-02 | DB import/export copies live SQLite file under open connection | High, data loss risk |
 | [ ] | BUG-03 | Custom ViewModel scope has no SupervisorJob; `isActive` shadowing | High |
-| [ ] | BUG-04 | `selectLatestDrinks` ordering is wrong | Medium |
+| [x] | BUG-04 | `selectLatestDrinks` ordering is plan-dependent | Low-medium |
 | [ ] | BUG-05 | Hand-rolled Query flows: main-thread queries, throwing listener, silent drops | Medium (fixed by ARCH-03) |
 | [ ] | BUG-06 | Foreign-key pragma applied to one connection only | Medium (iOS) |
 | [ ] | BUG-07 | Day length hardcoded to 24 h — DST mismatch | Low |
