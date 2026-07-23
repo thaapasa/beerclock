@@ -175,6 +175,19 @@ internal class UserStore : KoinComponent {
                     PreferenceKeys.dynamicPalette,
                     defaults.dynamicPalette
                 ),
+                drivingLimitBac = store.getDouble(
+                    PreferenceKeys.drivingLimitBac,
+                    defaults.drivingLimitBac
+                ),
+                maxBac = store.getDouble(PreferenceKeys.maxBac, defaults.maxBac),
+                maxDailyUnits = store.getDouble(
+                    PreferenceKeys.maxDailyUnits,
+                    defaults.maxDailyUnits
+                ),
+                maxWeeklyUnits = store.getDouble(
+                    PreferenceKeys.maxWeeklyUnits,
+                    defaults.maxWeeklyUnits
+                ),
             )
         }
     }

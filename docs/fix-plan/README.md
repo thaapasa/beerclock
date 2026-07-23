@@ -21,7 +21,7 @@ they may have drifted.
 
 | Done | ID | Title | Severity |
 |------|----|-------|----------|
-| [ ] | BUG-01 | Four preferences persisted but never loaded | High, user-visible |
+| [x] | BUG-01 | Four preferences persisted but never loaded | High, user-visible |
 | [ ] | BUG-02 | DB import/export copies live SQLite file under open connection | High, data loss risk |
 | [ ] | BUG-03 | Custom ViewModel scope has no SupervisorJob; `isActive` shadowing | High |
 | [ ] | BUG-04 | `selectLatestDrinks` ordering is wrong | Medium |
