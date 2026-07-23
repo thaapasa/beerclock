@@ -70,13 +70,13 @@ they may have drifted.
 | [x] | BUILD-03 | Remove hand-pinned androidx Compose artifacts from androidMain |
 | [x] | BUILD-04 | wearOs: delete ignored `composeOptions`, modernize `kotlinOptions`, fix BOM bypass |
 | [x] | BUILD-05 | Prune ~10 unused version-catalog entries |
-| [ ] | BUILD-06 | gradle.properties: drop `kotlin.native.cacheKind=none`, add parallel |
-| [ ] | BUILD-07 | settings.gradle.kts: drop unused feature preview, scope JitPack repo |
-| [ ] | BUILD-08 | CI: temurin, Gradle caching, wrapper validation, iOS compile job |
+| [x] | BUILD-06 | gradle.properties: drop `kotlin.native.cacheKind=none`, add parallel |
+| [x] | BUILD-07 | settings.gradle.kts: drop unused feature preview, scope JitPack repo |
+| [x] | BUILD-08 | CI: temurin, Gradle caching, wrapper validation, iOS compile job |
 | [ ] | BUILD-09 | Decide iOS floor: deployment target 18.2 vs SQLite 3.30 dialect pin |
 | [ ] | BUILD-10 | Upgrade SQLDelight to 2.1.x; remove `stately-common` workaround |
 | [ ] | BUILD-11 | Sync iOS version numbers from version catalog |
-| [ ] | BUILD-12 | Delete leftover `composeApp/src/main/` and dead resources srcDir |
+| [x] | BUILD-12 | Delete leftover `composeApp/src/main/` and dead resources srcDir |
 | [ ] | BUILD-13 | Upgrade Kotlin / Compose Multiplatform / AGP / deps to latest |
 
 ### Tests — [testing.md](testing.md)
