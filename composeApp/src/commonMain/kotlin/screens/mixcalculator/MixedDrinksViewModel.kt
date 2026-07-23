@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
 private val logger = getLogger("MixedDrinksVM")
 
 class MixedDrinksViewModel(val navigator: Navigator) :
-    SnackbarViewModel(snackbar = SnackbarHostState()) {
+    SnackbarViewModel() {
     private val mixService = MixedDrinksService()
     private val times = DrinkTimeService()
     private val drinks = DrinkService()

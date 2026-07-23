@@ -60,7 +60,7 @@ data class NewDrinkSearchScreen(
 
         val query = vm.searchQuery
 
-        MainLayout(showTopBar = false, snackbarHostState = vm.snackbar) { innerPadding ->
+        MainLayout(showTopBar = false,) { innerPadding ->
             // For some reason the innerPadding is too much here
             Column(modifier = Modifier.fillMaxSize()) {
                 SearchBar(

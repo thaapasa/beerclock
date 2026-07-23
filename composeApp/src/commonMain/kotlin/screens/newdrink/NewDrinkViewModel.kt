@@ -58,7 +58,7 @@ class NewDrinkViewModel(
 
     init {
         // Navigate back when a new drink is successfully recorded
-        EventObserver(this).observeEventsOfType<DrinkRecordAddedEvent>(consumeEvent = false) {
+        EventObserver(this).observeEventsOfType<DrinkRecordAddedEvent> {
             navigator.pop()
         }
     }

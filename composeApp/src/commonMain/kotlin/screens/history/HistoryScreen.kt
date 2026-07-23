@@ -54,7 +54,6 @@ data class HistoryScreen(
         }
 
         MainLayout(showTopBar = false,
-            snackbarHostState = vm.snackbar,
             actionButton = {
                 AddDrinkToDateButton(date = vm.date)
             })

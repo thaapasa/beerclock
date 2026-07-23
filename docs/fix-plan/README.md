@@ -54,7 +54,7 @@ they may have drifted.
 | Done | ID | Title | Effort |
 |------|----|-------|--------|
 | [ ] | ARCH-01 | Adopt retained ViewModel story (fixes state loss on nav/rotation) | Large |
-| [ ] | ARCH-02 | Replace EventBus consume/replay choreography with app-level snackbar host | Medium |
+| [x] | ARCH-02 | Replace EventBus consume/replay choreography with app-level snackbar host | Medium |
 | [x] | ARCH-03 | Replace hand-rolled Query flows with SQLDelight coroutines-extensions | Small |
 | [ ] | ARCH-04 | Move service construction into Koin; constructor-inject | Medium |
 | [~] | ARCH-05 | Decouple domain value objects from Koin (calculators DONE; drink value objects remain) | Medium |

@@ -27,7 +27,6 @@ object SettingsScreen : ParcelableScreen {
         SubLayout(
             content = { innerPadding -> SettingsPage(innerPadding, snackbar = snackbar) },
             title = Strings.get().settings.title,
-            snackbarHostState = snackbar
         )
     }
 }

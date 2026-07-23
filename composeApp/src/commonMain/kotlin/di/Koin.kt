@@ -3,7 +3,9 @@ package fi.tuska.beerclock.di
 import fi.tuska.beerclock.database.BeerDatabase
 import fi.tuska.beerclock.database.DatabaseInfo
 import fi.tuska.beerclock.database.DbInfoQueries
+import fi.tuska.beerclock.events.DrinkEventNotifier
 import fi.tuska.beerclock.events.EventBus
+import fi.tuska.beerclock.ui.composables.SnackbarService
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.settings.UserStore
 import org.koin.core.context.startKoin
@@ -31,6 +33,8 @@ fun commonModule() = module {
         )
     }
     single(createdAtStart = true) { EventBus() }
+    single { SnackbarService() }
+    single(createdAtStart = true) { DrinkEventNotifier().also { it.start() } }
 }
 
 expect fun platformModule(): Module

@@ -19,20 +19,20 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
+import fi.tuska.beerclock.ui.composables.SnackbarService
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubLayout(
     title: String,
     showTopBar: Boolean = true,
-    snackbarHostState: SnackbarHostState? = null,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val strings = Strings.get()
     val navigator = LocalNavigator.currentOrThrow
     Scaffold(
-        snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
+        snackbarHost = { SnackbarHost(SnackbarService.get().hostState) },
         contentWindowInsets = WindowInsets.safeDrawing,
         topBar =
             {

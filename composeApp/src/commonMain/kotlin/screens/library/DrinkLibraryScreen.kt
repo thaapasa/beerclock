@@ -51,7 +51,6 @@ data class DrinkLibraryScreen(var initialCategory: Category?) : ParcelableScreen
                     AppIcon.ADD_CIRCLE.icon(tint = MaterialTheme.colorScheme.primary)
                 }
             },
-            snackbarHostState = vm.snackbar
         ) { innerPadding -> DrinkLibraryPage(innerPadding, vm) }
     }
 }
