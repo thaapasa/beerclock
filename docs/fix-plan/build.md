@@ -95,7 +95,7 @@ before deleting.
 - `composeApp/src/androidInstrumentedTest` (3 files, screen parcelization) is
   never executed in CI either — note or wire an emulator job if desired.
 
-## BUILD-09 — Decide iOS floor: deployment target vs SQLite dialect
+## BUILD-09 — iOS floor: embrace iOS 18 [DECIDED 2026-07-23]
 
 Contradiction: Xcode sets `IPHONEOS_DEPLOYMENT_TARGET = 18.2`
 (`iosApp/iosApp.xcodeproj/project.pbxproj:253` and siblings), but the SQLDelight
@@ -103,14 +103,11 @@ dialect is pinned to `sqlite-3-30-dialect` (`gradle/libs.versions.toml:81`) for
 "iOS 14.1 / SQLite 3.32.3" per CLAUDE.md — and BUG-09 shows the code already
 violates that floor anyway (`unixepoch()`).
 
-Decide one:
-- **(a) Embrace iOS 18 floor:** bump dialect to `sqlite-3-38-dialect`, update the
-  CLAUDE.md SQLite note and the comment at `drinks/DrinkOperations.kt:63-66`.
-  Resolves BUG-09 by making `unixepoch()` legal.
-- **(b) Support old devices:** lower `IPHONEOS_DEPLOYMENT_TARGET`, keep the 3.32
-  floor, fix BUG-09 by replacing `unixepoch()`.
-
-(a) is recommended — nothing suggests old-device support is a goal.
+**Decision (owner, 2026-07-23): embrace the iOS 18 floor.** Bump dialect to
+`sqlite-3-38-dialect`, keep deployment target 18.2, update the CLAUDE.md SQLite
+note and the comment at `drinks/DrinkOperations.kt:63-66`. Resolves BUG-09 by
+making `unixepoch()` legal — no SQL changes needed. Execute as part of BUILD-13
+(dialect availability may depend on SQLDelight version).
 
 ## BUILD-10 — Upgrade SQLDelight to 2.1.x; remove stately workaround
 
@@ -140,6 +137,39 @@ the docs. Android versionCode derivation reminder: `composeApp` = `code * 10`,
   Delete the line; verify resources still load on both platforms.
 - `composeApp/src/main/` contains only empty default `res/drawable` directories —
   delete the whole tree.
+
+## BUILD-13 — Upgrade Kotlin / Compose Multiplatform / AGP / dependencies to latest
+
+**Effort:** Large. **Do after:** TEST-00 + pinning tests exist (safety net),
+and after BUILD-01/03/04/05/06/07 (dead or hand-pinned config either breaks or
+confuses new tooling; smaller catalog = readable upgrade diff). **Includes:**
+the BUILD-09 floor decision and BUILD-10 (SQLDelight 2.1.x).
+
+Baseline at `133f95e` (see `gradle/libs.versions.toml` for exact values):
+Kotlin 2.2.x, Compose Multiplatform 1.8.2, SQLDelight 2.0.2, Voyager 1.0.1,
+AGP + androidx per catalog. CMP and Kotlin versions are coupled — when
+updating, check the compatibility notes linked in the repo `README.md`
+(CLAUDE.md instruction) and `diary/Troubleshooting.md` for known workarounds
+(JDK mismatch, cleaning, etc.).
+
+Approach:
+- Bump in stages, `./gradlew check` + Android install + iOS framework build
+  between stages: (1) AGP/androidx, (2) Kotlin + CMP together, (3) SQLDelight
+  → 2.1.x (then remove `stately-common`, BUILD-10), (4) the rest (Koin,
+  kotlinx-datetime — watch for its API breaks around `Instant`/`Clock` moving
+  to stdlib, coroutines, play-services-wearable, Wear Compose).
+- Voyager: stay on latest 1.x during this item. Migration off Voyager (if
+  ever) belongs to ARCH-01, not the version bump.
+- kapt/parcelize/compose-compiler plugin versions ride the Kotlin version.
+- iOS: after the bump, verify `iosApp` builds in Xcode and the framework links
+  (`kotlin.native.cacheKind=none` removal from BUILD-06 interacts here).
+- Wear: `wearOs` compiles against new AGP/Kotlin; keep `targetSdk = 34`
+  (BUILD-04 note) unless Wear OS requirements changed.
+- Update CLAUDE.md and this file's baseline note afterwards.
+
+**Verify:** `./gradlew check` + `verifySqlDelightMigration` green; app runs on
+Android emulator; iOS app builds and launches in simulator; wear app installs;
+pinning tests unchanged and green.
 
 ---
 

@@ -24,18 +24,28 @@ lifetime == composition lifetime:
   through screen constructor params (`screens/history/HistoryScreen.kt:38-39`,
   `screens/history/HistoryViewModel.kt:38-40`).
 
-**Options:**
-1. **Voyager `ScreenModel`** — stack-scoped retention (survives while screen is on
-   the back stack), minimal delta to current navigation. Add `voyager-screenmodel`
-   dependency (only `voyager-navigator` is present, `composeApp/build.gradle.kts:57`).
-   Caveat: Voyager 1.0.1 is in maintenance mode; this deepens Voyager coupling.
-2. **Multiplatform androidx `lifecycle-viewmodel`** — already a declared dependency
-   (`composeApp/build.gradle.kts:54`) but unused. `viewModelScope` fixes BUG-03 by
-   construction. Longer-term aligned if navigation later moves to JetBrains
-   androidx-navigation.
+**Decision (owner, 2026-07-23): multiplatform androidx `lifecycle-viewmodel`.**
+Already a declared dependency (`composeApp/build.gradle.kts:54`) but unused.
+`viewModelScope` (SupervisorJob + Main.immediate) fixes BUG-03 by construction.
+Aligns with an eventual move from maintenance-mode Voyager to JetBrains
+androidx-navigation — that migration is a separate, optional follow-up, not part
+of this item; Voyager stays for navigation itself.
 
-Either way: `rememberWithDispose` becomes unnecessary for VMs; the HistoryScreen
-constructor-param hack can be removed.
+Implementation notes:
+- Migrate custom `ViewModel` base to extend `androidx.lifecycle.ViewModel`;
+  replace VM `launch` on the custom scope with `viewModelScope.launch`;
+  `onDispose` becomes `onCleared`.
+- Retention scoping with Voyager still in place: instantiate via a
+  ViewModelStoreOwner tied to the screen (or keep `rememberWithDispose` as an
+  interim retention shim per screen until navigation migration) — resolve the
+  exact wiring when executing, post-upgrade (BUILD-13 first; library versions
+  affect the available APIs).
+- `rememberWithDispose` stays for non-VM disposables.
+- Rejected alternative (for the record): Voyager `ScreenModel` — smaller delta
+  but deepens coupling to a maintenance-mode library.
+
+The HistoryScreen constructor-param hack (gauge values smuggled through screen
+params) gets removed as part of this item.
 
 **Verify:** Switch tabs / rotate device — screen state (scroll position, loaded
 lists, gauges) survives without a DB reload.

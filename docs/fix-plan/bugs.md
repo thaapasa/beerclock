@@ -208,8 +208,9 @@ value follows burn-off line, not 0. (TEST-01/03 territory.)
 
 ## BUG-09 — `unixepoch()` breaks stated minimum-SQLite contract
 
-**Severity:** Low (currently masked). **Effort:** Trivial either way.
-**Gated by:** BUILD-09 (decide iOS floor first).
+**Severity:** Low (currently masked). **Effort:** Trivial.
+**Resolution decided:** BUILD-09 chose the iOS 18 floor (2026-07-23) — fix is
+option (a) below; no SQL changes needed.
 
 **Problem:** `DrinkLibrary.sq:53,61,83,88` and `MixedDrink.sq:5` use
 `unixepoch()`, added in SQLite 3.38. The dialect is pinned to `sqlite-3-30`

@@ -76,27 +76,71 @@ they may have drifted.
 | [ ] | BUILD-10 | Upgrade SQLDelight to 2.1.x; remove `stately-common` workaround |
 | [ ] | BUILD-11 | Sync iOS version numbers from version catalog |
 | [ ] | BUILD-12 | Delete leftover `composeApp/src/main/` and dead resources srcDir |
+| [ ] | BUILD-13 | Upgrade Kotlin / Compose Multiplatform / AGP / deps to latest |
 
 ### Tests — [testing.md](testing.md)
 
 | Done | ID | Title |
 |------|----|-------|
+| [ ] | TEST-00 | Test harness: JVM test deps, Koin bootstrap, in-memory DB helper |
 | [ ] | TEST-01 | Unit tests for BAC formulas and calculators |
 | [ ] | TEST-02 | Unit tests for DrinkTimeService / time boundary logic |
 | [ ] | TEST-03 | Unit tests for interpolation, smoothing, unit math |
+| [ ] | TEST-04 | Instrumented tests (manual, emulator): import/export, migrations, UI smoke |
 
-## Suggested order
+## Decisions (owner, 2026-07-23)
 
-1. **Quick, user-visible wins:** BUG-01, BUG-04, BUG-10, WEAR-03.
-2. **Stability layer:** BUG-03 (VM scope), then ARCH-03 (which subsumes BUG-05),
-   then BUG-06.
-3. **Data safety:** BUG-02 (import/export).
-4. **Wear correctness:** WEAR-01, WEAR-02, then WEAR-04.
-5. **Testability chain:** ARCH-05 → TEST-01/02/03 (tests need Koin decoupling
-   first), then ARCH-06 with tests as a safety net.
-6. **Larger refactors:** ARCH-01, ARCH-02, ARCH-04.
-7. **Build hygiene:** BUILD-xx items are independent and safe any time;
-   BUILD-09 gates BUG-09; BUILD-10 is prerequisite work for future version bumps.
+- **BUILD-09:** embrace iOS 18 floor — bump SQLDelight dialect to 3.38, keep
+  deployment target 18.2. Closes BUG-09 without SQL changes.
+- **ARCH-01:** multiplatform androidx `lifecycle-viewmodel`, not Voyager
+  `ScreenModel`. Voyager stays for navigation for now.
+- **TEST-04 scope:** instrumented tests for import/export (BUG-02), real-DB
+  migrations, and UI smoke flows. No Wear instrumented tests.
+- **Autonomous work scope:** agent works steps 1–3 below on a branch with its
+  own commits (one item or coherent group per commit, ID in message), then
+  stops for review before the version upgrade (step 4). Instrumented tests run
+  manually against the owner's emulator, never in CI.
+
+## Agreed order (decided 2026-07-23)
+
+Tests come first (safety net for everything after, including the version
+upgrade), build cleanup precedes the upgrade (dead config breaks or confuses
+new tooling), large refactors come last so they target post-upgrade APIs.
+
+1. **Test harness + pinning tests:** TEST-00, then failing tests for
+   BUG-01/04/07/08/10 plus the BAC fixture checks from TEST-01. Tests are pure
+   domain + in-memory SQLite, so they survive the upgrade unchanged. TEST-04
+   instrumented suites are written alongside the items they pin (BUG-02,
+   ARCH-01/02), not up front — but the UI smoke flows can start early.
+2. **Trivial bug fixes, test-first:** BUG-01, BUG-04, BUG-10, WEAR-03 — write
+   the failing test (where JVM-testable), fix, green.
+3. **Pre-upgrade build hygiene:** BUILD-01, BUILD-03 (mandatory before the
+   bump — pinned androidx artifacts skew against a new CMP version), BUILD-04,
+   BUILD-05, BUILD-06, BUILD-07, BUILD-08 (CI caching pays off during upgrade
+   iteration).
+4. **Version upgrade:** BUILD-13, including the BUILD-09 floor decision and
+   BUILD-10 (SQLDelight 2.1 removes the stately workaround). Check the
+   compatibility notes linked in the repo README and `diary/Troubleshooting.md`
+   for known build failure workarounds.
+5. **Stability layer:** BUG-03 (VM scope), ARCH-03 (subsumes BUG-05), BUG-06.
+6. **Data safety:** BUG-02 (import/export).
+7. **Wear correctness:** WEAR-01, WEAR-02, then WEAR-04.
+8. **Testability chain:** ARCH-05 (removes Koin bootstrap noise from tests) →
+   full TEST-01/02/03 → ARCH-06 with tests as a safety net.
+9. **Larger refactors:** ARCH-01 (direction decided: androidx
+   lifecycle-viewmodel; executed post-upgrade so it targets current APIs),
+   ARCH-02, ARCH-04. Write the TEST-04 UI smoke flows before starting these.
+
+Not on the critical path, any session can pick up: remaining BUG/WEAR/ARCH-08
+items.
+
+### Testability map (JVM, no emulator — decided 2026-07-23)
+
+CI-runnable regression tests are feasible for: BUG-01, BUG-03, BUG-04, BUG-05,
+BUG-07, BUG-08, BUG-10, BUG-11, BUG-14, WEAR-03, WEAR-04 (watch formula).
+Not JVM-testable (verify manually or by inspection): BUG-02 core file swap
+(extracted logic *is* testable), BUG-06 (iOS connection pooling), BUG-09,
+BUG-13, WEAR-01/02/05. Details in [testing.md](testing.md) under TEST-00.
 
 ## Review context
 
