@@ -40,8 +40,10 @@ cancellation rolls back, so the mid-operation-corruption class is gone by
 construction, and the composition-scoped coroutine is now harmless. Query
 listeners notified afterwards so open flows refresh. Implementation in
 `composeApp/src/androidMain/kotlin/database/DataBackup.kt`; instrumented
-tests (round-trip, newer-version rejection, rollback on failure) in
-`androidInstrumentedTest/kotlin/database/DataBackupTest.kt`.
+tests (round-trip, older-version migration, newer-version rejection, rollback
+on failure) in `androidInstrumentedTest/kotlin/database/DataBackupTest.kt`.
+Post-review fix: the migration open must execute a statement — the driver
+opens lazily, so a bare construct-and-close never ran the migrations.
 
 **Problem (import):** `ImportDataViewModel`
 (`composeApp/src/androidMain/kotlin/backup/data/ImportDataViewModel.kt:32`)

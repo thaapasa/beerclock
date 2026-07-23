@@ -381,6 +381,9 @@ object EnStrings : Strings {
 
         override val importDataMsgError = "There was an error importing the data, please try again"
 
+        override val importDataMsgTooNew =
+            "This backup was created with a newer version of the app. Update the app, then try again"
+
         override val importJAlcoMeterTitle = "Import data from jAlcoMeter"
         override val importJAlcoMeterDescriptions = listOf(
             "You can import data from jAlcoMeter into BeerClock. For this you need to first select 'Create backup' from jAlcometer settings, and then locate the created backup file.",

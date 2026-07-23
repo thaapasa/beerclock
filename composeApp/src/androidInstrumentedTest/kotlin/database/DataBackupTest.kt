@@ -88,6 +88,25 @@ class DataBackupTest : KoinComponent {
     }
 
     @Test
+    fun importMigratesBackupFromOlderAppVersion() {
+        val backup = File(context.cacheDir, "test-older.db")
+        try {
+            // Version-1 backup: drinkRecord lacks producer/rating/note, so the
+            // import only works if the migrations actually run on the file
+            seedVersion1Database(backup)
+
+            importDatabaseFromBackup(context, db, driver, backup)
+
+            val records = db.drinkRecordQueries.selectByTime(0, 100000).executeAsList()
+            assertEquals(1, records.size)
+            assertEquals("Migration Lager", records.first().name)
+            assertEquals(1L, countRows(driver, "drinkLibrary"))
+        } finally {
+            backup.delete()
+        }
+    }
+
+    @Test
     fun failedImportRollsBackWithoutDataLoss() {
         val backup = File(context.cacheDir, "test-broken.db")
         try {

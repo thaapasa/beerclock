@@ -152,6 +152,12 @@ with constructor injection; VMs receive them via constructor (Koin `get()` at th
 single composition-root point, or parameters from the screen). Reserve
 `KoinComponent` for true entry points.
 
+Also fold in: three services now build identical ad-hoc app-lifetime scopes
+(`CoroutineScope(SupervisorJob() + Dispatchers.X)`) — `ui/composables/SnackbarService.kt`,
+`events/DrinkEventNotifier.kt`, and the `wear/WearSyncService.kt` companion.
+Provide one application `CoroutineScope` from Koin and inject it, so app-lifetime
+work has a single owner.
+
 **Verify:** `./gradlew check`; grep shows `KoinComponent` only at entry points.
 
 ---

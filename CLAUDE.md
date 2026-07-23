@@ -10,8 +10,8 @@ companion app. Package root is `fi.tuska.beerclock`.
 
 Modules:
 
-- `composeApp` — the Kotlin Multiplatform app (targets: `androidTarget`, `iosX64`,
-  `iosArm64`, `iosSimulatorArm64`; iOS builds a static framework named `ComposeApp`)
+- `composeApp` — the Kotlin Multiplatform app (targets: `androidTarget`, `iosArm64`,
+  `iosSimulatorArm64`; iOS builds a static framework named `ComposeApp`)
 - `wearOs` — Android-only Wear OS companion app (plain Jetpack Compose, not KMP)
 - `iosApp` — Xcode project wrapping the shared framework; entry point is
   `iosApp/iosApp/iOSApp.swift`, which calls `KoinKt.doInitKoin()`

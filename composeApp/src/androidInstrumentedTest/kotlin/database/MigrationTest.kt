@@ -20,6 +20,53 @@ import kotlin.test.assertTrue
  * The version-1 DDL below is dumped from the committed schema snapshot
  * composeApp/src/commonMain/sqldelight/databases/1.db.
  */
+/**
+ * Creates an SQLite file at [dbFile] with the version-1 schema, seeded with
+ * one library drink and one drink record named 'Migration Lager'. Also used
+ * by [DataBackupTest] to simulate a backup from an older app version.
+ */
+fun seedVersion1Database(dbFile: File) {
+    dbFile.delete()
+    SQLiteDatabase.openOrCreateDatabase(dbFile.path, null).use { db ->
+        db.execSQL(
+            """CREATE TABLE drinkLibrary (
+              id INTEGER PRIMARY KEY NOT NULL,
+              name TEXT NOT NULL COLLATE NOCASE,
+              created INTEGER NOT NULL,
+              updated INTEGER NOT NULL,
+              category TEXT,
+              quantity_liters REAL NOT NULL,
+              abv REAL NOT NULL,
+              image TEXT NOT NULL,
+              drink_count INTEGER NOT NULL DEFAULT 0
+            )"""
+        )
+        db.execSQL(
+            """CREATE TABLE drinkRecord (
+              id INTEGER PRIMARY KEY NOT NULL,
+              import_id INTEGER UNIQUE,
+              time INTEGER NOT NULL,
+              name TEXT NOT NULL,
+              category TEXT,
+              quantity_liters REAL NOT NULL,
+              abv REAL NOT NULL,
+              image TEXT NOT NULL
+            )"""
+        )
+        db.execSQL("CREATE UNIQUE INDEX drinkLibrary_name_idx ON drinkLibrary(name)")
+        db.execSQL("CREATE INDEX drinkRecord_time ON drinkRecord(time)")
+        db.execSQL(
+            "INSERT INTO drinkLibrary(name, created, updated, quantity_liters, abv, image)" +
+                " VALUES ('Migration Lager', 100, 100, 0.33, 0.046, 'beer1')"
+        )
+        db.execSQL(
+            "INSERT INTO drinkRecord(time, name, quantity_liters, abv, image)" +
+                " VALUES (12345, 'Migration Lager', 0.33, 0.046, 'beer1')"
+        )
+        db.version = 1
+    }
+}
+
 class MigrationTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -27,45 +74,7 @@ class MigrationTest {
 
     @BeforeTest
     fun createVersion1DatabaseWithData() {
-        dbFile.delete()
-        SQLiteDatabase.openOrCreateDatabase(dbFile.path, null).use { db ->
-            db.execSQL(
-                """CREATE TABLE drinkLibrary (
-                  id INTEGER PRIMARY KEY NOT NULL,
-                  name TEXT NOT NULL COLLATE NOCASE,
-                  created INTEGER NOT NULL,
-                  updated INTEGER NOT NULL,
-                  category TEXT,
-                  quantity_liters REAL NOT NULL,
-                  abv REAL NOT NULL,
-                  image TEXT NOT NULL,
-                  drink_count INTEGER NOT NULL DEFAULT 0
-                )"""
-            )
-            db.execSQL(
-                """CREATE TABLE drinkRecord (
-                  id INTEGER PRIMARY KEY NOT NULL,
-                  import_id INTEGER UNIQUE,
-                  time INTEGER NOT NULL,
-                  name TEXT NOT NULL,
-                  category TEXT,
-                  quantity_liters REAL NOT NULL,
-                  abv REAL NOT NULL,
-                  image TEXT NOT NULL
-                )"""
-            )
-            db.execSQL("CREATE UNIQUE INDEX drinkLibrary_name_idx ON drinkLibrary(name)")
-            db.execSQL("CREATE INDEX drinkRecord_time ON drinkRecord(time)")
-            db.execSQL(
-                "INSERT INTO drinkLibrary(name, created, updated, quantity_liters, abv, image)" +
-                    " VALUES ('Migration Lager', 100, 100, 0.33, 0.046, 'beer1')"
-            )
-            db.execSQL(
-                "INSERT INTO drinkRecord(time, name, quantity_liters, abv, image)" +
-                    " VALUES (12345, 'Migration Lager', 0.33, 0.046, 'beer1')"
-            )
-            db.version = 1
-        }
+        seedVersion1Database(dbFile)
     }
 
     @AfterTest

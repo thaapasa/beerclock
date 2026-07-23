@@ -53,7 +53,7 @@ class ImportDataViewModel(
                 )
             } catch (e: BackupVersionTooNewException) {
                 logger.error("Backup is from a newer app version: ${e.message}")
-                showMessage(strings.settings.importDataMsgError)
+                showMessage(strings.settings.importDataMsgTooNew)
             } catch (e: Exception) {
                 logger.error("Error importing data file: ${e.stackTraceToString()}")
                 showMessage(strings.settings.importDataMsgError)

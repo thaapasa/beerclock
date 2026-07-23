@@ -64,13 +64,15 @@ fun importDatabaseFromBackup(context: Context, db: BeerDatabase, driver: SqlDriv
     }
     if (backupVersion < currentVersion) {
         logger.info("Migrating backup from schema $backupVersion to $currentVersion")
-        // Opening with the schema runs the standard migrations against the file
+        // Opening with the schema runs the standard migrations against the
+        // file. The driver opens its database lazily, so a statement must be
+        // executed to actually trigger the open (and thus the migrations).
         AndroidSqliteDriver(
             schema = BeerDatabase.Schema,
             context = context,
             name = source.absolutePath,
             factory = RequerySQLiteOpenHelperFactory(),
-        ).close()
+        ).use { it.executeQuery(null, "PRAGMA user_version", { QueryResult.Unit }, 0) }
     }
 
     driver.execute(null, "ATTACH DATABASE '${escapePath(source)}' AS import_src", 0)
