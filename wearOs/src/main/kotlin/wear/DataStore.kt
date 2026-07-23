@@ -34,10 +34,11 @@ fun CurrentBacStatus.Companion.flowCurrentState(context: Context): Flow<CurrentB
                 time = Instant.ofEpochMilli(preferences[UPDATE_TIME] ?: defaultTime),
                 dailyUnits = preferences[DAILY_UNITS] ?: 0.0,
                 dayEndTime = Instant.ofEpochMilli(preferences[DAY_END_TIME] ?: defaultTime),
-                maxDailyUnits = preferences[MAX_DAILY_UNITS] ?: 7.0,
+                maxDailyUnits = preferences[MAX_DAILY_UNITS]
+                    ?: CurrentBacStatus.DEFAULT_MAX_DAILY_UNITS,
                 alcoholGrams = preferences[ALCOHOL_GRAMS] ?: 0.0,
                 volumeOfDistribution = preferences[VOLUME_OF_DISTRIBUTION] ?: 50.0,
-                maxBac = preferences[MAX_BAC] ?: 1.5,
+                maxBac = preferences[MAX_BAC] ?: CurrentBacStatus.DEFAULT_MAX_BAC,
             )
         }
 

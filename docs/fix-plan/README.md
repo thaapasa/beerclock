@@ -43,7 +43,7 @@ they may have drifted.
 |------|----|-------|----------|
 | [ ] | WEAR-01 | `DataListenerService` async work can be lost; no event type/path filtering | High |
 | [ ] | WEAR-02 | Watch never syncs on settings change or import; fresh install shows zeros | Medium |
-| [ ] | WEAR-03 | Never-invoked elvis lambda in `BeerWearViewModel`; inconsistent defaults | Medium (latent) |
+| [x] | WEAR-03 | Never-invoked elvis lambda in `BeerWearViewModel`; inconsistent defaults | Medium (latent) |
 | [ ] | WEAR-04 | Wear payload triple-copied; BAC burn-off formula duplicated on watch | Medium |
 | [ ] | WEAR-05 | Localized context discarded — complication strings follow system locale | Low |
 | [ ] | WEAR-06 | Misc: frozen `defaultTime`, reflection in ComponentName, checked-in `.aab` | Low |
