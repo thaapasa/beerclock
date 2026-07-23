@@ -30,7 +30,7 @@ they may have drifted.
 | [ ] | BUG-07 | Day length hardcoded to 24 h — DST mismatch | Low |
 | [ ] | BUG-08 | BAC interpolation returns 0 outside event range | Low |
 | [ ] | BUG-09 | `unixepoch()` breaks stated minimum-SQLite contract | Low (see BUILD-09) |
-| [ ] | BUG-10 | `getMixComponents` missing `ORDER BY ord` | Low |
+| [x] | BUG-10 | `getMixComponents` missing `ORDER BY ord` | Low |
 | [ ] | BUG-11 | Non-atomic upsert-then-lookup in `insertDrinkInfo` | Low |
 | [ ] | BUG-12 | `UserStore` non-atomic read-modify-write; persistence skipped on cancellation | Low |
 | [ ] | BUG-13 | iOS `getDeviceModel()` returns user-assigned device name | Low |
