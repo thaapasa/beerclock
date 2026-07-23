@@ -11,7 +11,7 @@ data class AlcoholAtTime(val time: Instant, val alcoholGrams: Double) {
 
     fun interpolate(other: AlcoholAtTime, atTime: Instant): AlcoholAtTime {
         if (time > other.time) {
-            return other.interpolate(this, time)
+            return other.interpolate(this, atTime)
         }
 
         val toEvent = (atTime - this.time)

@@ -309,3 +309,20 @@ unlikely, but duplicate loads are real.
 
 **Fix:** Guard with an in-flight flag/Job (`if (loadJob?.isActive == true) return`)
 or update `drinkDay` before launching.
+
+---
+
+## BUG-15 — `AlcoholAtTime.interpolate` drops target time on reversed arguments
+
+**Found:** 2026-07-23 by TEST-00 pinning tests (not in the original review).
+**Severity:** Low (latent — all current callers pass receiver-first).
+**Status:** FIXED with the discovery commit.
+
+**Problem:** `bac/AlcoholAtTime.kt:14` — the argument-normalizing branch
+recursed as `other.interpolate(this, time)`, passing the receiver's own
+timestamp instead of `atTime`. Calling `later.interpolate(earlier, t)` returned
+the value at `later.time` (labelled with the wrong time), not at `t`. Latent
+because `interpolateFromList` always passes the earlier event as receiver.
+
+**Fix:** pass `atTime` through: `other.interpolate(this, atTime)`. Regression
+assertion in `commonTest/kotlin/bac/AlcoholAtTimeTest.kt`.

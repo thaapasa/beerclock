@@ -35,6 +35,7 @@ they may have drifted.
 | [ ] | BUG-12 | `UserStore` non-atomic read-modify-write; persistence skipped on cancellation | Low |
 | [ ] | BUG-13 | iOS `getDeviceModel()` returns user-assigned device name | Low |
 | [ ] | BUG-14 | `HomeViewModel` day-rollover can launch duplicate loads | Low |
+| [x] | BUG-15 | `interpolate` drops target time on reversed args (found by TEST-00) | Low |
 
 ### Wear OS — [wear.md](wear.md)
 

@@ -15,6 +15,10 @@ class AlcoholAtTimeTest {
         val a = AlcoholAtTime(t0, 10.0)
         val b = AlcoholAtTime(t0 + 2.hours, 0.0)
         assertEquals(5.0, a.interpolate(b, t0 + 1.hours).alcoholGrams, 1e-9)
+        // BUG-15: reversed receiver order must interpolate at the same time
+        val reversed = b.interpolate(a, t0 + 1.hours)
+        assertEquals(t0 + 1.hours, reversed.time)
+        assertEquals(5.0, reversed.alcoholGrams, 1e-9)
     }
 
     @Test
