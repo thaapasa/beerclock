@@ -88,7 +88,7 @@ they may have drifted.
 | [x] | TEST-01 | Unit tests for BAC formulas and calculators |
 | [x] | TEST-02 | Unit tests for DrinkTimeService / time boundary logic |
 | [x] | TEST-03 | Unit tests for interpolation, smoothing, unit math |
-| [ ] | TEST-04 | Instrumented tests (manual, emulator): import/export, migrations, UI smoke |
+| [~] | TEST-04 | Instrumented tests: import/export DONE, UI smoke DONE; real-DB migration tests remain |
 
 ## Decisions (owner, 2026-07-23)
 

@@ -73,6 +73,9 @@ kotlin {
             implementation(libs.kotlin.test)
             implementation(libs.cmp.ui.test)
             implementation(libs.androidx.test.runner)
+            implementation(project.dependencies.platform(libs.androidx.compose.bom))
+            implementation(libs.androidx.ui.test.junit4)
+            implementation(libs.androidx.espresso.core)
         }
 
         androidMain {
