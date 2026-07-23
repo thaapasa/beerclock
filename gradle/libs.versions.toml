@@ -3,8 +3,8 @@ app-version-code = "23"
 app-version-name = "1.2.6"
 agp = "8.13.2"
 android-compileSdk = "36"
-# Oreo, required by Time.android.kt
-android-minSdk = "26"
+# Current KMP template default baseline (java.time needs 26+, so no desugaring either way)
+android-minSdk = "28"
 android-targetSdk = "36"
 # Wear OS is pinned lower than the phone app (Wear requirement, see f73da6f)
 wear-targetSdk = "34"
@@ -12,6 +12,8 @@ androidx-activity = "1.13.0"
 androidx-datastore = "1.1.7"
 androidx-lifecycle = "2.10.0"
 composeMultiplatform = "1.11.1"
+# Compose Material3 is versioned separately from the rest of Compose Multiplatform
+composeMaterial3 = "1.9.0"
 datetime = "0.8.0"
 koalaplot = "0.11.2"
 koin = "4.2.2"
@@ -41,6 +43,17 @@ androidx-lifecycle-viewmodel = { module = "org.jetbrains.androidx.lifecycle:life
 androidx-lifecycle-runtimeCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "androidx-datastore" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+# Compose Multiplatform artifacts as explicit coordinates (the compose.* plugin
+# accessors are deprecated); cmp- prefix because wearOs uses androidx compose-ui names
+cmp-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
+cmp-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
+cmp-material = { module = "org.jetbrains.compose.material:material", version.ref = "composeMultiplatform" }
+cmp-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMaterial3" }
+cmp-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
+cmp-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
+cmp-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
+cmp-ui-tooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "composeMultiplatform" }
+cmp-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" }
 wear-compose-material = { group = "androidx.wear.compose", name = "compose-material", version.ref = "wearComposeMaterial" }
 wear-compose-material3 = { group = "androidx.wear.compose", name = "compose-material3", version.ref = "wearComposeMaterial3" }
 wear-compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wearComposeFoundation" }
