@@ -326,3 +326,28 @@ because `interpolateFromList` always passes the earlier event as receiver.
 
 **Fix:** pass `atTime` through: `other.interpolate(this, atTime)`. Regression
 assertion in `commonTest/kotlin/bac/AlcoholAtTimeTest.kt`.
+
+---
+
+## BUG-16 — iOS top/bottom bars consume double space (safe-area insets)
+
+**Found:** 2026-07-23 by owner, manual iOS build after the BUILD-13 upgrade.
+**Severity:** Medium for iOS (visual, not functional). **Effort:** Unknown until
+investigated.
+
+**Symptom:** empty space above the top bar and below the bottom bar, roughly
+doubling each bar's height. Android is unaffected (verified on emulator).
+
+**Context:** commit `2df7219` ("Tune window insets to allow all content to
+show") hand-tuned window insets pre-review. Two competing hypotheses, both
+open — the app was never released on iOS and the pre-upgrade iOS baseline was
+not verified:
+1. CMP 1.8 → 1.11 changed iOS safe-area handling, so the manual tuning now
+   double-applies (upgrade regression).
+2. The manual tuning was never correct on iOS (tuned against Android).
+
+**Investigation path:** find the inset handling from `2df7219`'s diff
+(`git show 2df7219`), likely in MainLayout/Scaffold code; try removing manual
+safe-area padding on iOS and let CMP's Scaffold handle it; verify on iOS
+simulator (needs Xcode build; owner verification or xcodebuild+simctl) AND
+re-verify Android (the same code may be compensating correctly there).
