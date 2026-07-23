@@ -48,10 +48,10 @@ Kotlin sources under `composeApp/src/*/kotlin/` do **not** include the
   `composeApp/src/commonMain/sqldelight/fi/tuska/beerclock/database/`, migrations in
   `../migrations/*.sqm` (migration verification is enabled; schema snapshots in
   `../databases/`). Android uses the requery SQLite backend; iOS uses the
-  platform-provided SQLite, so SQL must stay compatible with the minimum supported
-  SQLite version 3.32.3 (iOS 14.1). Dialect is pinned in `libs.versions.toml`
-  (`sqldelight-dialect`). Foreign key enforcement is turned on manually at startup in
-  `commonModule()`.
+  platform-provided SQLite. The app floor is iOS 18 (Xcode deployment target
+  18.2), so SQL may assume SQLite 3.38+; the dialect is pinned accordingly in
+  `libs.versions.toml` (`sqldelight-dialect`). Foreign key enforcement is turned on
+  manually at startup in `commonModule()`.
 - **Navigation: Voyager.** Screens live in `screens/<feature>/`, typically a
   `*Screen` + `*ViewModel` pair. ViewModels are custom (`ui/composables/ViewModel`
   with `rememberWithDispose`), not androidx ViewModels.

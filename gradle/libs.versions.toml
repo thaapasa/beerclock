@@ -17,8 +17,7 @@ koalaplot = "0.9.0"
 koin = "4.1.0"
 kotlin = "2.4.10"
 requery = "3.49.0"
-stately = "2.1.0"
-sqldelight = "2.0.2"
+sqldelight = "2.3.2"
 voyager = "1.0.1"
 playServicesWearable = "19.0.0"
 composeBom = "2025.07.00"
@@ -62,7 +61,7 @@ sqldelight-android = { module = "app.cash.sqldelight:android-driver", version.re
 sqldelight-jvm = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
 sqldelight-native = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" }
 sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqldelight" }
-sqldelight-dialect = { module = "app.cash.sqldelight:sqlite-3-30-dialect", version.ref = "sqldelight" }
+sqldelight-dialect = { module = "app.cash.sqldelight:sqlite-3-38-dialect", version.ref = "sqldelight" }
 datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx" }
@@ -76,9 +75,6 @@ koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koalaplot = { module = "io.github.koalaplot:koalaplot-core", version.ref = "koalaplot" }
 # Requery updates SQLDelight databases for Android
 requery = { module = "com.github.requery:sqlite-android", version.ref = "requery" }
-# Stately is a state utility library to facilitate state management in Kotlin Multiplatform
-# This seems to be required by SQLDelight 2.0.1 for iOS, but it's not automatically added
-stately-common = { module = "co.touchlab:stately-common", version.ref = "stately" }
 # WearOS dependencies
 play-services-wearable = { group = "com.google.android.gms", name = "play-services-wearable", version.ref = "playServicesWearable" }
 horologist-compose-tools = { group = "com.google.android.horologist", name = "horologist-compose-tools", version.ref = "horologistComposeTools" }

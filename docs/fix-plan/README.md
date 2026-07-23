@@ -29,7 +29,7 @@ they may have drifted.
 | [ ] | BUG-06 | Foreign-key pragma applied to one connection only | Medium (iOS) |
 | [ ] | BUG-07 | Day length hardcoded to 24 h — DST mismatch | Low |
 | [ ] | BUG-08 | BAC interpolation returns 0 outside event range | Low |
-| [ ] | BUG-09 | `unixepoch()` breaks stated minimum-SQLite contract | Low (see BUILD-09) |
+| [x] | BUG-09 | `unixepoch()` breaks stated minimum-SQLite contract | Low (see BUILD-09) |
 | [x] | BUG-10 | `getMixComponents` missing `ORDER BY ord` | Low |
 | [ ] | BUG-11 | Non-atomic upsert-then-lookup in `insertDrinkInfo` | Low |
 | [ ] | BUG-12 | `UserStore` non-atomic read-modify-write; persistence skipped on cancellation | Low |
@@ -73,8 +73,8 @@ they may have drifted.
 | [x] | BUILD-06 | gradle.properties: drop `kotlin.native.cacheKind=none`, add parallel |
 | [x] | BUILD-07 | settings.gradle.kts: drop unused feature preview, scope JitPack repo |
 | [x] | BUILD-08 | CI: temurin, Gradle caching, wrapper validation, iOS compile job |
-| [ ] | BUILD-09 | Decide iOS floor: deployment target 18.2 vs SQLite 3.30 dialect pin |
-| [ ] | BUILD-10 | Upgrade SQLDelight to 2.1.x; remove `stately-common` workaround |
+| [x] | BUILD-09 | Decide iOS floor: deployment target 18.2 vs SQLite 3.30 dialect pin |
+| [x] | BUILD-10 | Upgrade SQLDelight to 2.1.x; remove `stately-common` workaround |
 | [ ] | BUILD-11 | Sync iOS version numbers from version catalog |
 | [x] | BUILD-12 | Delete leftover `composeApp/src/main/` and dead resources srcDir |
 | [ ] | BUILD-13 | Upgrade Kotlin / Compose Multiplatform / AGP / deps to latest |
