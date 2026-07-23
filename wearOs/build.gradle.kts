@@ -15,6 +15,8 @@ android {
     namespace = "fi.tuska.beerclock"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
+    sourceSets["main"].kotlin.srcDir("../shared/wear-api")
+
     defaultConfig {
         applicationId = "fi.tuska.beerclock"
         minSdk = libs.versions.android.minSdk.get().toInt()

@@ -1,53 +1,42 @@
 package fi.tuska.beerclock.wear.datalayer
 
 import android.util.Log
+import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.WearableListenerService
-import fi.tuska.beerclock.defaultTime
 import fi.tuska.beerclock.wear.CurrentBacStatus
+import fi.tuska.beerclock.wear.WearDataContract
 import fi.tuska.beerclock.wear.complication.CurrentBacComplicationService
 import fi.tuska.beerclock.wear.complication.DailyUnitsComplicationService
 import fi.tuska.beerclock.wear.saveState
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-import java.time.Instant
+import kotlinx.coroutines.runBlocking
 import java.util.Locale
 
 class DataListenerService : WearableListenerService() {
-
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onDataChanged(dataEvents: DataEventBuffer) {
         super.onDataChanged(dataEvents)
         dataEvents.use { events ->
             events.forEach { event ->
+                // The service may be killed as soon as this callback returns,
+                // so the work must complete synchronously (WEAR-01); the
+                // callback already runs on a background thread
+                if (event.type != DataEvent.TYPE_CHANGED) return@forEach
+                if (event.dataItem.uri.path != WearDataContract.PATH_CURRENT_BAC) return@forEach
+
                 val map = DataMapItem.fromDataItem(event.dataItem).dataMap
-                val languageTag = map.getString("locale")
-                val state = CurrentBacStatus(
-                    languageTag = languageTag?.ifBlank { null },
-                    time = Instant.ofEpochMilli(map.getLong("time", defaultTime)),
-                    dailyUnits = map.getDouble("dailyUnits"),
-                    dayEndTime = Instant.ofEpochMilli(map.getLong("dayEndTime", defaultTime)),
-                    maxDailyUnits = map.getDouble("maxDailyUnits"),
-                    alcoholGrams = map.getDouble("alcoholGrams"),
-                    volumeOfDistribution = map.getDouble("volumeOfDistribution"),
-                    maxBac = map.getDouble("maxBac"),
-                )
+                val state = CurrentBacStatus.fromDataMap(map)
                 Log.d(TAG, "Data event: $state")
 
                 state.locale?.let { Locale.setDefault(it) }
 
-                scope.launch {
+                runBlocking {
                     state.saveState(context = applicationContext)
-                    Log.i(TAG, "Wrote state to prefs")
-
                     CurrentBacComplicationService.requestUpdate(applicationContext)
                     DailyUnitsComplicationService.requestUpdate(applicationContext)
-                    Log.i(TAG, "Requested complication updates")
                 }
+                Log.i(TAG, "Saved state and requested complication updates")
             }
         }
     }

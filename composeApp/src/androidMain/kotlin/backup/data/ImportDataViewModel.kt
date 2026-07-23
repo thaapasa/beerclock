@@ -8,6 +8,7 @@ import fi.tuska.beerclock.database.BackupVersionTooNewException
 import fi.tuska.beerclock.database.BeerDatabase
 import fi.tuska.beerclock.database.importDatabaseFromBackup
 import fi.tuska.beerclock.localization.Strings
+import fi.tuska.beerclock.wear.WearSyncService
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -41,6 +42,8 @@ class ImportDataViewModel(
                 }
                 val delta = Clock.System.now() - startTime
                 logger.info("Imported DB content in $delta")
+                // Imported data replaces everything the watch shows (WEAR-02)
+                WearSyncService.triggerSync()
                 showMessage(
                     strings.settings.importDataMsgComplete(
                         displayName,

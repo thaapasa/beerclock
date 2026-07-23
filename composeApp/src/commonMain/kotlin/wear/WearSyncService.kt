@@ -6,6 +6,11 @@ import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.settings.GlobalUserPreferences
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import kotlin.time.Clock
@@ -42,5 +47,22 @@ class WearSyncService(private val drinkService: DrinkService) : KoinComponent {
         }
         val status = getCurrentBacStatus(preloadedDrinks)
         sendCurrentBacStatusToWatch(status)
+    }
+
+    companion object {
+        // Application-scope so a sync survives the screen that triggered it
+        // (ViewModel scopes die on navigation)
+        private val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+        /**
+         * Fire-and-forget push of the current status to the watch. Use from
+         * places that change data the watch shows (settings, import) but have
+         * no suitable long-lived scope (WEAR-02).
+         */
+        fun triggerSync() {
+            syncScope.launch {
+                WearSyncService(DrinkService()).sendStatusToWatch()
+            }
+        }
     }
 }

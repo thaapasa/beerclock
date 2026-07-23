@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.R
 import fi.tuska.beerclock.wear.CurrentBacStatus
+import fi.tuska.beerclock.wear.datalayer.refreshFromDataLayer
 import fi.tuska.beerclock.wear.flowCurrentState
 import fi.tuska.beerclock.wear.presentation.components.GaugeValue
 import kotlinx.coroutines.delay
@@ -37,6 +38,11 @@ class BeerWearViewModel(application: Application) :
 
     init {
         Log.i(TAG, "Initializing BeerWear VM")
+        viewModelScope.launch {
+            // Fresh install / reboot: pick up the last status the phone
+            // published instead of showing defaults (WEAR-02)
+            CurrentBacStatus.refreshFromDataLayer(getApplication<Application>().applicationContext)
+        }
         viewModelScope.launch {
             CurrentBacStatus.flowCurrentState(getApplication<Application>().applicationContext)
                 .collect {

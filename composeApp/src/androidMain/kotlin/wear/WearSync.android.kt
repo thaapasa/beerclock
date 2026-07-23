@@ -17,22 +17,25 @@ actual suspend fun sendCurrentBacStatusToWatch(status: CurrentBacStatus) {
     val dataClient = Wearable.getDataClient(context)
 
     try {
-        val request = PutDataMapRequest.create("/current-bac").apply {
-            dataMap.putString("locale", status.locale?.toLanguageTag() ?: "")
-            dataMap.putLong("time", status.time.toEpochMilliseconds())
-            dataMap.putDouble("dailyUnits", status.dailyUnits)
-            dataMap.putDouble("maxDailyUnits", status.maxDailyUnits)
-            dataMap.putLong("dayEndTime", status.dayEndTime.toEpochMilliseconds())
-            dataMap.putDouble("alcoholGrams", status.alcoholGrams)
-            dataMap.putDouble("volumeOfDistribution", status.volumeOfDistribution)
-            dataMap.putDouble("maxBac", status.maxBac)
+        val request = PutDataMapRequest.create(WearDataContract.PATH_CURRENT_BAC).apply {
+            dataMap.putString(WearDataContract.KEY_LOCALE, status.locale?.toLanguageTag() ?: "")
+            dataMap.putLong(WearDataContract.KEY_TIME, status.time.toEpochMilliseconds())
+            dataMap.putDouble(WearDataContract.KEY_DAILY_UNITS, status.dailyUnits)
+            dataMap.putDouble(WearDataContract.KEY_MAX_DAILY_UNITS, status.maxDailyUnits)
+            dataMap.putLong(WearDataContract.KEY_DAY_END_TIME, status.dayEndTime.toEpochMilliseconds())
+            dataMap.putDouble(WearDataContract.KEY_ALCOHOL_GRAMS, status.alcoholGrams)
+            dataMap.putDouble(
+                WearDataContract.KEY_VOLUME_OF_DISTRIBUTION,
+                status.volumeOfDistribution
+            )
+            dataMap.putDouble(WearDataContract.KEY_MAX_BAC, status.maxBac)
         }
             .asPutDataRequest()
             .setUrgent()
 
         val result = dataClient.putDataItem(request).await()
 
-        logger.info("Saved $status to data item $request -> $result")
+        logger.debug("Saved BAC status to data item")
     } catch (cancellationException: CancellationException) {
         throw cancellationException
     } catch (e: Exception) {

@@ -59,7 +59,7 @@ data class CurrentBacStatus(
 
     companion object {
         /** Gauge maxima shown before any status has arrived from the phone. */
-        const val DEFAULT_MAX_BAC = 1.5
-        const val DEFAULT_MAX_DAILY_UNITS = 7.0
+        const val DEFAULT_MAX_BAC = WearDataContract.DEFAULT_MAX_BAC
+        const val DEFAULT_MAX_DAILY_UNITS = WearDataContract.DEFAULT_MAX_DAILY_UNITS
     }
 }

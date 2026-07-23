@@ -75,6 +75,11 @@ kotlin {
             implementation(libs.androidx.test.runner)
         }
 
+        androidMain {
+            // Phone<->watch data-layer contract, shared with the wearOs module
+            kotlin.srcDir("../shared/wear-api")
+        }
+
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.sqldelight.android)

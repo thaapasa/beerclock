@@ -17,100 +17,112 @@ internal class UserStore : KoinComponent {
     private val store: PreferenceStore = get()
     private val prefs: GlobalUserPreferences = get()
 
-    suspend fun setLocale(locale: AppLocale?) {
+    suspend fun setLocale(locale: AppLocale?): Boolean {
         if (prefs.prefs.locale == locale) {
-            return
+            return false
         }
         setState { copy(locale = locale) }
         setStateValue(PreferenceKeys.locale, locale?.name ?: "")
+        return true
     }
 
-    suspend fun setTheme(theme: ThemeSelection) {
+    suspend fun setTheme(theme: ThemeSelection): Boolean {
         if (prefs.prefs.theme == theme) {
-            return
+            return false
         }
         setState { copy(theme = theme) }
         setStateValue(PreferenceKeys.theme, theme.name)
+        return true
     }
 
-    suspend fun setDynamicPalette(dynamicPalette: Boolean) {
+    suspend fun setDynamicPalette(dynamicPalette: Boolean): Boolean {
         if (prefs.prefs.dynamicPalette == dynamicPalette) {
-            return
+            return false
         }
         setState { copy(dynamicPalette = dynamicPalette) }
         setStateValue(PreferenceKeys.dynamicPalette, dynamicPalette.toString())
+        return true
     }
 
-    suspend fun setHasAgreedDisclosure(hasAgreed: Boolean) {
+    suspend fun setHasAgreedDisclosure(hasAgreed: Boolean): Boolean {
         if (prefs.prefs.hasAgreedDisclosure == hasAgreed) {
-            return
+            return false
         }
         setState { copy(hasAgreedDisclosure = hasAgreed) }
         setStateValue(PreferenceKeys.hasAgreedDisclosure, hasAgreed.toString())
+        return true
     }
 
-    suspend fun setGender(gender: Gender) {
+    suspend fun setGender(gender: Gender): Boolean {
         if (prefs.prefs.gender == gender) {
-            return
+            return false
         }
         setState { copy(gender = gender) }
         setStateValue(PreferenceKeys.gender, gender.toString())
+        return true
     }
 
-    suspend fun setWeight(weight: Double) {
+    suspend fun setWeight(weight: Double): Boolean {
         if (prefs.prefs.weightKg == weight) {
-            return
+            return false
         }
         setState { copy(weightKg = weight) }
         setStateValue(PreferenceKeys.weight, weight.toString())
+        return true
     }
 
-    suspend fun setStartOfDay(startOfDay: LocalTime) {
+    suspend fun setStartOfDay(startOfDay: LocalTime): Boolean {
         if (prefs.prefs.startOfDay == startOfDay) {
-            return
+            return false
         }
         setState { copy(startOfDay = startOfDay) }
         setStateValue(PreferenceKeys.startOfDay, startOfDay.toPrefsString())
+        return true
     }
 
-    suspend fun setAlcoholGramsInUnit(gramsInUnit: Double) {
+    suspend fun setAlcoholGramsInUnit(gramsInUnit: Double): Boolean {
         if (prefs.prefs.alchoholGramsInUnit == gramsInUnit) {
-            return
+            return false
         }
         setState { copy(alchoholGramsInUnit = gramsInUnit) }
         setStateValue(PreferenceKeys.alchoholGramsInUnit, gramsInUnit.toString())
+        return true
     }
 
-    suspend fun setDrivingLimitBac(drivingLimitBac: Double) {
+    suspend fun setDrivingLimitBac(drivingLimitBac: Double): Boolean {
         if (prefs.prefs.drivingLimitBac == drivingLimitBac) {
-            return
+            return false
         }
         setState { copy(drivingLimitBac = drivingLimitBac) }
         setStateValue(PreferenceKeys.drivingLimitBac, drivingLimitBac.toString())
+        return true
     }
 
-    suspend fun setMAXBac(bac: Double) {
+    suspend fun setMAXBac(bac: Double): Boolean {
         if (prefs.prefs.maxBac == bac) {
-            return
+            return false
         }
         setState { copy(maxBac = bac) }
         setStateValue(PreferenceKeys.maxBac, bac.toString())
+        return true
     }
 
-    suspend fun setMaxDailyUnits(units: Double) {
+    suspend fun setMaxDailyUnits(units: Double): Boolean {
         if (prefs.prefs.maxDailyUnits == units) {
-            return
+            return false
         }
         setState { copy(maxDailyUnits = units) }
         setStateValue(PreferenceKeys.maxDailyUnits, units.toString())
+        return true
     }
 
-    suspend fun setMaxWeeklyUnits(units: Double) {
+    suspend fun setMaxWeeklyUnits(units: Double): Boolean {
         if (prefs.prefs.maxWeeklyUnits == units) {
-            return
+            return false
         }
         setState { copy(maxWeeklyUnits = units) }
         setStateValue(PreferenceKeys.maxWeeklyUnits, units.toString())
+        return true
     }
 
     private suspend fun setStateValue(stateKey: String, stringified: String) {

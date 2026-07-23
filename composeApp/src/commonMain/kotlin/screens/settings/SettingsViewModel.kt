@@ -12,6 +12,7 @@ import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.settings.UserStore
 import fi.tuska.beerclock.ui.composables.ViewModel
 import fi.tuska.beerclock.ui.theme.supportsDynamicTheme
+import fi.tuska.beerclock.wear.WearSyncService
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -44,16 +45,21 @@ internal class SettingsViewModel(val snackbar: SnackbarHostState) : ViewModel(),
     fun volumeOfDistribution() = prefs.prefs.volumeOfDistribution
     fun alcoholBurnOffRate() = prefs.prefs.alcoholBurnOffRate
 
-    fun saveWeight() = launch { store.setWeight(weightKg) }
-    fun saveGender() = launch { store.setGender(gender) }
-    fun saveStartOfDay() = launch { store.setStartOfDay(startOfDay) }
-    fun saveGramsInUnitText() = launch { store.setAlcoholGramsInUnit(gramsInUnit) }
-    fun saveLocale() = launch { store.setLocale(locale) }
+    // Settings the watch displays (or that affect its BAC math) push a fresh
+    // status on change (WEAR-02); setters report whether the value changed
+    fun saveWeight() = launch { if (store.setWeight(weightKg)) WearSyncService.triggerSync() }
+    fun saveGender() = launch { if (store.setGender(gender)) WearSyncService.triggerSync() }
+    fun saveStartOfDay() =
+        launch { if (store.setStartOfDay(startOfDay)) WearSyncService.triggerSync() }
+    fun saveGramsInUnitText() =
+        launch { if (store.setAlcoholGramsInUnit(gramsInUnit)) WearSyncService.triggerSync() }
+    fun saveLocale() = launch { if (store.setLocale(locale)) WearSyncService.triggerSync() }
     fun saveTheme() = launch { store.setTheme(theme) }
     fun saveDynamicPalette() = launch { store.setDynamicPalette(dynamicPalette) }
     fun saveDrivingLimitBac() = launch { store.setDrivingLimitBac(drivingLimitBac) }
-    fun saveMaxBAC() = launch { store.setMAXBac(maxBac) }
-    fun saveMaxDailyUnits() = launch { store.setMaxDailyUnits(maxDailyUnits) }
+    fun saveMaxBAC() = launch { if (store.setMAXBac(maxBac)) WearSyncService.triggerSync() }
+    fun saveMaxDailyUnits() =
+        launch { if (store.setMaxDailyUnits(maxDailyUnits)) WearSyncService.triggerSync() }
     fun saveMaxWeeklyUnits() = launch { store.setMaxWeeklyUnits(maxWeeklyUnits) }
 
     @Composable
