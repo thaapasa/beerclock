@@ -1,0 +1,157 @@
+# Build & tooling
+
+File:line references are from commit `133f95e` (2026-07-23). Verify before editing.
+All items are independent and low-risk unless noted. After each: `./gradlew check`
+still passes; for wearOs changes also `./gradlew :wearOs:assembleDebug`.
+
+---
+
+## BUILD-01 — Remove dead `kapt` plugin
+
+`composeApp/build.gradle.kts:10` applies `kotlin("kapt")` but no `kapt(...)`
+dependency exists anywhere. Adds stub-generation task overhead and is a known
+configuration-cache irritant (config cache is enabled, `gradle.properties:7`).
+Delete the line.
+
+## BUILD-02 — Use catalog alias for parcelize plugin
+
+`composeApp/build.gradle.kts:11` applies raw `id("kotlin-parcelize")` while the
+catalog defines `jetbrainsKotlinParcelize` (`gradle/libs.versions.toml:112`),
+which `wearOs/build.gradle.kts:5` already uses. Switch to
+`alias(libs.plugins.jetbrainsKotlinParcelize)`. Also: root `build.gradle.kts`
+pre-declares `androidLibrary` with no library modules — remove.
+
+## BUILD-03 — Remove hand-pinned androidx Compose artifacts from androidMain
+
+`composeApp/build.gradle.kts:76-77` adds `libs.compose.ui` /
+`libs.compose.ui.tooling.preview` (androidx, hand-pinned 1.8.3 at
+`libs.versions.toml:18`) on top of the CMP plugin's own androidx mapping
+(CMP 1.8.2). Aligned by luck; any one-sided bump creates silent skew. Drop the
+pins; the CMP plugin resolves Android artifacts itself. Then delete orphaned
+`compose`/`material3` version entries from the catalog if unused.
+
+Also non-standard: both `compose.material` **and** `compose.material3` in
+commonMain (`composeApp/build.gradle.kts:49-50`) — doubles design-system payload.
+Check which M2 usages remain and migrate to M3 only (may be a larger UI task;
+if so, split it out).
+
+## BUILD-04 — wearOs: dead composeOptions, deprecated kotlinOptions, BOM bypass
+
+`wearOs/build.gradle.kts`:
+- Lines 53-55: `composeOptions { kotlinCompilerExtensionVersion = "1.5.10" }` is
+  **ignored** since the Kotlin 2.x `composeCompiler` plugin is applied (line 3);
+  fossil from Kotlin 1.9. Delete the block (keep `buildFeatures.compose = true`).
+- Lines 47-52: `kotlinOptions { jvmTarget = "11" }` — deprecated AGP DSL; use
+  `kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_11) } }`.
+- Lines 66-70: `platform(libs.androidx.compose.bom)` is imported but
+  `libs.compose.ui`/tooling-preview carry explicit `version.ref = "compose"`
+  (`libs.versions.toml:68-70`), overriding the BOM. Either make the aliases
+  version-less under the BOM or drop the BOM.
+- Line 15: `targetSdk = 34` hardcoded vs catalog 36 (`libs.versions.toml:8`).
+  Deliberate (commit `f73da6f`, Wear OS requirement) but invisible — add a
+  `wear-targetSdk = "34"` catalog entry and reference it.
+
+## BUILD-05 — Prune unused version-catalog entries
+
+`gradle/libs.versions.toml` declares libraries with zero usages in any `*.kts`
+(KMP wizard template residue): `androidx-core-ktx`, `androidx-testExt-junit`,
+`androidx-espresso-core`, `androidx-appcompat`, `androidx-constraintlayout`,
+`androidx-material`, `androidx-datastore` (only `-preferences` is used), `junit`,
+`kotlin-testJunit`, `compose-material-icons-core`, `compose-foundation`,
+`compose-material` (androidx one) — catalog lines ~47-52, 56-57, 71-73. Remove
+them plus their now-orphaned version keys (`androidx-espresso`,
+`androidx-testExt`, `androidx-constraintlayout`, …). Verify each with a grep
+before deleting.
+
+## BUILD-06 — gradle.properties cleanup
+
+- `kotlin.native.cacheKind=none` — workaround from JetBrains' old compatibility
+  doc; unnecessary on Kotlin 2.2 and slows every incremental iOS build. Remove,
+  then verify an iOS framework build still links.
+- Add `org.gradle.parallel=true` — free win for a 2-module build.
+- `android.experimental.sdkInfraAlignment=true` — experimental flag, no comment
+  why. Investigate; comment or drop.
+
+## BUILD-07 — settings.gradle.kts cleanup
+
+- `enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")` (line 2) — never used, no
+  inter-module dependencies. Remove.
+- JitPack repo added unfiltered for one dependency (requery `sqlite-android`).
+  Scope it: `maven("https://jitpack.io") { content { includeGroup("com.github.requery") } }`
+  so JitPack isn't probed for everything.
+
+## BUILD-08 — CI improvements
+
+`.github/workflows/build.yml`:
+- `distribution: 'adopt'` — AdoptOpenJDK is archived; use `temurin`.
+- No Gradle caching — every push is a cold build. Add `gradle/actions/setup-gradle`
+  (or `setup-java` with `cache: gradle`).
+- Add `actions/wrapper-validation`; replace `chmod +x ./gradlew` with a committed
+  exec bit (`git update-index --chmod=+x gradlew`).
+- **iOS is never compiled in CI** (ubuntu runner runs only `check`), so `iosMain`
+  breakage ships silently. Add a macOS job running at least
+  `:composeApp:compileKotlinIosArm64` (or `linkDebugFrameworkIosArm64`) — if not
+  on every push (macOS minutes cost), then on release branches/tags.
+- `composeApp/src/androidInstrumentedTest` (3 files, screen parcelization) is
+  never executed in CI either — note or wire an emulator job if desired.
+
+## BUILD-09 — Decide iOS floor: deployment target vs SQLite dialect
+
+Contradiction: Xcode sets `IPHONEOS_DEPLOYMENT_TARGET = 18.2`
+(`iosApp/iosApp.xcodeproj/project.pbxproj:253` and siblings), but the SQLDelight
+dialect is pinned to `sqlite-3-30-dialect` (`gradle/libs.versions.toml:81`) for
+"iOS 14.1 / SQLite 3.32.3" per CLAUDE.md — and BUG-09 shows the code already
+violates that floor anyway (`unixepoch()`).
+
+Decide one:
+- **(a) Embrace iOS 18 floor:** bump dialect to `sqlite-3-38-dialect`, update the
+  CLAUDE.md SQLite note and the comment at `drinks/DrinkOperations.kt:63-66`.
+  Resolves BUG-09 by making `unixepoch()` legal.
+- **(b) Support old devices:** lower `IPHONEOS_DEPLOYMENT_TARGET`, keep the 3.32
+  floor, fix BUG-09 by replacing `unixepoch()`.
+
+(a) is recommended — nothing suggests old-device support is a goal.
+
+## BUILD-10 — Upgrade SQLDelight to 2.1.x; remove stately workaround
+
+`libs.versions.toml:94-96` + `composeApp/build.gradle.kts:92` add a manual
+`stately-common` dependency — a known workaround for SQLDelight 2.0.x on iOS.
+SQLDelight is at 2.0.2 (`libs.versions.toml:28`); upgrading to 2.1.x removes the
+need. Concrete structural payoff of the version bump beyond hygiene. After
+upgrade: delete the stately entries, run `./gradlew check` and
+`verifySqlDelightMigration`, build the iOS framework.
+
+## BUILD-11 — Sync iOS version numbers from the version catalog
+
+App version lives in `libs.versions.toml:2-3` (`app-version-code`,
+`app-version-name`), but iOS ships `MARKETING_VERSION = 1.2.6` hand-copied in
+`iosApp/Configuration/Config.xcconfig`, and `CURRENT_PROJECT_VERSION` is frozen
+at 1 (never tracks `app-version-code`). Options: a small Gradle task generating a
+`Generated.xcconfig` from the catalog, or at minimum a release-checklist note in
+the docs. Android versionCode derivation reminder: `composeApp` = `code * 10`,
+`wearOs` = `code * 10 + 1`.
+
+## BUILD-12 — Delete leftover default-project files
+
+- `composeApp/build.gradle.kts:104`:
+  `sourceSets["main"].resources.srcDirs("src/commonMain/resources")` points at a
+  directory that does not exist (resources live in `commonMain/composeResources`,
+  handled by the CMP plugin). The "it is actually needed" comment is stale.
+  Delete the line; verify resources still load on both platforms.
+- `composeApp/src/main/` contains only empty default `res/drawable` directories —
+  delete the whole tree.
+
+---
+
+## Note on source layout (no action, documented decision)
+
+Kotlin sources under `composeApp/src/*/kotlin/` omit the `fi/tuska/beerclock`
+package prefix while the SQLDelight tree uses the full path — two conventions in
+one module, and IDE package-mismatch inspections fight it. Restructuring is a big
+mechanical churn for modest gain; CLAUDE.md documents the quirk. Revisit only if
+a large refactor touches most files anyway.
+
+Likewise `namespace`/`applicationId` `fi.tuska.beerclock` shared by both modules
+is intentional (Wear companion must share the package name) — generated
+`R`/`BuildConfig` would collide if the modules ever shared a classpath; worth a
+comment in both build files, nothing more.
