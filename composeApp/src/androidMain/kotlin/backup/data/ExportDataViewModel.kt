@@ -4,11 +4,15 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.material3.SnackbarHostState
 import fi.tuska.beerclock.backup.copyToUri
+import fi.tuska.beerclock.database.exportDatabaseSnapshot
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import app.cash.sqldelight.db.SqlDriver
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
+import java.io.File
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 
@@ -28,10 +32,17 @@ class ExportDataViewModel(
         launch(Dispatchers.IO) {
             try {
                 val startTime = Clock.System.now()
-                val source = getDbFile() ?: return@launch
                 val displayName = getDisplayName(targetFile)
-                logger.info("Exporting $source to $targetFile ($displayName)")
-                val bytes = source.copyToUri(context, targetFile)
+                logger.info("Exporting database to $targetFile ($displayName)")
+                // VACUUM INTO a temp snapshot: consistent even while the
+                // connection is open and includes pending WAL content (BUG-02)
+                val snapshot = File.createTempFile("beerclock-export", ".db", context.cacheDir)
+                val bytes = try {
+                    exportDatabaseSnapshot(get<SqlDriver>(), snapshot)
+                    snapshot.copyToUri(context, targetFile)
+                } finally {
+                    snapshot.delete()
+                }
                 val exportInfo = verifyBackupFile(targetFile)
                 val delta = Clock.System.now() - startTime
                 logger.info("Exported $bytes bytes in $delta: ${exportInfo.drinkLibraryEntries} drinks in library, ${exportInfo.drinkRecordEntries} records")
@@ -43,7 +54,7 @@ class ExportDataViewModel(
                     )
                 )
             } catch (e: Exception) {
-                logger.error("Error exporting data file: ${e.message}")
+                logger.error("Error exporting data file: ${e.stackTraceToString()}")
                 showMessage(strings.settings.exportDataMsgError)
             } finally {
                 processing = false

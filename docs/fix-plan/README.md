@@ -22,7 +22,7 @@ they may have drifted.
 | Done | ID | Title | Severity |
 |------|----|-------|----------|
 | [x] | BUG-01 | Four preferences persisted but never loaded | High, user-visible |
-| [ ] | BUG-02 | DB import/export copies live SQLite file under open connection | High, data loss risk |
+| [x] | BUG-02 | DB import/export copies live SQLite file under open connection | High, data loss risk |
 | [x] | BUG-03 | Custom ViewModel scope has no SupervisorJob; `isActive` shadowing | High |
 | [x] | BUG-04 | `selectLatestDrinks` ordering is plan-dependent | Low-medium |
 | [x] | BUG-05 | Hand-rolled Query flows: main-thread queries, throwing listener, silent drops | Medium (fixed by ARCH-03) |

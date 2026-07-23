@@ -29,6 +29,19 @@ from Koin (ARCH-05).
 ## BUG-02 — DB import/export copies live SQLite file under open connection
 
 **Severity:** High — corruption risk. **Effort:** Medium.
+**Status: FIXED 2026-07-23.** Chosen design differs from the sketch below: no
+driver close/swap at all. Export = `VACUUM INTO` a temp snapshot (consistent
+under WAL, works on the live connection), then stream to the picked Uri.
+Import = copy to temp file, migrate the temp in place if it is an older
+schema (open once with a schema-aware driver; newer schemas rejected via
+`PRAGMA user_version` check), then `ATTACH` + delete/insert-select all data
+tables inside ONE transaction on the live connection — failure or
+cancellation rolls back, so the mid-operation-corruption class is gone by
+construction, and the composition-scoped coroutine is now harmless. Query
+listeners notified afterwards so open flows refresh. Implementation in
+`composeApp/src/androidMain/kotlin/database/DataBackup.kt`; instrumented
+tests (round-trip, newer-version rejection, rollback on failure) in
+`androidInstrumentedTest/kotlin/database/DataBackupTest.kt`.
 
 **Problem (import):** `ImportDataViewModel`
 (`composeApp/src/androidMain/kotlin/backup/data/ImportDataViewModel.kt:32`)

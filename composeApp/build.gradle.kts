@@ -72,6 +72,7 @@ kotlin {
         androidInstrumentedTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.cmp.ui.test)
+            implementation(libs.androidx.test.runner)
         }
 
         androidMain.dependencies {
