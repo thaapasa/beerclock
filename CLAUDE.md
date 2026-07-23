@@ -52,9 +52,16 @@ Kotlin sources under `composeApp/src/*/kotlin/` do **not** include the
   18.2), so SQL may assume SQLite 3.38+; the dialect is pinned accordingly in
   `libs.versions.toml` (`sqldelight-dialect`). Foreign key enforcement is turned on
   manually at startup in `commonModule()`.
-- **Navigation: Voyager.** Screens live in `screens/<feature>/`, typically a
-  `*Screen` + `*ViewModel` pair. ViewModels are custom (`ui/composables/ViewModel`
-  with `rememberWithDispose`), not androidx ViewModels.
+- **Navigation: Voyager (interim — planned move to Navigation 3).** Screens live
+  in `screens/<feature>/`, typically a `*Screen` + `*ViewModel` pair. ViewModels
+  are custom (`ui/composables/ViewModel`), not androidx ViewModels. Tab-root
+  screens retain their ViewModels across tab switches and configuration changes
+  via `ui/composables/ScreenViewModelStore` (`rememberScreenViewModel`); other
+  screens use composition-scoped `rememberWithDispose`. The intent is to replace
+  Voyager and the retention bridge with androidx Navigation 3 (multiplatform
+  support landed in Compose Multiplatform 1.10) once it has matured — see
+  ARCH-01 in `docs/fix-plan/architecture.md`. Don't deepen Voyager coupling in
+  new code.
 - **Localization: hand-rolled, not resource files.** `localization/Strings.kt` is an
   interface with `EnStrings` and `FiStrings` implementations. New user-visible text
   must be added to the interface and both language objects.

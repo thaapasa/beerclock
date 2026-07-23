@@ -53,7 +53,7 @@ they may have drifted.
 
 | Done | ID | Title | Effort |
 |------|----|-------|--------|
-| [ ] | ARCH-01 | Adopt retained ViewModel story (fixes state loss on nav/rotation) | Large |
+| [~] | ARCH-01 | Retention bridge DONE (tab roots survive tabs/rotation); Voyager→Nav3 migration later | Large |
 | [x] | ARCH-02 | Replace EventBus consume/replay choreography with app-level snackbar host | Medium |
 | [x] | ARCH-03 | Replace hand-rolled Query flows with SQLDelight coroutines-extensions | Small |
 | [ ] | ARCH-04 | Move service construction into Koin; constructor-inject | Medium |
@@ -94,8 +94,10 @@ they may have drifted.
 
 - **BUILD-09:** embrace iOS 18 floor — bump SQLDelight dialect to 3.38, keep
   deployment target 18.2. Closes BUG-09 without SQL changes.
-- **ARCH-01:** multiplatform androidx `lifecycle-viewmodel`, not Voyager
-  `ScreenModel`. Voyager stays for navigation for now.
+- **ARCH-01 (revised 2026-07-23):** retention via small ScreenViewModelStore
+  bridge now; migrate Voyager → androidx Navigation 3 (with real androidx
+  ViewModels) as its own project once Nav3 multiplatform matures. Recorded in
+  CLAUDE.md so new code doesn't deepen Voyager coupling.
 - **TEST-04 scope:** instrumented tests for import/export (BUG-02), real-DB
   migrations, and UI smoke flows. No Wear instrumented tests.
 - **Autonomous work scope:** agent works steps 1–3 below on a branch with its

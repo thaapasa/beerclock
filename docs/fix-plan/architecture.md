@@ -24,7 +24,30 @@ lifetime == composition lifetime:
   through screen constructor params (`screens/history/HistoryScreen.kt:38-39`,
   `screens/history/HistoryViewModel.kt:38-40`).
 
-**Decision (owner, 2026-07-23): multiplatform androidx `lifecycle-viewmodel`.**
+**Status 2026-07-23: retention DELIVERED via a small bridge; library migration
+re-decided as Navigation 3.** Investigation during implementation: Voyager
+1.0.1 has no multiplatform per-screen ViewModelStoreOwner, and CMP's
+`viewModel()` scopes to the Activity, so adopting androidx ViewModels without
+per-screen stores would gain nothing. Meanwhile Navigation 2 multiplatform is
+already superseded — Navigation 3 gained CMP support in 1.10 (Jan 2026).
+
+**New plan (owner-approved):**
+1. DONE: `ui/composables/ScreenViewModelStore.kt` — ~100-line bridge retaining
+   ViewModels per Voyager screen key. Tab roots (Home/History/Statistics) are
+   permanent (replaceAll removes them from the stack on every switch); other
+   retained screens dispose when they leave the stack; MainActivity clears all
+   on real exit. Tab-root VMs survive tab switches and rotation. History and
+   Statistics VMs take the navigator as a var refreshed each composition
+   (retained VMs must not hold a stale navigator).
+2. LATER (own project, when Navigation 3 multiplatform has matured — needs
+   polymorphic serialization for destination keys on iOS, and the
+   VM-scoping/decorator artifacts to stabilize): migrate Voyager → Navigation 3,
+   adopt androidx ViewModels via its per-destination stores, delete the bridge.
+   Natural companion to the AGP 9 module restructure. Editor screens keep
+   composition-scoped VMs until then (rotation loses editor input state —
+   same as before the bridge, no regression).
+
+**Original decision (superseded): multiplatform androidx `lifecycle-viewmodel`.**
 Already a declared dependency (`composeApp/build.gradle.kts:54`) but unused.
 `viewModelScope` (SupervisorJob + Main.immediate) fixes BUG-03 by construction.
 Aligns with an eventual move from maintenance-mode Voyager to JetBrains
