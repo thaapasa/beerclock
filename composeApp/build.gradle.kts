@@ -7,8 +7,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.sqlDelight)
-    kotlin("kapt")
-    id("kotlin-parcelize")
+    alias(libs.plugins.jetbrainsKotlinParcelize)
 }
 
 kotlin {
