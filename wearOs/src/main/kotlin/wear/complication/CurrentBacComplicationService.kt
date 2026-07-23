@@ -25,7 +25,7 @@ class CurrentBacComplicationService :
 
     companion object {
         private fun componentName(context: Context): ComponentName =
-            ComponentName(context, this::class.java.declaringClass!!)
+            ComponentName(context, CurrentBacComplicationService::class.java)
 
         fun requestUpdate(context: Context) {
             ComplicationDataSourceUpdateRequester

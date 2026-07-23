@@ -4,7 +4,10 @@ import fi.tuska.beerclock.database.BeerDatabase
 import fi.tuska.beerclock.database.toDbTime
 
 class DrinkOperations(private val db: BeerDatabase) {
-    fun insertDrink(drink: DrinkDetailsFromEditor): DrinkRecordInfo {
+    // Multi-statement operations run in their own transaction so correctness
+    // does not depend on the caller remembering to open one (BUG-11);
+    // SQLDelight transactions nest safely.
+    fun insertDrink(drink: DrinkDetailsFromEditor): DrinkRecordInfo = db.transactionWithResult {
         db.drinkRecordQueries.insert(
             time = drink.time.toDbTime(),
             producer = drink.producer,
@@ -27,7 +30,7 @@ class DrinkOperations(private val db: BeerDatabase) {
             rating = drink.rating,
             note = drink.note,
         )
-        return DrinkRecordInfo.fromRecord(db.drinkRecordQueries.selectById(rowId).executeAsOne())
+        DrinkRecordInfo.fromRecord(db.drinkRecordQueries.selectById(rowId).executeAsOne())
     }
 
     fun importDrink(importId: Long, drink: DrinkDetailsFromEditor) {
@@ -45,7 +48,7 @@ class DrinkOperations(private val db: BeerDatabase) {
         )
     }
 
-    fun insertDrinkInfo(drink: DrinkDetailsFromEditor): DrinkInfo {
+    fun insertDrinkInfo(drink: DrinkDetailsFromEditor): DrinkInfo = db.transactionWithResult {
         db.drinkLibraryQueries.insert(
             name = drink.name,
             producer = drink.producer,
@@ -64,7 +67,7 @@ class DrinkOperations(private val db: BeerDatabase) {
             name = drink.name,
             producer = drink.producer
         ).executeAsOne()
-        return DrinkInfo.fromRecord(db.drinkLibraryQueries.selectById(rowId).executeAsOne())
+        DrinkInfo.fromRecord(db.drinkLibraryQueries.selectById(rowId).executeAsOne())
     }
 
     fun getDrinkLibrary(): List<DrinkInfo> {

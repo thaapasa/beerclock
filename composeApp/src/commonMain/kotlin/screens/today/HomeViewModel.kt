@@ -22,6 +22,7 @@ import fi.tuska.beerclock.ui.components.BacStatusViewModel
 import fi.tuska.beerclock.ui.components.DateView
 import fi.tuska.beerclock.ui.components.GaugeValueWithHelp
 import fi.tuska.beerclock.ui.composables.DrinkObservingViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -39,7 +40,7 @@ class HomeViewModel : DrinkObservingViewModel(SnackbarHostState()),
     BacStatusViewModel, KoinComponent {
     private val times = DrinkTimeService()
     private val prefs: GlobalUserPreferences = get()
-    private val strings = Strings.get()
+    private val strings get() = Strings.get()
 
     private val bacGauge =
         GaugeValueWithHelp(
@@ -65,6 +66,7 @@ class HomeViewModel : DrinkObservingViewModel(SnackbarHostState()),
     val drinks = mutableStateListOf<DrinkRecordInfo>()
     var bacStatus by mutableStateOf(BacStatus(drinks, drinkDay))
         private set
+    private var loadJob: Job? = null
     var now by mutableStateOf(Clock.System.now())
     var isYesterday by mutableStateOf(times.toLocalDateTime(now).time < prefs.prefs.startOfDay)
         private set
@@ -125,9 +127,13 @@ class HomeViewModel : DrinkObservingViewModel(SnackbarHostState()),
         )
 
         if (drinkDay != times.currentDrinkDay()) {
-            logger.info("New drink day starts, reload drinks")
-            launch {
-                loadTodaysDrinks()
+            // Guard against piling up loads if one takes longer than the
+            // 30-second refresh interval (BUG-14)
+            if (loadJob?.isActive != true) {
+                logger.info("New drink day starts, reload drinks")
+                loadJob = launch {
+                    loadTodaysDrinks()
+                }
             }
         }
     }

@@ -9,7 +9,7 @@ actual fun isJAlcoMeterImportSupported(): Boolean {
 }
 
 @Composable
-actual fun ImportJAlkaMetriDataButton(
+actual fun ImportJAlcoMeterDataButton(
     title: String,
     modifier: Modifier,
     snackbar: SnackbarHostState,

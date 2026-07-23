@@ -47,7 +47,7 @@ class HistoryViewModel(
     private val eventBus: EventBus = get()
 
     private val prefs: GlobalUserPreferences = get()
-    private val strings = Strings.get()
+    private val strings get() = Strings.get()
 
     val date = atDate ?: times.currentDrinkDay()
     val drinks: StateFlow<DataState<List<DrinkRecordInfo>>> =

@@ -31,10 +31,10 @@ they may have drifted.
 | [x] | BUG-08 | BAC interpolation returns 0 outside event range | Low |
 | [x] | BUG-09 | `unixepoch()` breaks stated minimum-SQLite contract | Low (see BUILD-09) |
 | [x] | BUG-10 | `getMixComponents` missing `ORDER BY ord` | Low |
-| [ ] | BUG-11 | Non-atomic upsert-then-lookup in `insertDrinkInfo` | Low |
-| [ ] | BUG-12 | `UserStore` non-atomic read-modify-write; persistence skipped on cancellation | Low |
-| [ ] | BUG-13 | iOS `getDeviceModel()` returns user-assigned device name | Low |
-| [ ] | BUG-14 | `HomeViewModel` day-rollover can launch duplicate loads | Low |
+| [x] | BUG-11 | Non-atomic upsert-then-lookup in `insertDrinkInfo` | Low |
+| [x] | BUG-12 | `UserStore` non-atomic read-modify-write; persistence skipped on cancellation | Low |
+| [x] | BUG-13 | iOS `getDeviceModel()` returns user-assigned device name | Low |
+| [x] | BUG-14 | `HomeViewModel` day-rollover can launch duplicate loads | Low |
 | [x] | BUG-15 | `interpolate` drops target time on reversed args (found by TEST-00) | Low |
 | [ ] | BUG-16 | iOS bars consume double space — safe-area insets (found post-upgrade) | Medium (iOS) |
 
@@ -47,7 +47,7 @@ they may have drifted.
 | [x] | WEAR-03 | Never-invoked elvis lambda in `BeerWearViewModel`; inconsistent defaults | Medium (latent) |
 | [x] | WEAR-04 | Wear payload triple-copied; BAC burn-off formula duplicated on watch | Medium |
 | [x] | WEAR-05 | Localized context discarded — complication strings follow system locale | Low |
-| [ ] | WEAR-06 | Misc: frozen `defaultTime`, reflection in ComponentName, checked-in `.aab` | Low |
+| [x] | WEAR-06 | Misc: frozen `defaultTime`, reflection in ComponentName, checked-in `.aab` | Low |
 
 ### Architecture — [architecture.md](architecture.md)
 
@@ -59,8 +59,8 @@ they may have drifted.
 | [ ] | ARCH-04 | Move service construction into Koin; constructor-inject | Medium |
 | [~] | ARCH-05 | Decouple domain value objects from Koin (calculators DONE; drink value objects remain) | Medium |
 | [~] | ARCH-06 | Calculator divergence now pinned by tests; structural merge deferred (see architecture.md) | Medium |
-| [ ] | ARCH-07 | Stop caching `Strings.get()` in ViewModel fields | Small |
-| [ ] | ARCH-08 | Housekeeping: ThemeViewModel, navigator-in-VM, init hack, logging, dead code | Small each |
+| [x] | ARCH-07 | Stop caching `Strings.get()` in ViewModel fields | Small |
+| [~] | ARCH-08 | Housekeeping: d/e/j/k done; a (ThemeViewModel), b (navigator-in-VM), f (button gating), g (context patterns), h (LaunchedEffects), i remain | Small each |
 
 ### Build & tooling — [build.md](build.md)
 

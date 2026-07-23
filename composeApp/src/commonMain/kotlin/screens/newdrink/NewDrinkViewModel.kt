@@ -64,7 +64,7 @@ class NewDrinkViewModel(
     }
 
     var searchQuery by mutableStateOf(searchString ?: "")
-    private val strings = Strings.get()
+    private val strings get() = Strings.get()
     var active by mutableStateOf(true)
         private set
 

@@ -25,7 +25,7 @@ import kotlin.time.Clock
 private val logger = getLogger("ImportJAlcoMeter")
 
 
-class ImportJAlkaMetriViewModel(
+class ImportJAlcoMeterViewModel(
     private val context: Context,
     snackbar: SnackbarHostState,
 ) : SnackbarViewModel(snackbar), KoinComponent {
