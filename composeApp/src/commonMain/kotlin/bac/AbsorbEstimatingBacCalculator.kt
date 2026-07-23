@@ -3,10 +3,8 @@ package fi.tuska.beerclock.bac
 import fi.tuska.beerclock.bac.BacFormulas.absorptionSchedule
 import fi.tuska.beerclock.bac.BacFormulas.alcoholBurnOffRate
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
-import fi.tuska.beerclock.settings.GlobalUserPreferences
+import fi.tuska.beerclock.settings.UserPreferences
 import fi.tuska.beerclock.util.inHours
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 import kotlin.math.max
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -16,9 +14,11 @@ import kotlin.time.Instant
  * alcohol is absorbed so that all alcohol in a drink is not instantly transferred to
  * your bloodstream.
  */
-class AbsorbEstimatingBacCalculator(initialTime: Instant, initialAlcoholGrams: Double) :
-    KoinComponent {
-    private val prefs: GlobalUserPreferences by inject()
+class AbsorbEstimatingBacCalculator(
+    private val prefs: UserPreferences,
+    initialTime: Instant,
+    initialAlcoholGrams: Double,
+) {
 
     private var events = mutableListOf(AlcoholAtTime(initialTime, initialAlcoholGrams))
 
@@ -35,7 +35,7 @@ class AbsorbEstimatingBacCalculator(initialTime: Instant, initialAlcoholGrams: D
      */
     private fun currentAlcoholChangeRate(): Double {
         // in this context + means BAC is going up, so we need to negate the burnOffRate
-        val baseRate = -alcoholBurnOffRate(prefs.prefs.volumeOfDistribution)
+        val baseRate = -alcoholBurnOffRate(prefs.volumeOfDistribution)
         return baseRate + absorptions.sumOf { it.gramsPerHour }
     }
 
@@ -81,12 +81,14 @@ class AbsorbEstimatingBacCalculator(initialTime: Instant, initialAlcoholGrams: D
 
     companion object {
         fun calculate(
+            prefs: UserPreferences,
             startOfDay: AlcoholAtTime,
             drinks: List<DrinkRecordInfo>,
+            dayEnd: Instant,
         ): List<AlcoholAtTime> {
-            val calc = AbsorbEstimatingBacCalculator(startOfDay.time, startOfDay.alcoholGrams)
+            val calc = AbsorbEstimatingBacCalculator(prefs, startOfDay.time, startOfDay.alcoholGrams)
             drinks.forEach(calc::update)
-            calc.update(startOfDay.time + 24.hours, 0.0)
+            calc.update(dayEnd, 0.0)
             return calc.list()
         }
     }

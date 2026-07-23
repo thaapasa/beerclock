@@ -15,9 +15,10 @@ class BacStatus(sortedInputDrinks: List<DrinkRecordInfo>, drinkDay: LocalDate) :
 
     private val times = DrinkTimeService()
     private val dayStart = times.dayStartTime(drinkDay)
-    private val prefs: GlobalUserPreferences = get()
+    // Snapshot of the preferences this status was calculated with
+    private val prefs = get<GlobalUserPreferences>().prefs
 
-    fun drivingLimitBac() = prefs.prefs.drivingLimitBac
+    fun drivingLimitBac() = prefs.drivingLimitBac
 
     /**
      * List of the different BAC levels at different points during the day, measured in
@@ -27,26 +28,30 @@ class BacStatus(sortedInputDrinks: List<DrinkRecordInfo>, drinkDay: LocalDate) :
     private val instantEvents: List<AlcoholAtTime>
     val graphData: BacGraphData
 
-    fun atTime(time: Instant) = interpolateFromList(instantEvents, time)
+    fun atTime(time: Instant) =
+        interpolateFromList(instantEvents, time, prefs.alcoholBurnOffRate)
 
-    fun timeWhenBacAt(bacLevel: Double): Instant {
-        val now = Clock.System.now()
+    fun timeWhenBacAt(bacLevel: Double, now: Instant = Clock.System.now()): Instant {
         val status = atTime(now)
-        val targetGrams = BacFormulas.alcoholGramsWhenBacIs(bacLevel, prefs.prefs)
+        val targetGrams = BacFormulas.alcoholGramsWhenBacIs(bacLevel, prefs)
         if (status.alcoholGrams < targetGrams) {
             return now
         }
         val needToBurnGrams = status.alcoholGrams - targetGrams
         val timeToBurn =
-            BacFormulas.timeToBurnAlcohol(needToBurnGrams, prefs.prefs.alcoholBurnOffRate)
+            BacFormulas.timeToBurnAlcohol(needToBurnGrams, prefs.alcoholBurnOffRate)
         return now + timeToBurn
     }
 
     init {
         val (before, today) = sortedInputDrinks.partition { it.time < dayStart }
-        val alcoholAtDayStart = AlcoholRemaining.forDrinks(before, dayStart)
-        instantEvents = InstantBacCalculator.calculate(alcoholAtDayStart, today)
-        val estimatedEvents = AbsorbEstimatingBacCalculator.calculate(alcoholAtDayStart, today)
+        val alcoholAtDayStart = AlcoholRemaining.forDrinks(prefs, before, dayStart)
+        // Day end comes from DrinkTimeService so DST days (23/25 h) keep the
+        // series and the DB queries covering the same range (BUG-07)
+        val dayEnd = times.dayEndTime(drinkDay)
+        instantEvents = InstantBacCalculator.calculate(prefs, alcoholAtDayStart, today, dayEnd)
+        val estimatedEvents =
+            AbsorbEstimatingBacCalculator.calculate(prefs, alcoholAtDayStart, today, dayEnd)
         graphData = BacGraphData.smoothed(estimatedEvents, 3.minutes)
     }
 

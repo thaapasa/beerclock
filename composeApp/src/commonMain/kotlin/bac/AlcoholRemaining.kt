@@ -2,18 +2,19 @@ package fi.tuska.beerclock.bac
 
 import fi.tuska.beerclock.bac.BacFormulas.burnOffAlcohol
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
-import fi.tuska.beerclock.settings.GlobalUserPreferences
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import fi.tuska.beerclock.settings.UserPreferences
 import kotlin.time.Instant
 
 /**
  * Utility class to calculate the amount of alcohol remaining in your body, in grams.
  */
-class AlcoholRemaining(initialTime: Instant, initialAlcoholGrams: Double) : KoinComponent {
-    constructor(drink: DrinkRecordInfo) : this(drink.time, drink.alcoholGrams)
-
-    private val prefs: GlobalUserPreferences by inject()
+class AlcoholRemaining(
+    private val prefs: UserPreferences,
+    initialTime: Instant,
+    initialAlcoholGrams: Double,
+) {
+    constructor(prefs: UserPreferences, drink: DrinkRecordInfo) :
+        this(prefs, drink.time, drink.alcoholGrams)
 
     private var time: Instant = initialTime
     private var alcoholGrams: Double = initialAlcoholGrams
@@ -22,7 +23,7 @@ class AlcoholRemaining(initialTime: Instant, initialAlcoholGrams: Double) : Koin
 
     fun update(newTime: Instant, addAlcoholGrams: Double = 0.0) {
         val timePassed = newTime - time
-        val burnRate = prefs.prefs.alcoholBurnOffRate
+        val burnRate = prefs.alcoholBurnOffRate
         alcoholGrams = burnOffAlcohol(alcoholGrams, timePassed, burnRate) + addAlcoholGrams
         time = newTime
     }
@@ -33,11 +34,15 @@ class AlcoholRemaining(initialTime: Instant, initialAlcoholGrams: Double) : Koin
         /**
          * @return how much alcohol is remaining at the given time from the given list of drinks
          */
-        fun forDrinks(drinks: List<DrinkRecordInfo>, upToTime: Instant): AlcoholAtTime {
+        fun forDrinks(
+            prefs: UserPreferences,
+            drinks: List<DrinkRecordInfo>,
+            upToTime: Instant,
+        ): AlcoholAtTime {
             if (drinks.isEmpty()) {
                 return AlcoholAtTime(upToTime, 0.0)
             }
-            val calc = AlcoholRemaining(drinks.first())
+            val calc = AlcoholRemaining(prefs, drinks.first())
             drinks.drop(1).forEach(calc::update)
             calc.update(upToTime)
             return calc.get()

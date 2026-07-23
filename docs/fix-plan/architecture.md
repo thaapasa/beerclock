@@ -168,6 +168,14 @@ Koin — this is the gate for TEST-01/02/03.
 
 **Effort:** Medium. **Do after:** TEST-01 exists (tests as safety net).
 
+**Status 2026-07-23: risk mitigated, merge deferred.** The original concern was
+silent divergence between the three calculators. That is now pinned by tests:
+AlcoholRemainingTest asserts end-state equality with InstantBacCalculator, and
+AbsorbEstimatingBacCalculatorTest asserts identical burn-off rates. All three
+also share the ARCH-05 parameter-injection style. The structural merge is
+still available as a cleanliness win, but the correctness risk it addressed is
+covered; do it opportunistically, not as scheduled work.
+
 **Problem:** `bac/` contains three near-identical calculators:
 `AlcoholRemaining` is `InstantBacCalculator` minus event recording;
 `AbsorbEstimatingBacCalculator` differs only in the absorption schedule. They have

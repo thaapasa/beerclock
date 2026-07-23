@@ -1,6 +1,5 @@
 package fi.tuska.beerclock.bac
 
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.hours
@@ -33,21 +32,21 @@ class AlcoholAtTimeTest {
     }
 
     @Test
-    @Ignore // BUG-08: enable once interpolateFromList extrapolates past the last event
     fun extrapolatesBurnOffAfterLastEvent() {
-        // Desired behavior: after the last event, follow the burn-off slope of
-        // the last segment (clamped at 0) instead of reporting 0 immediately.
-        // With 70 kg male prefs the burn-off is 7.455 g/h.
+        // BUG-08: after the last event, follow the caller-supplied burn-off
+        // rate (clamped at 0) instead of reporting 0 immediately.
         val list = listOf(
             AlcoholAtTime(t0, 20.0),
             AlcoholAtTime(t0 + 1.hours, 20.0 - 7.455),
         )
-        val at = AlcoholAtTime.interpolateFromList(list, t0 + 2.hours)
+        val at = AlcoholAtTime.interpolateFromList(list, t0 + 2.hours, burnOffGramsPerHour = 7.455)
         assertEquals(20.0 - 2 * 7.455, at.alcoholGrams, 1e-6)
+        // Clamped at zero far in the future
+        val later = AlcoholAtTime.interpolateFromList(list, t0 + 24.hours, burnOffGramsPerHour = 7.455)
+        assertEquals(0.0, later.alcoholGrams, 1e-9)
     }
 
     @Test
-    @Ignore // BUG-08: enable once interpolateFromList handles times before the first event
     fun timeBeforeFirstEventReportsFirstKnownValue() {
         val list = listOf(
             AlcoholAtTime(t0, 10.0),

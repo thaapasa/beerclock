@@ -27,8 +27,8 @@ they may have drifted.
 | [x] | BUG-04 | `selectLatestDrinks` ordering is plan-dependent | Low-medium |
 | [x] | BUG-05 | Hand-rolled Query flows: main-thread queries, throwing listener, silent drops | Medium (fixed by ARCH-03) |
 | [x] | BUG-06 | Foreign-key pragma applied to one connection only | Medium (iOS) |
-| [ ] | BUG-07 | Day length hardcoded to 24 h — DST mismatch | Low |
-| [ ] | BUG-08 | BAC interpolation returns 0 outside event range | Low |
+| [x] | BUG-07 | Day length hardcoded to 24 h — DST mismatch | Low |
+| [x] | BUG-08 | BAC interpolation returns 0 outside event range | Low |
 | [x] | BUG-09 | `unixepoch()` breaks stated minimum-SQLite contract | Low (see BUILD-09) |
 | [x] | BUG-10 | `getMixComponents` missing `ORDER BY ord` | Low |
 | [ ] | BUG-11 | Non-atomic upsert-then-lookup in `insertDrinkInfo` | Low |
@@ -57,8 +57,8 @@ they may have drifted.
 | [ ] | ARCH-02 | Replace EventBus consume/replay choreography with app-level snackbar host | Medium |
 | [x] | ARCH-03 | Replace hand-rolled Query flows with SQLDelight coroutines-extensions | Small |
 | [ ] | ARCH-04 | Move service construction into Koin; constructor-inject | Medium |
-| [ ] | ARCH-05 | Decouple domain value objects from Koin/GlobalUserPreferences | Medium |
-| [ ] | ARCH-06 | Merge three BAC calculators into one with pluggable absorption model | Medium |
+| [~] | ARCH-05 | Decouple domain value objects from Koin (calculators DONE; drink value objects remain) | Medium |
+| [~] | ARCH-06 | Calculator divergence now pinned by tests; structural merge deferred (see architecture.md) | Medium |
 | [ ] | ARCH-07 | Stop caching `Strings.get()` in ViewModel fields | Small |
 | [ ] | ARCH-08 | Housekeeping: ThemeViewModel, navigator-in-VM, init hack, logging, dead code | Small each |
 
@@ -85,9 +85,9 @@ they may have drifted.
 | Done | ID | Title |
 |------|----|-------|
 | [x] | TEST-00 | Test harness: JVM test deps, Koin bootstrap, in-memory DB helper |
-| [ ] | TEST-01 | Unit tests for BAC formulas and calculators |
-| [ ] | TEST-02 | Unit tests for DrinkTimeService / time boundary logic |
-| [ ] | TEST-03 | Unit tests for interpolation, smoothing, unit math |
+| [x] | TEST-01 | Unit tests for BAC formulas and calculators |
+| [x] | TEST-02 | Unit tests for DrinkTimeService / time boundary logic |
+| [x] | TEST-03 | Unit tests for interpolation, smoothing, unit math |
 | [ ] | TEST-04 | Instrumented tests (manual, emulator): import/export, migrations, UI smoke |
 
 ## Decisions (owner, 2026-07-23)

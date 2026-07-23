@@ -2,6 +2,7 @@ package fi.tuska.beerclock.drinks
 
 import fi.tuska.beerclock.bac.AlcoholAtTime
 import fi.tuska.beerclock.bac.InstantBacCalculator
+import fi.tuska.beerclock.settings.UserPreferences
 import fi.tuska.beerclock.testutil.startTestKoin
 import fi.tuska.beerclock.testutil.stopTestKoin
 import kotlinx.datetime.LocalDate
@@ -10,7 +11,6 @@ import java.util.Locale
 import java.util.TimeZone
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.hours
@@ -98,14 +98,17 @@ class DrinkTimeServiceTest {
     }
 
     @Test
-    @Ignore // BUG-07: enable once BAC calculators derive day end from DrinkTimeService
     fun bacSeriesCoversWholeDstDay() {
+        // BUG-07: calculators no longer assume 24-hour days; the day end is
+        // supplied by DrinkTimeService, so a 25-hour DST day is fully covered
         val service = DrinkTimeService()
-        // 25-hour day: the calculated series must extend to the real end of the
-        // drinking day, not startOfDay + 24 h
         val longDay = LocalDate(2025, 10, 25)
         val dayStart = service.dayStartTime(longDay)
-        val series = InstantBacCalculator.calculate(AlcoholAtTime(dayStart, 0.0), emptyList())
-        assertEquals(service.dayEndTime(longDay), series.last().time)
+        val dayEnd = service.dayEndTime(longDay)
+        assertEquals(25.hours, dayEnd - dayStart)
+        val series = InstantBacCalculator.calculate(
+            UserPreferences(), AlcoholAtTime(dayStart, 10.0), emptyList(), dayEnd
+        )
+        assertEquals(dayEnd, series.last().time)
     }
 }
