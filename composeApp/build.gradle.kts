@@ -62,8 +62,13 @@ kotlin {
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
             @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
             implementation(compose.uiTest)
+        }
+
+        androidUnitTest.dependencies {
+            implementation(libs.sqldelight.jvm)
         }
 
         androidInstrumentedTest.dependencies {
@@ -136,6 +141,10 @@ android {
     }
     androidResources {
         generateLocaleConfig = true
+    }
+    testOptions {
+        // Common code logs via android.util.Log; make it a no-op in JVM unit tests
+        unitTests.isReturnDefaultValues = true
     }
 }
 

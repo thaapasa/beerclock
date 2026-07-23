@@ -82,7 +82,7 @@ they may have drifted.
 
 | Done | ID | Title |
 |------|----|-------|
-| [ ] | TEST-00 | Test harness: JVM test deps, Koin bootstrap, in-memory DB helper |
+| [x] | TEST-00 | Test harness: JVM test deps, Koin bootstrap, in-memory DB helper |
 | [ ] | TEST-01 | Unit tests for BAC formulas and calculators |
 | [ ] | TEST-02 | Unit tests for DrinkTimeService / time boundary logic |
 | [ ] | TEST-03 | Unit tests for interpolation, smoothing, unit math |
