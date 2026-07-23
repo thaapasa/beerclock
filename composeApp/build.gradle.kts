@@ -77,8 +77,6 @@ kotlin {
         }
 
         androidMain.dependencies {
-            implementation(libs.compose.ui)
-            implementation(libs.compose.ui.tooling.preview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.sqldelight.android)
             implementation(libs.koin.core)

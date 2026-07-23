@@ -67,7 +67,7 @@ they may have drifted.
 |------|----|-------|
 | [x] | BUILD-01 | Remove dead `kapt` plugin |
 | [x] | BUILD-02 | Use catalog alias for parcelize plugin |
-| [ ] | BUILD-03 | Remove hand-pinned androidx Compose artifacts from androidMain |
+| [x] | BUILD-03 | Remove hand-pinned androidx Compose artifacts from androidMain |
 | [ ] | BUILD-04 | wearOs: delete ignored `composeOptions`, modernize `kotlinOptions`, fix BOM bypass |
 | [ ] | BUILD-05 | Prune ~10 unused version-catalog entries |
 | [ ] | BUILD-06 | gradle.properties: drop `kotlin.native.cacheKind=none`, add parallel |
