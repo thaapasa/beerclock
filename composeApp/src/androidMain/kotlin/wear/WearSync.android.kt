@@ -5,7 +5,7 @@ import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.tasks.await
-import org.koin.java.KoinJavaComponent.inject
+import org.koin.mp.KoinPlatform
 import kotlin.coroutines.cancellation.CancellationException
 
 private val logger = getLogger("WearSync")
@@ -13,7 +13,7 @@ private val logger = getLogger("WearSync")
 actual fun isWatchSupported(): Boolean = true
 
 actual suspend fun sendCurrentBacStatusToWatch(status: CurrentBacStatus) {
-    val context: Context by inject(Context::class.java)
+    val context: Context = KoinPlatform.getKoin().get()
     val dataClient = Wearable.getDataClient(context)
 
     try {

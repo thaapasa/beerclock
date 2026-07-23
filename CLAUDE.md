@@ -90,7 +90,10 @@ user manages the exported files themselves — the app never uploads them anywhe
 
 App version name and code live in `gradle/libs.versions.toml`
 (`app-version-code`, `app-version-name`). Final Android versionCodes are derived:
-`composeApp` uses `code * 10`, `wearOs` uses `code * 10 + 1`.
+`composeApp` uses `code * 10`, `wearOs` uses `code * 10 + 1`. The iOS project
+reads its versions from `iosApp/Configuration/Config.xcconfig`; run
+`./gradlew :composeApp:syncIosVersions` after bumping the catalog to keep them
+in sync.
 
 ## Docs
 

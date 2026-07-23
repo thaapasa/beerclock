@@ -60,7 +60,7 @@ they may have drifted.
 | [~] | ARCH-05 | Decouple domain value objects from Koin (calculators DONE; drink value objects remain) | Medium |
 | [~] | ARCH-06 | Calculator divergence now pinned by tests; structural merge deferred (see architecture.md) | Medium |
 | [x] | ARCH-07 | Stop caching `Strings.get()` in ViewModel fields | Small |
-| [~] | ARCH-08 | Housekeeping: d/e/j/k done; a (ThemeViewModel), b (navigator-in-VM), f (button gating), g (context patterns), h (LaunchedEffects), i remain | Small each |
+| [~] | ARCH-08 | Housekeeping: a/d/e/f/g/h/j/k done; b (navigator-in-VM, shimmed) and i (doc-only) remain | Small each |
 
 ### Build & tooling — [build.md](build.md)
 
@@ -76,7 +76,7 @@ they may have drifted.
 | [x] | BUILD-08 | CI: temurin, Gradle caching, wrapper validation, iOS compile job |
 | [x] | BUILD-09 | Decide iOS floor: deployment target 18.2 vs SQLite 3.30 dialect pin |
 | [x] | BUILD-10 | Upgrade SQLDelight to 2.1.x; remove `stately-common` workaround |
-| [ ] | BUILD-11 | Sync iOS version numbers from version catalog |
+| [x] | BUILD-11 | Sync iOS version numbers from version catalog |
 | [x] | BUILD-12 | Delete leftover `composeApp/src/main/` and dead resources srcDir |
 | [x] | BUILD-13 | Upgrade Kotlin / Compose Multiplatform / AGP / deps to latest |
 
@@ -88,7 +88,7 @@ they may have drifted.
 | [x] | TEST-01 | Unit tests for BAC formulas and calculators |
 | [x] | TEST-02 | Unit tests for DrinkTimeService / time boundary logic |
 | [x] | TEST-03 | Unit tests for interpolation, smoothing, unit math |
-| [~] | TEST-04 | Instrumented tests: import/export DONE, UI smoke DONE; real-DB migration tests remain |
+| [x] | TEST-04 | Instrumented tests: import/export, UI smoke, real-DB migrations |
 
 ## Decisions (owner, 2026-07-23)
 

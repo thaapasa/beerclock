@@ -153,6 +153,22 @@ dependencies {
     debugImplementation(libs.cmp.ui.tooling)
 }
 
+// BUILD-11: keep the Xcode project's version numbers in sync with the version
+// catalog. Run before an iOS release: ./gradlew :composeApp:syncIosVersions
+val syncIosVersions by tasks.registering {
+    val versionName = libs.versions.app.version.name.get()
+    val versionCode = libs.versions.app.version.code.get()
+    val xcconfig = rootProject.file("iosApp/Configuration/Config.xcconfig")
+    outputs.upToDateWhen { false }
+    doLast {
+        val updated = xcconfig.readText()
+            .replace(Regex("MARKETING_VERSION=.*"), "MARKETING_VERSION=$versionName")
+            .replace(Regex("CURRENT_PROJECT_VERSION=.*"), "CURRENT_PROJECT_VERSION=$versionCode")
+        xcconfig.writeText(updated)
+        println("Synced iOS versions: MARKETING_VERSION=$versionName, CURRENT_PROJECT_VERSION=$versionCode")
+    }
+}
+
 sqldelight {
     databases {
         create("BeerDatabase") {

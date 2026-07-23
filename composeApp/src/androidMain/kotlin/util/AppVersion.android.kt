@@ -4,12 +4,12 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import fi.tuska.beerclock.logging.getLogger
-import org.koin.java.KoinJavaComponent.inject
+import org.koin.mp.KoinPlatform
 
 private val logger = getLogger("AppVersion")
 
 actual fun getAppVersion(): String {
-    val context: Context by inject(Context::class.java)
+    val context: Context = KoinPlatform.getKoin().get()
     return try {
         val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
         packageInfo.versionName ?: "?"
