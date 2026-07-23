@@ -25,7 +25,7 @@ they may have drifted.
 | [ ] | BUG-02 | DB import/export copies live SQLite file under open connection | High, data loss risk |
 | [x] | BUG-03 | Custom ViewModel scope has no SupervisorJob; `isActive` shadowing | High |
 | [x] | BUG-04 | `selectLatestDrinks` ordering is plan-dependent | Low-medium |
-| [ ] | BUG-05 | Hand-rolled Query flows: main-thread queries, throwing listener, silent drops | Medium (fixed by ARCH-03) |
+| [x] | BUG-05 | Hand-rolled Query flows: main-thread queries, throwing listener, silent drops | Medium (fixed by ARCH-03) |
 | [ ] | BUG-06 | Foreign-key pragma applied to one connection only | Medium (iOS) |
 | [ ] | BUG-07 | Day length hardcoded to 24 h — DST mismatch | Low |
 | [ ] | BUG-08 | BAC interpolation returns 0 outside event range | Low |
@@ -55,7 +55,7 @@ they may have drifted.
 |------|----|-------|--------|
 | [ ] | ARCH-01 | Adopt retained ViewModel story (fixes state loss on nav/rotation) | Large |
 | [ ] | ARCH-02 | Replace EventBus consume/replay choreography with app-level snackbar host | Medium |
-| [ ] | ARCH-03 | Replace hand-rolled Query flows with SQLDelight coroutines-extensions | Small |
+| [x] | ARCH-03 | Replace hand-rolled Query flows with SQLDelight coroutines-extensions | Small |
 | [ ] | ARCH-04 | Move service construction into Koin; constructor-inject | Medium |
 | [ ] | ARCH-05 | Decouple domain value objects from Koin/GlobalUserPreferences | Medium |
 | [ ] | ARCH-06 | Merge three BAC calculators into one with pluggable absorption model | Medium |

@@ -1,11 +1,7 @@
 package fi.tuska.beerclock.drinks
 
-import app.cash.sqldelight.Query
 import fi.tuska.beerclock.database.BeerDatabase
 import fi.tuska.beerclock.database.toDbTime
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
 
 class DrinkOperations(private val db: BeerDatabase) {
     fun insertDrink(drink: DrinkDetailsFromEditor): DrinkRecordInfo {
@@ -76,28 +72,3 @@ class DrinkOperations(private val db: BeerDatabase) {
     }
 }
 
-fun <T : Any> Query<T>.asFlow(): Flow<List<T>> = callbackFlow {
-    val listener = Query.Listener {
-        val items = executeAsList()
-        trySend(items)
-    }
-    addListener(listener)
-    val items = executeAsList()
-    trySend(items)
-    awaitClose {
-        removeListener(listener)
-    }
-}
-
-fun <T : Any> Query<T>.asRowFlow(): Flow<T> = callbackFlow {
-    val listener = Query.Listener {
-        val row = executeAsOne()
-        trySend(row)
-    }
-    addListener(listener)
-    val row = executeAsOne()
-    trySend(row)
-    awaitClose {
-        removeListener(listener)
-    }
-}
