@@ -77,7 +77,7 @@ they may have drifted.
 | [x] | BUILD-10 | Upgrade SQLDelight to 2.1.x; remove `stately-common` workaround |
 | [ ] | BUILD-11 | Sync iOS version numbers from version catalog |
 | [x] | BUILD-12 | Delete leftover `composeApp/src/main/` and dead resources srcDir |
-| [ ] | BUILD-13 | Upgrade Kotlin / Compose Multiplatform / AGP / deps to latest |
+| [x] | BUILD-13 | Upgrade Kotlin / Compose Multiplatform / AGP / deps to latest |
 
 ### Tests — [testing.md](testing.md)
 
