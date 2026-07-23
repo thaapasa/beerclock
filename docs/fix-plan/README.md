@@ -26,7 +26,7 @@ they may have drifted.
 | [x] | BUG-03 | Custom ViewModel scope has no SupervisorJob; `isActive` shadowing | High |
 | [x] | BUG-04 | `selectLatestDrinks` ordering is plan-dependent | Low-medium |
 | [x] | BUG-05 | Hand-rolled Query flows: main-thread queries, throwing listener, silent drops | Medium (fixed by ARCH-03) |
-| [ ] | BUG-06 | Foreign-key pragma applied to one connection only | Medium (iOS) |
+| [x] | BUG-06 | Foreign-key pragma applied to one connection only | Medium (iOS) |
 | [ ] | BUG-07 | Day length hardcoded to 24 h — DST mismatch | Low |
 | [ ] | BUG-08 | BAC interpolation returns 0 outside event range | Low |
 | [x] | BUG-09 | `unixepoch()` breaks stated minimum-SQLite contract | Low (see BUILD-09) |

@@ -10,6 +10,8 @@ import fi.tuska.beerclock.database.BeerDatabase
  */
 fun withTestDatabase(block: (db: BeerDatabase) -> Unit) {
     JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).use { driver ->
+        // Match production driver config (BUG-06): FKs are per-connection
+        driver.execute(null, "PRAGMA foreign_keys = ON", 0)
         BeerDatabase.Schema.create(driver)
         block(BeerDatabase(driver))
     }
