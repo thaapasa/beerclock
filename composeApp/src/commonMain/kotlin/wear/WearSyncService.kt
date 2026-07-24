@@ -61,7 +61,12 @@ class WearSyncService(private val drinkService: DrinkService) : KoinComponent {
          */
         fun triggerSync() {
             syncScope.launch {
-                WearSyncService(DrinkService()).sendStatusToWatch()
+                try {
+                    WearSyncService(DrinkService()).sendStatusToWatch()
+                } catch (e: Exception) {
+                    // Fire-and-forget: a failed sync must never crash the app
+                    logger.error("Wear sync failed: $e")
+                }
             }
         }
     }

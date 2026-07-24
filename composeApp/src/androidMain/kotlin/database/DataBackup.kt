@@ -10,13 +10,28 @@ import java.io.File
 
 private val logger = getLogger("DataBackup")
 
-/**
- * Tables copied by import, in an order that satisfies foreign keys when
- * inserting; deletion runs in reverse.
- */
-private val dataTables = listOf("drinkLibrary", "drinkRecord", "mixedDrink", "mixedDrinkComponent")
-
 private fun escapePath(file: File) = file.absolutePath.replace("'", "''")
+
+/**
+ * Names of the data tables in the given attached database, read from its
+ * sqlite_master so the set can never drift from the actual schema.
+ */
+private fun dataTables(driver: SqlDriver, schema: String): Set<String> =
+    driver.executeQuery(
+        null,
+        """
+        SELECT name FROM $schema.sqlite_master
+        WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'android_metadata'
+        """.trimIndent(),
+        { cursor ->
+            val names = mutableSetOf<String>()
+            while (cursor.next().value) {
+                cursor.getString(0)?.let(names::add)
+            }
+            QueryResult.Value(names.toSet())
+        },
+        0
+    ).value
 
 /**
  * Writes a consistent snapshot of the live database into [target] using
@@ -50,9 +65,10 @@ class BackupVersionTooNewException(backupVersion: Long, appVersion: Long) :
  * 1. If the backup is from an older app version, it is migrated in place to
  *    the current schema by opening it once with a schema-aware driver.
  *    Backups from newer versions are rejected.
- * 2. The migrated file is ATTACHed and all data tables are replaced inside a
- *    single transaction — a failure or cancellation at any point rolls back,
- *    leaving the previous data intact.
+ * 2. The migrated file is ATTACHed, its table set is checked against the live
+ *    schema, and all data tables are replaced inside a single transaction — a
+ *    failure or cancellation at any point rolls back, leaving the previous
+ *    data intact.
  *
  * Query listeners are notified afterwards, so open query flows refresh.
  */
@@ -77,29 +93,23 @@ fun importDatabaseFromBackup(context: Context, db: BeerDatabase, driver: SqlDriv
 
     driver.execute(null, "ATTACH DATABASE '${escapePath(source)}' AS import_src", 0)
     try {
+        val tables = dataTables(driver, "main")
+        val backupTables = dataTables(driver, "import_src")
+        check(tables == backupTables) {
+            "Backup tables $backupTables do not match app schema tables $tables"
+        }
         db.transaction {
-            dataTables.reversed().forEach { driver.execute(null, "DELETE FROM $it", 0) }
-            dataTables.forEach {
+            // FK checks are deferred to commit so the copy order doesn't need
+            // to follow the foreign-key graph; the pragma resets on commit.
+            driver.execute(null, "PRAGMA defer_foreign_keys = ON", 0)
+            tables.forEach { driver.execute(null, "DELETE FROM $it", 0) }
+            tables.forEach {
                 driver.execute(null, "INSERT INTO $it SELECT * FROM import_src.$it", 0)
             }
         }
+        driver.notifyListeners(*tables.toTypedArray())
     } finally {
         driver.execute(null, "DETACH DATABASE import_src", 0)
     }
-    driver.notifyListeners(*dataTables.toTypedArray())
     logger.info("Imported database content from backup (schema $backupVersion)")
 }
-
-/**
- * Row count of a table on the live connection.
- */
-fun countRows(driver: SqlDriver, table: String): Long =
-    driver.executeQuery(
-        null,
-        "SELECT COUNT(*) FROM $table",
-        { cursor ->
-            cursor.next()
-            QueryResult.Value(cursor.getLong(0) ?: 0L)
-        },
-        0
-    ).value

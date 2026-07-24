@@ -26,6 +26,8 @@ burn-off β = 0.15 g/L/h; liter conversion `cl·%/10000`; SQL unit multiplier
 
 **Effort:** Small. **Blocks:** all other TEST items and test-first bug fixes.
 
+**Status: DONE 2026-07-24** (commit `29fa12f`).
+
 Everything runs on the JVM via the existing `commonTest` → `testDebugUnitTest`
 path (`./gradlew check`), so it works on GitHub Actions with no emulator.
 
@@ -74,6 +76,8 @@ CI (ubuntu runner) green.
 
 ## TEST-01 — BAC formulas and calculators
 
+**Status: DONE 2026-07-24** (commit `058b64b`).
+
 Targets: `bac/BacFormulas`, `InstantBacCalculator`, `AbsorbEstimatingBacCalculator`,
 `AlcoholRemaining`.
 
@@ -88,6 +92,8 @@ Cases:
   peak location sane.
 
 ## TEST-02 — DrinkTimeService / time boundaries
+
+**Status: DONE 2026-07-24** (commit `058b64b`).
 
 Targets: `drinks/DrinkTimeService` (start-of-day / "drinking day" / week ranges,
 `DrinkTimeService.kt:79-100`), `util/TimeInterval`, `util/Time.kt:73-83`
@@ -104,6 +110,8 @@ Cases:
 - Pass explicit `TimeZone`/clock (requires ARCH-05's parameterization).
 
 ## TEST-03 — Interpolation, smoothing, unit math
+
+**Status: DONE 2026-07-24** (commit `058b64b`).
 
 Targets: `bac/AlcoholAtTime.interpolateFromList` (`AlcoholAtTime.kt:27-31`),
 `bac/BacEventSmoother`, `bac/BacStatus.timeWhenBacAt` (`BacStatus.kt:32-43`),
@@ -129,6 +137,9 @@ Cases:
 emulator/device: `./gradlew :composeApp:connectedDebugAndroidTest`. Tests live
 in `composeApp/src/androidInstrumentedTest/kotlin/` (3 parcelization test files
 already exist there as examples of the setup).
+
+**Status: DONE 2026-07-24** (commits `78d875d` UI smoke, `aac86d7` real-DB
+migrations; import/export tests in `DataBackupTest` came with BUG-02).
 
 Scope decided by owner (2026-07-23); Wear sync instrumented tests explicitly
 out of scope (no Wear emulator) — WEAR items verified manually per wear.md.

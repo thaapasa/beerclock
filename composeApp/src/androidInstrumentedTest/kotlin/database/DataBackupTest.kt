@@ -1,6 +1,7 @@
 package fi.tuska.beerclock.database
 
 import androidx.test.platform.app.InstrumentationRegistry
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import io.requery.android.database.sqlite.SQLiteDatabase
 import org.koin.core.component.KoinComponent
@@ -34,6 +35,17 @@ class DataBackupTest : KoinComponent {
         importDatabaseFromBackup(context, db, driver, restorePoint)
         restorePoint.delete()
     }
+
+    private fun countRows(driver: SqlDriver, table: String): Long =
+        driver.executeQuery(
+            null,
+            "SELECT COUNT(*) FROM $table",
+            { cursor ->
+                cursor.next()
+                QueryResult.Value(cursor.getLong(0) ?: 0L)
+            },
+            0
+        ).value
 
     private fun addTestDrink() {
         db.drinkRecordQueries.insert(
@@ -111,7 +123,7 @@ class DataBackupTest : KoinComponent {
         val backup = File(context.cacheDir, "test-broken.db")
         try {
             exportDatabaseSnapshot(driver, backup)
-            // Break the backup so the copy fails mid-transaction: drop a table
+            // Break the backup: drop a table so it no longer matches the schema
             SQLiteDatabase.openDatabase(backup.path, null, SQLiteDatabase.OPEN_READWRITE).use {
                 it.execSQL("DROP TABLE mixedDrinkComponent")
             }
@@ -121,7 +133,7 @@ class DataBackupTest : KoinComponent {
             assertFailsWith<Exception> {
                 importDatabaseFromBackup(context, db, driver, backup)
             }
-            // Transaction rolled back: nothing was deleted
+            // Import aborted: nothing was deleted
             assertEquals(before, countRows(driver, "drinkRecord"))
         } finally {
             backup.delete()

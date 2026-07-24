@@ -50,8 +50,9 @@ Kotlin sources under `composeApp/src/*/kotlin/` do **not** include the
   `../databases/`). Android uses the requery SQLite backend; iOS uses the
   platform-provided SQLite. The app floor is iOS 18 (Xcode deployment target
   18.2), so SQL may assume SQLite 3.38+; the dialect is pinned accordingly in
-  `libs.versions.toml` (`sqldelight-dialect`). Foreign key enforcement is turned on
-  manually at startup in `commonModule()`.
+  `libs.versions.toml` (`sqldelight-dialect`). Foreign key enforcement is enabled
+  in the platform driver configs (`di/Koin.android.kt` connection callback,
+  `di/Koin.ios.kt` onConfiguration).
 - **Navigation: Voyager (interim — planned move to Navigation 3).** Screens live
   in `screens/<feature>/`, typically a `*Screen` + `*ViewModel` pair. ViewModels
   are custom (`ui/composables/ViewModel`), not androidx ViewModels. Tab-root
