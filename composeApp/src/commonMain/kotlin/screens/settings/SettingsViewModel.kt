@@ -3,6 +3,7 @@ package fi.tuska.beerclock.screens.settings
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -12,6 +13,8 @@ import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.settings.UserStore
 import fi.tuska.beerclock.ui.composables.ViewModel
 import fi.tuska.beerclock.ui.theme.supportsDynamicTheme
+import fi.tuska.beerclock.wear.WearSyncService
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
@@ -44,31 +47,40 @@ internal class SettingsViewModel(val snackbar: SnackbarHostState) : ViewModel(),
     fun volumeOfDistribution() = prefs.prefs.volumeOfDistribution
     fun alcoholBurnOffRate() = prefs.prefs.alcoholBurnOffRate
 
-    fun saveWeight() = launch { store.setWeight(weightKg) }
-    fun saveGender() = launch { store.setGender(gender) }
-    fun saveStartOfDay() = launch { store.setStartOfDay(startOfDay) }
-    fun saveGramsInUnitText() = launch { store.setAlcoholGramsInUnit(gramsInUnit) }
-    fun saveLocale() = launch { store.setLocale(locale) }
+    // Settings the watch displays (or that affect its BAC math) push a fresh
+    // status on change (WEAR-02); setters report whether the value changed
+    fun saveWeight() = launch { if (store.setWeight(weightKg)) WearSyncService.triggerSync() }
+    fun saveGender() = launch { if (store.setGender(gender)) WearSyncService.triggerSync() }
+    fun saveStartOfDay() =
+        launch { if (store.setStartOfDay(startOfDay)) WearSyncService.triggerSync() }
+    fun saveGramsInUnitText() =
+        launch { if (store.setAlcoholGramsInUnit(gramsInUnit)) WearSyncService.triggerSync() }
+    fun saveLocale() = launch { if (store.setLocale(locale)) WearSyncService.triggerSync() }
     fun saveTheme() = launch { store.setTheme(theme) }
     fun saveDynamicPalette() = launch { store.setDynamicPalette(dynamicPalette) }
     fun saveDrivingLimitBac() = launch { store.setDrivingLimitBac(drivingLimitBac) }
-    fun saveMaxBAC() = launch { store.setMAXBac(maxBac) }
-    fun saveMaxDailyUnits() = launch { store.setMaxDailyUnits(maxDailyUnits) }
+    fun saveMaxBAC() = launch { if (store.setMAXBac(maxBac)) WearSyncService.triggerSync() }
+    fun saveMaxDailyUnits() =
+        launch { if (store.setMaxDailyUnits(maxDailyUnits)) WearSyncService.triggerSync() }
     fun saveMaxWeeklyUnits() = launch { store.setMaxWeeklyUnits(maxWeeklyUnits) }
 
     @Composable
     fun trackChanges() {
-        LaunchedEffect(locale) { saveLocale() }
-        LaunchedEffect(theme) { saveTheme() }
-        LaunchedEffect(dynamicPalette) { saveDynamicPalette() }
-        LaunchedEffect(weightKg) { saveWeight() }
-        LaunchedEffect(gender) { saveGender() }
-        LaunchedEffect(startOfDay) { saveStartOfDay() }
-        LaunchedEffect(gramsInUnit) { saveGramsInUnitText() }
-        LaunchedEffect(drivingLimitBac) { saveDrivingLimitBac() }
-        LaunchedEffect(maxBac) { saveMaxBAC() }
-        LaunchedEffect(maxDailyUnits) { saveMaxDailyUnits() }
-        LaunchedEffect(maxWeeklyUnits) { saveMaxWeeklyUnits() }
+        // drop(1) skips each flow's initial emission: only actual edits save,
+        // instead of every save firing once on first composition (ARCH-08h)
+        LaunchedEffect(Unit) {
+            launch { snapshotFlow { locale }.drop(1).collect { saveLocale() } }
+            launch { snapshotFlow { theme }.drop(1).collect { saveTheme() } }
+            launch { snapshotFlow { dynamicPalette }.drop(1).collect { saveDynamicPalette() } }
+            launch { snapshotFlow { weightKg }.drop(1).collect { saveWeight() } }
+            launch { snapshotFlow { gender }.drop(1).collect { saveGender() } }
+            launch { snapshotFlow { startOfDay }.drop(1).collect { saveStartOfDay() } }
+            launch { snapshotFlow { gramsInUnit }.drop(1).collect { saveGramsInUnitText() } }
+            launch { snapshotFlow { drivingLimitBac }.drop(1).collect { saveDrivingLimitBac() } }
+            launch { snapshotFlow { maxBac }.drop(1).collect { saveMaxBAC() } }
+            launch { snapshotFlow { maxDailyUnits }.drop(1).collect { saveMaxDailyUnits() } }
+            launch { snapshotFlow { maxWeeklyUnits }.drop(1).collect { saveMaxWeeklyUnits() } }
+        }
     }
 
     val canImportExportDb by lazy { isDataImportExportSupported() }

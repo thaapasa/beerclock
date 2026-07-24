@@ -84,7 +84,8 @@ DELETE FROM drinkRecord
 WHERE id = :id;
 
 selectLatestDrinks:
-SELECT DISTINCT producer, name, category, quantity_liters, abv, image
+SELECT producer, name, category, quantity_liters, abv, image
 FROM drinkRecord
-ORDER BY time DESC
+GROUP BY producer, name, category, quantity_liters, abv, image
+ORDER BY MAX(time) DESC
 LIMIT :limit;

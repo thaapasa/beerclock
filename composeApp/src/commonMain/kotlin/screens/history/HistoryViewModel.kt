@@ -38,16 +38,16 @@ class HistoryViewModel(
     atDate: LocalDate?,
     initialDailyGaugeValue: Double = 0.0,
     initialWeeklyGaugeValue: Double = 0.0,
-    private val navigator: Navigator,
 ) :
     DrinkObservingViewModel(SnackbarHostState()),
     BacStatusViewModel,
     KoinComponent {
+    lateinit var navigator: Navigator
     private val times = DrinkTimeService()
     private val eventBus: EventBus = get()
 
     private val prefs: GlobalUserPreferences = get()
-    private val strings = Strings.get()
+    private val strings get() = Strings.get()
 
     val date = atDate ?: times.currentDrinkDay()
     val drinks: StateFlow<DataState<List<DrinkRecordInfo>>> =

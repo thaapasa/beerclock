@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.R
 import fi.tuska.beerclock.wear.CurrentBacStatus
+import fi.tuska.beerclock.wear.datalayer.refreshFromDataLayer
 import fi.tuska.beerclock.wear.flowCurrentState
 import fi.tuska.beerclock.wear.presentation.components.GaugeValue
 import kotlinx.coroutines.delay
@@ -20,15 +21,28 @@ class BeerWearViewModel(application: Application) :
     AndroidViewModel(application) {
 
     val bacGauge =
-        GaugeValue(initialValue = 0.0, maxValue = 1.4, iconRes = R.drawable.ic_permille)
+        GaugeValue(
+            initialValue = 0.0,
+            maxValue = CurrentBacStatus.DEFAULT_MAX_BAC,
+            iconRes = R.drawable.ic_permille
+        )
 
     val dailyUnitsGauge =
-        GaugeValue(initialValue = 0.0, maxValue = 7.0, iconRes = R.drawable.ic_local_bar)
+        GaugeValue(
+            initialValue = 0.0,
+            maxValue = CurrentBacStatus.DEFAULT_MAX_DAILY_UNITS,
+            iconRes = R.drawable.ic_local_bar
+        )
 
     private var lastStatus: CurrentBacStatus? = null
 
     init {
         Log.i(TAG, "Initializing BeerWear VM")
+        viewModelScope.launch {
+            // Fresh install / reboot: pick up the last status the phone
+            // published instead of showing defaults (WEAR-02)
+            CurrentBacStatus.refreshFromDataLayer(getApplication<Application>().applicationContext)
+        }
         viewModelScope.launch {
             CurrentBacStatus.flowCurrentState(getApplication<Application>().applicationContext)
                 .collect {
@@ -41,13 +55,20 @@ class BeerWearViewModel(application: Application) :
     }
 
     private fun updateBacStatus() {
-        lastStatus?.let {
+        val status = lastStatus
+        if (status != null) {
             val now = Instant.now()
-            bacGauge.setValue(value = it.bacAtTime(now), maxValue = it.maxBac)
-            dailyUnitsGauge.setValue(value = it.dailyUnitsAtTime(now), maxValue = it.maxDailyUnits)
-        } ?: {
-            bacGauge.setValue(value = 0.0, maxValue = 1.5)
-            dailyUnitsGauge.setValue(value = 0.0, maxValue = 7.0)
+            bacGauge.setValue(value = status.bacAtTime(now), maxValue = status.maxBac)
+            dailyUnitsGauge.setValue(
+                value = status.dailyUnitsAtTime(now),
+                maxValue = status.maxDailyUnits
+            )
+        } else {
+            bacGauge.setValue(value = 0.0, maxValue = CurrentBacStatus.DEFAULT_MAX_BAC)
+            dailyUnitsGauge.setValue(
+                value = 0.0,
+                maxValue = CurrentBacStatus.DEFAULT_MAX_DAILY_UNITS
+            )
         }
     }
 

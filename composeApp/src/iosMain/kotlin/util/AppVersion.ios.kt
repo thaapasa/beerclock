@@ -13,5 +13,7 @@ actual fun getOSVersion(): String {
 }
 
 actual fun getDeviceModel(): String {
-    return UIDevice.currentDevice.name
+    // model, not name: name is the user-assigned device name ("Nick's iPhone"),
+    // which is both wrong here and mildly personal (BUG-13)
+    return UIDevice.currentDevice.model
 }

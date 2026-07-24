@@ -1,5 +1,8 @@
 package fi.tuska.beerclock.drinks
 
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOne
 import fi.tuska.beerclock.database.BeerDatabase
 import fi.tuska.beerclock.database.fromDbTime
 import fi.tuska.beerclock.database.toDbTime
@@ -11,7 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
@@ -46,7 +48,8 @@ class DrinkService : KoinComponent {
         return db.drinkRecordQueries.selectByTime(
             startTime = range.start.toDbTime(),
             endTime = range.end.toDbTime(),
-        ).asFlow().map { it.map(DrinkRecordInfo::fromRecord).reversed() }.flowOn(Dispatchers.IO)
+        ).asFlow().mapToList(Dispatchers.IO)
+            .map { it.map(DrinkRecordInfo::fromRecord).reversed() }
     }
 
     suspend fun getDrinksForHomeScreen(today: LocalDate): List<DrinkRecordInfo> {
@@ -80,7 +83,7 @@ class DrinkService : KoinComponent {
             multiplier = prefs.alcoholAbvLitersToUnitMultiplier,
             startTime = range.start.toDbTime(),
             endTime = range.end.toDbTime(),
-        ).asRowFlow().map { it.SUM ?: 0.0 }
+        ).asFlow().mapToOne(Dispatchers.IO).map { it.SUM ?: 0.0 }
     }
 
     suspend fun getLatestDrinks(limit: Long): List<BasicDrinkInfo> {
@@ -93,20 +96,23 @@ class DrinkService : KoinComponent {
     }
 
     fun flowMatchingDrinksByName(name: String, limit: Long): Flow<List<DrinkInfo>> {
-        val drinks = db.drinkLibraryQueries.findMatchingByName(name, limit).asFlow()
-        return drinks.map { it.map(DrinkInfo::fromRecord) }.flowOn(Dispatchers.IO)
+        return db.drinkLibraryQueries.findMatchingByName(name, limit)
+            .asFlow().mapToList(Dispatchers.IO)
+            .map { it.map(DrinkInfo::fromRecord) }
     }
 
     fun flowDrinksForCategories(category: Category?): Flow<List<DrinkInfo>> {
-        val flow = db.drinkLibraryQueries.selectAllByCategory(category?.toString()).asFlow()
-        return flow.map { it.map(DrinkInfo::fromRecord) }.flowOn(Dispatchers.IO)
+        return db.drinkLibraryQueries.selectAllByCategory(category?.toString())
+            .asFlow().mapToList(Dispatchers.IO)
+            .map { it.map(DrinkInfo::fromRecord) }
     }
 
     suspend fun flowDrinkDetails(drink: BasicDrinkInfo?): Flow<DrinkDetails?> {
         if (drink == null) {
             return flow { emit(null) }
         }
-        return db.drinkRecordQueries.queryDetails(drink.producer, drink.name).asRowFlow().map {
+        return db.drinkRecordQueries.queryDetails(drink.producer, drink.name)
+            .asFlow().mapToOne(Dispatchers.IO).map {
             DrinkDetails(
                 timesDrunk = it.count,
                 quantityLiters = it.quantityLiters ?: 0.0,
@@ -120,7 +126,8 @@ class DrinkService : KoinComponent {
         if (drink == null) {
             return flow { emit(emptyList()) }
         }
-        return db.drinkRecordQueries.getNotesAndRatingsForDrink(drink.producer, drink.name).asFlow()
+        return db.drinkRecordQueries.getNotesAndRatingsForDrink(drink.producer, drink.name)
+            .asFlow().mapToList(Dispatchers.IO)
             .map { list ->
                 list.map {
                     DrinkNote(

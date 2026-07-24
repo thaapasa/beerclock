@@ -21,79 +21,83 @@ they may have drifted.
 
 | Done | ID | Title | Severity |
 |------|----|-------|----------|
-| [ ] | BUG-01 | Four preferences persisted but never loaded | High, user-visible |
-| [ ] | BUG-02 | DB import/export copies live SQLite file under open connection | High, data loss risk |
-| [ ] | BUG-03 | Custom ViewModel scope has no SupervisorJob; `isActive` shadowing | High |
-| [ ] | BUG-04 | `selectLatestDrinks` ordering is wrong | Medium |
-| [ ] | BUG-05 | Hand-rolled Query flows: main-thread queries, throwing listener, silent drops | Medium (fixed by ARCH-03) |
-| [ ] | BUG-06 | Foreign-key pragma applied to one connection only | Medium (iOS) |
-| [ ] | BUG-07 | Day length hardcoded to 24 h — DST mismatch | Low |
-| [ ] | BUG-08 | BAC interpolation returns 0 outside event range | Low |
-| [ ] | BUG-09 | `unixepoch()` breaks stated minimum-SQLite contract | Low (see BUILD-09) |
-| [ ] | BUG-10 | `getMixComponents` missing `ORDER BY ord` | Low |
-| [ ] | BUG-11 | Non-atomic upsert-then-lookup in `insertDrinkInfo` | Low |
-| [ ] | BUG-12 | `UserStore` non-atomic read-modify-write; persistence skipped on cancellation | Low |
-| [ ] | BUG-13 | iOS `getDeviceModel()` returns user-assigned device name | Low |
-| [ ] | BUG-14 | `HomeViewModel` day-rollover can launch duplicate loads | Low |
+| [x] | BUG-01 | Four preferences persisted but never loaded | High, user-visible |
+| [x] | BUG-02 | DB import/export copies live SQLite file under open connection | High, data loss risk |
+| [x] | BUG-03 | Custom ViewModel scope has no SupervisorJob; `isActive` shadowing | High |
+| [x] | BUG-04 | `selectLatestDrinks` ordering is plan-dependent | Low-medium |
+| [x] | BUG-05 | Hand-rolled Query flows: main-thread queries, throwing listener, silent drops | Medium (fixed by ARCH-03) |
+| [x] | BUG-06 | Foreign-key pragma applied to one connection only | Medium (iOS) |
+| [x] | BUG-07 | Day length hardcoded to 24 h — DST mismatch | Low |
+| [x] | BUG-08 | BAC interpolation returns 0 outside event range | Low |
+| [x] | BUG-09 | `unixepoch()` breaks stated minimum-SQLite contract | Low (see BUILD-09) |
+| [x] | BUG-10 | `getMixComponents` missing `ORDER BY ord` | Low |
+| [x] | BUG-11 | Non-atomic upsert-then-lookup in `insertDrinkInfo` | Low |
+| [x] | BUG-12 | `UserStore` non-atomic read-modify-write; persistence skipped on cancellation | Low |
+| [x] | BUG-13 | iOS `getDeviceModel()` returns user-assigned device name | Low |
+| [x] | BUG-14 | `HomeViewModel` day-rollover can launch duplicate loads | Low |
+| [x] | BUG-15 | `interpolate` drops target time on reversed args (found by TEST-00) | Low |
+| [ ] | BUG-16 | iOS bars consume double space — safe-area insets (found post-upgrade) | Medium (iOS) |
 
 ### Wear OS — [wear.md](wear.md)
 
 | Done | ID | Title | Severity |
 |------|----|-------|----------|
-| [ ] | WEAR-01 | `DataListenerService` async work can be lost; no event type/path filtering | High |
-| [ ] | WEAR-02 | Watch never syncs on settings change or import; fresh install shows zeros | Medium |
-| [ ] | WEAR-03 | Never-invoked elvis lambda in `BeerWearViewModel`; inconsistent defaults | Medium (latent) |
-| [ ] | WEAR-04 | Wear payload triple-copied; BAC burn-off formula duplicated on watch | Medium |
-| [ ] | WEAR-05 | Localized context discarded — complication strings follow system locale | Low |
-| [ ] | WEAR-06 | Misc: frozen `defaultTime`, reflection in ComponentName, checked-in `.aab` | Low |
+| [x] | WEAR-01 | `DataListenerService` async work can be lost; no event type/path filtering | High |
+| [x] | WEAR-02 | Watch never syncs on settings change or import; fresh install shows zeros | Medium |
+| [x] | WEAR-03 | Never-invoked elvis lambda in `BeerWearViewModel`; inconsistent defaults | Medium (latent) |
+| [x] | WEAR-04 | Wear payload triple-copied; BAC burn-off formula duplicated on watch | Medium |
+| [x] | WEAR-05 | Localized context discarded — complication strings follow system locale | Low |
+| [x] | WEAR-06 | Misc: frozen `defaultTime`, reflection in ComponentName, checked-in `.aab` | Low |
 
 ### Architecture — [architecture.md](architecture.md)
 
 | Done | ID | Title | Effort |
 |------|----|-------|--------|
-| [ ] | ARCH-01 | Adopt retained ViewModel story (fixes state loss on nav/rotation) | Large |
-| [ ] | ARCH-02 | Replace EventBus consume/replay choreography with app-level snackbar host | Medium |
-| [ ] | ARCH-03 | Replace hand-rolled Query flows with SQLDelight coroutines-extensions | Small |
+| [~] | ARCH-01 | Retention bridge DONE (tab roots survive tabs/rotation); Voyager→Nav3 migration later | Large |
+| [x] | ARCH-02 | Replace EventBus consume/replay choreography with app-level snackbar host | Medium |
+| [x] | ARCH-03 | Replace hand-rolled Query flows with SQLDelight coroutines-extensions | Small |
 | [ ] | ARCH-04 | Move service construction into Koin; constructor-inject | Medium |
-| [ ] | ARCH-05 | Decouple domain value objects from Koin/GlobalUserPreferences | Medium |
-| [ ] | ARCH-06 | Merge three BAC calculators into one with pluggable absorption model | Medium |
-| [ ] | ARCH-07 | Stop caching `Strings.get()` in ViewModel fields | Small |
-| [ ] | ARCH-08 | Housekeeping: ThemeViewModel, navigator-in-VM, init hack, logging, dead code | Small each |
+| [~] | ARCH-05 | Decouple domain value objects from Koin (calculators DONE; drink value objects remain) | Medium |
+| [~] | ARCH-06 | Calculator divergence now pinned by tests; structural merge deferred (see architecture.md) | Medium |
+| [x] | ARCH-07 | Stop caching `Strings.get()` in ViewModel fields | Small |
+| [~] | ARCH-08 | Housekeeping: a/d/e/f/g/h/j/k done; b (navigator-in-VM, shimmed) and i (doc-only) remain | Small each |
 
 ### Build & tooling — [build.md](build.md)
 
 | Done | ID | Title |
 |------|----|-------|
-| [ ] | BUILD-01 | Remove dead `kapt` plugin |
-| [ ] | BUILD-02 | Use catalog alias for parcelize plugin |
-| [ ] | BUILD-03 | Remove hand-pinned androidx Compose artifacts from androidMain |
-| [ ] | BUILD-04 | wearOs: delete ignored `composeOptions`, modernize `kotlinOptions`, fix BOM bypass |
-| [ ] | BUILD-05 | Prune ~10 unused version-catalog entries |
-| [ ] | BUILD-06 | gradle.properties: drop `kotlin.native.cacheKind=none`, add parallel |
-| [ ] | BUILD-07 | settings.gradle.kts: drop unused feature preview, scope JitPack repo |
-| [ ] | BUILD-08 | CI: temurin, Gradle caching, wrapper validation, iOS compile job |
-| [ ] | BUILD-09 | Decide iOS floor: deployment target 18.2 vs SQLite 3.30 dialect pin |
-| [ ] | BUILD-10 | Upgrade SQLDelight to 2.1.x; remove `stately-common` workaround |
-| [ ] | BUILD-11 | Sync iOS version numbers from version catalog |
-| [ ] | BUILD-12 | Delete leftover `composeApp/src/main/` and dead resources srcDir |
-| [ ] | BUILD-13 | Upgrade Kotlin / Compose Multiplatform / AGP / deps to latest |
+| [x] | BUILD-01 | Remove dead `kapt` plugin |
+| [x] | BUILD-02 | Use catalog alias for parcelize plugin |
+| [x] | BUILD-03 | Remove hand-pinned androidx Compose artifacts from androidMain |
+| [x] | BUILD-04 | wearOs: delete ignored `composeOptions`, modernize `kotlinOptions`, fix BOM bypass |
+| [x] | BUILD-05 | Prune ~10 unused version-catalog entries |
+| [x] | BUILD-06 | gradle.properties: drop `kotlin.native.cacheKind=none`, add parallel |
+| [x] | BUILD-07 | settings.gradle.kts: drop unused feature preview, scope JitPack repo |
+| [x] | BUILD-08 | CI: temurin, Gradle caching, wrapper validation, iOS compile job |
+| [x] | BUILD-09 | Decide iOS floor: deployment target 18.2 vs SQLite 3.30 dialect pin |
+| [x] | BUILD-10 | Upgrade SQLDelight to 2.1.x; remove `stately-common` workaround |
+| [x] | BUILD-11 | Sync iOS version numbers from version catalog |
+| [x] | BUILD-12 | Delete leftover `composeApp/src/main/` and dead resources srcDir |
+| [x] | BUILD-13 | Upgrade Kotlin / Compose Multiplatform / AGP / deps to latest |
 
 ### Tests — [testing.md](testing.md)
 
 | Done | ID | Title |
 |------|----|-------|
-| [ ] | TEST-00 | Test harness: JVM test deps, Koin bootstrap, in-memory DB helper |
-| [ ] | TEST-01 | Unit tests for BAC formulas and calculators |
-| [ ] | TEST-02 | Unit tests for DrinkTimeService / time boundary logic |
-| [ ] | TEST-03 | Unit tests for interpolation, smoothing, unit math |
-| [ ] | TEST-04 | Instrumented tests (manual, emulator): import/export, migrations, UI smoke |
+| [x] | TEST-00 | Test harness: JVM test deps, Koin bootstrap, in-memory DB helper |
+| [x] | TEST-01 | Unit tests for BAC formulas and calculators |
+| [x] | TEST-02 | Unit tests for DrinkTimeService / time boundary logic |
+| [x] | TEST-03 | Unit tests for interpolation, smoothing, unit math |
+| [x] | TEST-04 | Instrumented tests: import/export, UI smoke, real-DB migrations |
 
 ## Decisions (owner, 2026-07-23)
 
 - **BUILD-09:** embrace iOS 18 floor — bump SQLDelight dialect to 3.38, keep
   deployment target 18.2. Closes BUG-09 without SQL changes.
-- **ARCH-01:** multiplatform androidx `lifecycle-viewmodel`, not Voyager
-  `ScreenModel`. Voyager stays for navigation for now.
+- **ARCH-01 (revised 2026-07-23):** retention via small ScreenViewModelStore
+  bridge now; migrate Voyager → androidx Navigation 3 (with real androidx
+  ViewModels) as its own project once Nav3 multiplatform matures. Recorded in
+  CLAUDE.md so new code doesn't deepen Voyager coupling.
 - **TEST-04 scope:** instrumented tests for import/export (BUG-02), real-DB
   migrations, and UI smoke flows. No Wear instrumented tests.
 - **Autonomous work scope:** agent works steps 1–3 below on a branch with its

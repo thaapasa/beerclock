@@ -8,6 +8,9 @@ import fi.tuska.beerclock.util.safeToDouble
 import fi.tuska.beerclock.util.toPrefsString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalTime
 import org.koin.core.component.KoinComponent
@@ -17,110 +20,66 @@ internal class UserStore : KoinComponent {
     private val store: PreferenceStore = get()
     private val prefs: GlobalUserPreferences = get()
 
-    suspend fun setLocale(locale: AppLocale?) {
-        if (prefs.prefs.locale == locale) {
-            return
-        }
-        setState { copy(locale = locale) }
-        setStateValue(PreferenceKeys.locale, locale?.name ?: "")
-    }
+    suspend fun setLocale(locale: AppLocale?): Boolean =
+        setPref({ prefs.prefs.locale == locale }, PreferenceKeys.locale, locale?.name ?: "") { copy(locale = locale) }
 
-    suspend fun setTheme(theme: ThemeSelection) {
-        if (prefs.prefs.theme == theme) {
-            return
-        }
-        setState { copy(theme = theme) }
-        setStateValue(PreferenceKeys.theme, theme.name)
-    }
+    suspend fun setTheme(theme: ThemeSelection): Boolean =
+        setPref({ prefs.prefs.theme == theme }, PreferenceKeys.theme, theme.name) { copy(theme = theme) }
 
-    suspend fun setDynamicPalette(dynamicPalette: Boolean) {
-        if (prefs.prefs.dynamicPalette == dynamicPalette) {
-            return
-        }
-        setState { copy(dynamicPalette = dynamicPalette) }
-        setStateValue(PreferenceKeys.dynamicPalette, dynamicPalette.toString())
-    }
+    suspend fun setDynamicPalette(dynamicPalette: Boolean): Boolean =
+        setPref({ prefs.prefs.dynamicPalette == dynamicPalette }, PreferenceKeys.dynamicPalette, dynamicPalette.toString()) { copy(dynamicPalette = dynamicPalette) }
 
-    suspend fun setHasAgreedDisclosure(hasAgreed: Boolean) {
-        if (prefs.prefs.hasAgreedDisclosure == hasAgreed) {
-            return
-        }
-        setState { copy(hasAgreedDisclosure = hasAgreed) }
-        setStateValue(PreferenceKeys.hasAgreedDisclosure, hasAgreed.toString())
-    }
+    suspend fun setHasAgreedDisclosure(hasAgreed: Boolean): Boolean =
+        setPref({ prefs.prefs.hasAgreedDisclosure == hasAgreed }, PreferenceKeys.hasAgreedDisclosure, hasAgreed.toString()) { copy(hasAgreedDisclosure = hasAgreed) }
 
-    suspend fun setGender(gender: Gender) {
-        if (prefs.prefs.gender == gender) {
-            return
-        }
-        setState { copy(gender = gender) }
-        setStateValue(PreferenceKeys.gender, gender.toString())
-    }
+    suspend fun setGender(gender: Gender): Boolean =
+        setPref({ prefs.prefs.gender == gender }, PreferenceKeys.gender, gender.toString()) { copy(gender = gender) }
 
-    suspend fun setWeight(weight: Double) {
-        if (prefs.prefs.weightKg == weight) {
-            return
-        }
-        setState { copy(weightKg = weight) }
-        setStateValue(PreferenceKeys.weight, weight.toString())
-    }
+    suspend fun setWeight(weight: Double): Boolean =
+        setPref({ prefs.prefs.weightKg == weight }, PreferenceKeys.weight, weight.toString()) { copy(weightKg = weight) }
 
-    suspend fun setStartOfDay(startOfDay: LocalTime) {
-        if (prefs.prefs.startOfDay == startOfDay) {
-            return
-        }
-        setState { copy(startOfDay = startOfDay) }
-        setStateValue(PreferenceKeys.startOfDay, startOfDay.toPrefsString())
-    }
+    suspend fun setStartOfDay(startOfDay: LocalTime): Boolean =
+        setPref({ prefs.prefs.startOfDay == startOfDay }, PreferenceKeys.startOfDay, startOfDay.toPrefsString()) { copy(startOfDay = startOfDay) }
 
-    suspend fun setAlcoholGramsInUnit(gramsInUnit: Double) {
-        if (prefs.prefs.alchoholGramsInUnit == gramsInUnit) {
-            return
-        }
-        setState { copy(alchoholGramsInUnit = gramsInUnit) }
-        setStateValue(PreferenceKeys.alchoholGramsInUnit, gramsInUnit.toString())
-    }
+    suspend fun setAlcoholGramsInUnit(gramsInUnit: Double): Boolean =
+        setPref({ prefs.prefs.alchoholGramsInUnit == gramsInUnit }, PreferenceKeys.alchoholGramsInUnit, gramsInUnit.toString()) { copy(alchoholGramsInUnit = gramsInUnit) }
 
-    suspend fun setDrivingLimitBac(drivingLimitBac: Double) {
-        if (prefs.prefs.drivingLimitBac == drivingLimitBac) {
-            return
-        }
-        setState { copy(drivingLimitBac = drivingLimitBac) }
-        setStateValue(PreferenceKeys.drivingLimitBac, drivingLimitBac.toString())
-    }
+    suspend fun setDrivingLimitBac(drivingLimitBac: Double): Boolean =
+        setPref({ prefs.prefs.drivingLimitBac == drivingLimitBac }, PreferenceKeys.drivingLimitBac, drivingLimitBac.toString()) { copy(drivingLimitBac = drivingLimitBac) }
 
-    suspend fun setMAXBac(bac: Double) {
-        if (prefs.prefs.maxBac == bac) {
-            return
-        }
-        setState { copy(maxBac = bac) }
-        setStateValue(PreferenceKeys.maxBac, bac.toString())
-    }
+    suspend fun setMAXBac(bac: Double): Boolean =
+        setPref({ prefs.prefs.maxBac == bac }, PreferenceKeys.maxBac, bac.toString()) { copy(maxBac = bac) }
 
-    suspend fun setMaxDailyUnits(units: Double) {
-        if (prefs.prefs.maxDailyUnits == units) {
-            return
-        }
-        setState { copy(maxDailyUnits = units) }
-        setStateValue(PreferenceKeys.maxDailyUnits, units.toString())
-    }
+    suspend fun setMaxDailyUnits(units: Double): Boolean =
+        setPref({ prefs.prefs.maxDailyUnits == units }, PreferenceKeys.maxDailyUnits, units.toString()) { copy(maxDailyUnits = units) }
 
-    suspend fun setMaxWeeklyUnits(units: Double) {
-        if (prefs.prefs.maxWeeklyUnits == units) {
-            return
-        }
-        setState { copy(maxWeeklyUnits = units) }
-        setStateValue(PreferenceKeys.maxWeeklyUnits, units.toString())
-    }
+    suspend fun setMaxWeeklyUnits(units: Double): Boolean =
+        setPref({ prefs.prefs.maxWeeklyUnits == units }, PreferenceKeys.maxWeeklyUnits, units.toString()) { copy(maxWeeklyUnits = units) }
 
-    private suspend fun setStateValue(stateKey: String, stringified: String) {
-        withContext(Dispatchers.IO) {
+    private val mutex = Mutex()
+
+    /**
+     * Updates one preference: the changed-check, in-memory update and the
+     * persisted write happen under one mutex so concurrent saves cannot lose
+     * updates, and the write is NonCancellable so memory and disk cannot
+     * diverge when the calling scope dies mid-save (BUG-12).
+     *
+     * @return true if the value changed
+     */
+    private suspend fun setPref(
+        isUnchanged: () -> Boolean,
+        stateKey: String,
+        stringified: String,
+        update: UserPreferences.() -> UserPreferences,
+    ): Boolean = mutex.withLock {
+        if (isUnchanged()) {
+            return@withLock false
+        }
+        prefs.update(prefs.prefs.update())
+        withContext(Dispatchers.IO + NonCancellable) {
             store.setString(stateKey, stringified)
         }
-    }
-
-    private inline fun setState(update: UserPreferences.() -> UserPreferences) {
-        prefs.update(prefs.prefs.update())
+        true
     }
 
     object PreferenceKeys {
@@ -175,6 +134,19 @@ internal class UserStore : KoinComponent {
                     PreferenceKeys.dynamicPalette,
                     defaults.dynamicPalette
                 ),
+                drivingLimitBac = store.getDouble(
+                    PreferenceKeys.drivingLimitBac,
+                    defaults.drivingLimitBac
+                ),
+                maxBac = store.getDouble(PreferenceKeys.maxBac, defaults.maxBac),
+                maxDailyUnits = store.getDouble(
+                    PreferenceKeys.maxDailyUnits,
+                    defaults.maxDailyUnits
+                ),
+                maxWeeklyUnits = store.getDouble(
+                    PreferenceKeys.maxWeeklyUnits,
+                    defaults.maxWeeklyUnits
+                ),
             )
         }
     }
@@ -187,6 +159,5 @@ fun PreferenceStore.getDouble(key: String, default: Double): Double {
 
 fun PreferenceStore.getBoolean(key: String, default: Boolean): Boolean {
     val str = getString(key, default.toString())
-    getLogger("us").info("Loaded bool $key: $str")
     return str.lowercase() == "true"
 }

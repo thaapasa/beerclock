@@ -145,12 +145,31 @@ and after BUILD-01/03/04/05/06/07 (dead or hand-pinned config either breaks or
 confuses new tooling; smaller catalog = readable upgrade diff). **Includes:**
 the BUILD-09 floor decision and BUILD-10 (SQLDelight 2.1.x).
 
-Baseline at `133f95e` (see `gradle/libs.versions.toml` for exact values):
-Kotlin 2.2.x, Compose Multiplatform 1.8.2, SQLDelight 2.0.2, Voyager 1.0.1,
-AGP + androidx per catalog. CMP and Kotlin versions are coupled — when
-updating, check the compatibility notes linked in the repo `README.md`
-(CLAUDE.md instruction) and `diary/Troubleshooting.md` for known workarounds
-(JDK mismatch, cleaning, etc.).
+**DONE 2026-07-23** (stages committed separately on `fix-plan-work`). Landed:
+Kotlin 2.4.10, CMP 1.11.1 (iosX64 target dropped — CMP no longer publishes
+Intel-simulator artifacts), AGP 8.13.2, SQLDelight 2.3.2 + sqlite-3-38
+dialect, Koin 4.2.2, kotlinx-datetime 0.8.0, coroutines 1.11.0, koalaplot
+0.11.2 (API breaks ported in graphs/), full Wear stack at wear-compose 1.6.2.
+
+Deliberately NOT taken, follow-ups for a future item:
+- **AGP 9.x + Gradle 9.x** — breaking major; wrapper stays 8.13 (AGP 8.13's
+  floor). KGP now warns Gradle 8.13 is deprecated, so this moves up in
+  priority. IMPORTANT: on AGP 9 the single-module layout (KMP androidTarget +
+  com.android.application in one module) is on the way out — the current KMP
+  template splits into a shared module using the new
+  com.android.kotlin.multiplatform.library plugin plus a thin androidApp.
+  Owner's reference project at ../LatestKmpTest (Gradle 9.1 + AGP 9.0.1) shows
+  the target shape, incl. the new withHostTest/withDeviceTestBuilder test DSL.
+- **androidx lifecycle 2.11** — requires compileSdk 37, above AGP 8.13's
+  ceiling; pinned to 2.10.0. Revisit with the AGP 9 move.
+- **Voyager** — stays 1.0.1 (works under Kotlin 2.4 incl. K/N native cache);
+  new upstream line uses a `<kotlin>-<cmp>` versioning scheme. Superseded by
+  ARCH-01 direction anyway.
+- Deprecation warnings to clean up: koalaplot LinePlot2/AreaPlot2/
+  HorizontalLine (graphs/, screens/today/DailyBacGraph.kt), M3
+  rememberSwipeToDismissBoxState confirmValueChange
+  (ui/composables/SwipeControl.kt), CMP `runtime: String` accessor in
+  composeApp/build.gradle.kts.
 
 Approach:
 - Bump in stages, `./gradlew check` + Android install + iOS framework build

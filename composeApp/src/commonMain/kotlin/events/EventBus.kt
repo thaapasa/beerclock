@@ -4,14 +4,15 @@ package fi.tuska.beerclock.events
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 class EventBus {
-    private val _events = MutableSharedFlow<Event>(extraBufferCapacity = 10, replay = 5)
+    // No replay: the app-level DrinkEventNotifier is alive before any event is
+    // posted, so events no longer need to outlive their emission (ARCH-02)
+    private val _events = MutableSharedFlow<Event>(extraBufferCapacity = 10)
     val events = _events.asSharedFlow()
 
     suspend fun post(event: Event) {
@@ -25,18 +26,13 @@ class EventObserver(val coroutineScope: CoroutineScope) : KoinComponent {
 
     // Generic function to observe specific event types
     inline fun <reified T : Event> observeEventsOfType(
-        consumeEvent: Boolean = true,
         crossinline onEvent: (T) -> Unit,
     ) {
         coroutineScope.launch {
             eventBus.events
                 .filterIsInstance<T>()
-                .filter { !it.isConsumed }
                 .collect { event ->
                     onEvent(event)
-                    if (consumeEvent) {
-                        event.consume()
-                    }
                 }
         }
     }

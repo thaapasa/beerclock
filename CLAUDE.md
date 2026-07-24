@@ -10,8 +10,8 @@ companion app. Package root is `fi.tuska.beerclock`.
 
 Modules:
 
-- `composeApp` — the Kotlin Multiplatform app (targets: `androidTarget`, `iosX64`,
-  `iosArm64`, `iosSimulatorArm64`; iOS builds a static framework named `ComposeApp`)
+- `composeApp` — the Kotlin Multiplatform app (targets: `androidTarget`, `iosArm64`,
+  `iosSimulatorArm64`; iOS builds a static framework named `ComposeApp`)
 - `wearOs` — Android-only Wear OS companion app (plain Jetpack Compose, not KMP)
 - `iosApp` — Xcode project wrapping the shared framework; entry point is
   `iosApp/iosApp/iOSApp.swift`, which calls `KoinKt.doInitKoin()`
@@ -48,13 +48,21 @@ Kotlin sources under `composeApp/src/*/kotlin/` do **not** include the
   `composeApp/src/commonMain/sqldelight/fi/tuska/beerclock/database/`, migrations in
   `../migrations/*.sqm` (migration verification is enabled; schema snapshots in
   `../databases/`). Android uses the requery SQLite backend; iOS uses the
-  platform-provided SQLite, so SQL must stay compatible with the minimum supported
-  SQLite version 3.32.3 (iOS 14.1). Dialect is pinned in `libs.versions.toml`
-  (`sqldelight-dialect`). Foreign key enforcement is turned on manually at startup in
-  `commonModule()`.
-- **Navigation: Voyager.** Screens live in `screens/<feature>/`, typically a
-  `*Screen` + `*ViewModel` pair. ViewModels are custom (`ui/composables/ViewModel`
-  with `rememberWithDispose`), not androidx ViewModels.
+  platform-provided SQLite. The app floor is iOS 18 (Xcode deployment target
+  18.2), so SQL may assume SQLite 3.38+; the dialect is pinned accordingly in
+  `libs.versions.toml` (`sqldelight-dialect`). Foreign key enforcement is enabled
+  in the platform driver configs (`di/Koin.android.kt` connection callback,
+  `di/Koin.ios.kt` onConfiguration).
+- **Navigation: Voyager (interim — planned move to Navigation 3).** Screens live
+  in `screens/<feature>/`, typically a `*Screen` + `*ViewModel` pair. ViewModels
+  are custom (`ui/composables/ViewModel`), not androidx ViewModels. Tab-root
+  screens retain their ViewModels across tab switches and configuration changes
+  via `ui/composables/ScreenViewModelStore` (`rememberScreenViewModel`); other
+  screens use composition-scoped `rememberWithDispose`. The intent is to replace
+  Voyager and the retention bridge with androidx Navigation 3 (multiplatform
+  support landed in Compose Multiplatform 1.10) once it has matured — see
+  ARCH-01 in `docs/fix-plan/architecture.md`. Don't deepen Voyager coupling in
+  new code.
 - **Localization: hand-rolled, not resource files.** `localization/Strings.kt` is an
   interface with `EnStrings` and `FiStrings` implementations. New user-visible text
   must be added to the interface and both language objects.
@@ -83,7 +91,10 @@ user manages the exported files themselves — the app never uploads them anywhe
 
 App version name and code live in `gradle/libs.versions.toml`
 (`app-version-code`, `app-version-name`). Final Android versionCodes are derived:
-`composeApp` uses `code * 10`, `wearOs` uses `code * 10 + 1`.
+`composeApp` uses `code * 10`, `wearOs` uses `code * 10 + 1`. The iOS project
+reads its versions from `iosApp/Configuration/Config.xcconfig`; run
+`./gradlew :composeApp:syncIosVersions` after bumping the catalog to keep them
+in sync.
 
 ## Docs
 

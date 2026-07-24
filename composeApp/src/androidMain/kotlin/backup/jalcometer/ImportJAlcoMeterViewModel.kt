@@ -25,7 +25,7 @@ import kotlin.time.Clock
 private val logger = getLogger("ImportJAlcoMeter")
 
 
-class ImportJAlkaMetriViewModel(
+class ImportJAlcoMeterViewModel(
     private val context: Context,
     snackbar: SnackbarHostState,
 ) : SnackbarViewModel(snackbar), KoinComponent {
@@ -50,7 +50,7 @@ class ImportJAlkaMetriViewModel(
                 status = ImportStatus(strings.settings.importJAlcoMeterMsgComplete, 1f)
                 showMessage(strings.settings.importJAlcoMeterMsgComplete)
             } catch (e: Exception) {
-                logger.error("Error importing data from jAlcoMeter: ${e.message}")
+                logger.error("Error importing data from jAlcoMeter: ${e.stackTraceToString()}")
                 status = ImportStatus(strings.settings.importJAlcoMeterMsgError, 0f)
             } finally {
                 importing = false

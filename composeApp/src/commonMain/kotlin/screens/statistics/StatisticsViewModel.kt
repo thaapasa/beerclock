@@ -22,10 +22,10 @@ private val logger = getLogger("StatisticsViewModel")
 
 class StatisticsViewModel(
     requestedPeriod: StatisticsPeriod?,
-    private val navigator: Navigator,
     private val previousData: StatisticsData? = null,
 ) :
     ViewModel(), KoinComponent {
+    lateinit var navigator: Navigator
     val times = DrinkTimeService()
     val period = requestedPeriod ?: StatisticsWeek(times.currentDrinkDay())
     val drinkService = DrinkService()

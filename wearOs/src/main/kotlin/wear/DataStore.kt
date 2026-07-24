@@ -16,14 +16,14 @@ import java.time.Instant
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "CurrentBacStatus")
 
-private val LOCALE = stringPreferencesKey("locale")
+private val LOCALE = stringPreferencesKey(WearDataContract.KEY_LOCALE)
 private val UPDATE_TIME = longPreferencesKey("updateTime")
-private val MAX_DAILY_UNITS = doublePreferencesKey("maxDailyUnits")
-private val DAILY_UNITS = doublePreferencesKey("dailyUnits")
-private val DAY_END_TIME = longPreferencesKey("dayEndTime")
-private val ALCOHOL_GRAMS = doublePreferencesKey("alcoholGrams")
-private val VOLUME_OF_DISTRIBUTION = doublePreferencesKey("volumeOfDistribution")
-private val MAX_BAC = doublePreferencesKey("maxBac")
+private val MAX_DAILY_UNITS = doublePreferencesKey(WearDataContract.KEY_MAX_DAILY_UNITS)
+private val DAILY_UNITS = doublePreferencesKey(WearDataContract.KEY_DAILY_UNITS)
+private val DAY_END_TIME = longPreferencesKey(WearDataContract.KEY_DAY_END_TIME)
+private val ALCOHOL_GRAMS = doublePreferencesKey(WearDataContract.KEY_ALCOHOL_GRAMS)
+private val VOLUME_OF_DISTRIBUTION = doublePreferencesKey(WearDataContract.KEY_VOLUME_OF_DISTRIBUTION)
+private val MAX_BAC = doublePreferencesKey(WearDataContract.KEY_MAX_BAC)
 
 
 fun CurrentBacStatus.Companion.flowCurrentState(context: Context): Flow<CurrentBacStatus> =
@@ -34,10 +34,12 @@ fun CurrentBacStatus.Companion.flowCurrentState(context: Context): Flow<CurrentB
                 time = Instant.ofEpochMilli(preferences[UPDATE_TIME] ?: defaultTime),
                 dailyUnits = preferences[DAILY_UNITS] ?: 0.0,
                 dayEndTime = Instant.ofEpochMilli(preferences[DAY_END_TIME] ?: defaultTime),
-                maxDailyUnits = preferences[MAX_DAILY_UNITS] ?: 7.0,
+                maxDailyUnits = preferences[MAX_DAILY_UNITS]
+                    ?: CurrentBacStatus.DEFAULT_MAX_DAILY_UNITS,
                 alcoholGrams = preferences[ALCOHOL_GRAMS] ?: 0.0,
-                volumeOfDistribution = preferences[VOLUME_OF_DISTRIBUTION] ?: 50.0,
-                maxBac = preferences[MAX_BAC] ?: 1.5,
+                volumeOfDistribution = preferences[VOLUME_OF_DISTRIBUTION]
+                    ?: WearDataContract.DEFAULT_VOLUME_OF_DISTRIBUTION,
+                maxBac = preferences[MAX_BAC] ?: CurrentBacStatus.DEFAULT_MAX_BAC,
             )
         }
 

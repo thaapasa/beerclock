@@ -40,7 +40,6 @@ object MixedDrinksScreen : ParcelableScreen {
                     AppIcon.ADD_CIRCLE.icon(tint = MaterialTheme.colorScheme.primary)
                 }
             },
-            snackbarHostState = vm.snackbar
         ) { innerPadding ->
             Column(
                 modifier = Modifier.padding(innerPadding).fillMaxSize()

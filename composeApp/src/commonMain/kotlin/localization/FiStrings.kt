@@ -407,6 +407,9 @@ object FiStrings : Strings {
 
         override val importDataMsgError = "Varmuuskopion lataaminen epäonnistui, yritä uudelleen"
 
+        override val importDataMsgTooNew =
+            "Varmuuskopio on tehty uudemmalla sovellusversiolla. Päivitä sovellus ja yritä uudelleen"
+
         override val importJAlcoMeterTitle = "Tuo tiedot jAlkaMetristä"
         override val importJAlcoMeterDescriptions = listOf(
             "Voit tuoda tiedot Kaljakelloon jAlkaMetristä. Tätä varten sinun täytyy ensin valita jAlkaMetrin asetuksista 'Luo varmuuskopio' ja sen jälkeen paikallistaa luotu varmuuskopiotiedosto.",

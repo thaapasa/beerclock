@@ -102,8 +102,9 @@ bugs that are obvious in context. Check each of the following.
 - **SQLDelight**: schema changes come with a matching `.sqm` migration
   (numbered next in `migrations/`), and `./gradlew
   verifySqlDelightMigration` passes. SQL stays compatible with SQLite
-  3.32.3 (iOS 14.1 floor) — no features newer than the pinned dialect.
-  Foreign-key implications considered (enforcement is on at startup).
+  3.38 (iOS 18 floor) — no features newer than the pinned dialect.
+  Foreign-key implications considered (enforcement is on for every
+  connection via the platform driver configs).
 - **Privacy**: no analytics, tracking, ads, or network calls introduced.
   Only allowed exceptions: Google Account device backup, user-initiated
   manual export/import, and Wear OS data-layer sync.

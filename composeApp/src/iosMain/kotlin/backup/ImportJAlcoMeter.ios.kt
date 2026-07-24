@@ -9,11 +9,13 @@ actual fun isJAlcoMeterImportSupported(): Boolean {
 }
 
 @Composable
-actual fun ImportJAlkaMetriDataButton(
+actual fun ImportJAlcoMeterDataButton(
     title: String,
     modifier: Modifier,
     snackbar: SnackbarHostState,
 ) {
-    // Can't import on iOS
+    // Not supported on iOS; call sites must check the is...Supported() gate.
+    // Failing loudly beats silently rendering nothing (ARCH-08f)
+    error("$title is not supported on iOS")
 }
 

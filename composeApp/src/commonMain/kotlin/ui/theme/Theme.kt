@@ -6,9 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import fi.tuska.beerclock.settings.GlobalUserPreferences
-import fi.tuska.beerclock.ui.composables.ViewModel
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 
@@ -88,30 +87,22 @@ fun AppTheme(
     useDarkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val vm = rememberWithDispose(useDarkTheme) { ThemeViewModel(useDarkTheme) }
-    vm.Render(content)
-}
-
-class ThemeViewModel(private val useDarkTheme: Boolean) : ViewModel(), KoinComponent {
-    private val prefs: GlobalUserPreferences = get()
-
-    @Composable
-    fun Render(content: @Composable () -> Unit) {
-        val useDarkColors = when (prefs.prefs.theme) {
-            ThemeSelection.DARK -> true
-            ThemeSelection.LIGHT -> false
-            ThemeSelection.SYSTEM -> useDarkTheme
-        }
-        val defaultColors = if (useDarkColors) darkColors else lightColors
-        val colorScheme = if (prefs.prefs.dynamicPalette) getDynamicTheme(
-            useDarkColors,
-            defaultColors
-        ) else defaultColors
-        MaterialTheme(
-            colorScheme = colorScheme,
-            content = content
-        )
+    // Pure derivation from prefs state; no ViewModel needed (ARCH-08a)
+    val prefs = remember { object : KoinComponent {}.get<GlobalUserPreferences>() }
+    val useDarkColors = when (prefs.prefs.theme) {
+        ThemeSelection.DARK -> true
+        ThemeSelection.LIGHT -> false
+        ThemeSelection.SYSTEM -> useDarkTheme
     }
+    val defaultColors = if (useDarkColors) darkColors else lightColors
+    val colorScheme = if (prefs.prefs.dynamicPalette) getDynamicTheme(
+        useDarkColors,
+        defaultColors
+    ) else defaultColors
+    MaterialTheme(
+        colorScheme = colorScheme,
+        content = content
+    )
 }
 
 enum class ThemeSelection {

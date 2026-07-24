@@ -3,11 +3,8 @@ package fi.tuska.beerclock.bac
 import fi.tuska.beerclock.bac.BacFormulas.burnOffAlcohol
 import fi.tuska.beerclock.bac.BacFormulas.timeToBurnAlcohol
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
-import fi.tuska.beerclock.settings.GlobalUserPreferences
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import fi.tuska.beerclock.settings.UserPreferences
 import kotlin.math.max
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 /**
@@ -16,8 +13,11 @@ import kotlin.time.Instant
  * and then call update for each subsequent drink (in ascending timestamp order) to
  * update the blood alcohol status for the next drink.
  */
-class InstantBacCalculator(initialTime: Instant, initialAlcoholGrams: Double) : KoinComponent {
-    private val prefs: GlobalUserPreferences by inject()
+class InstantBacCalculator(
+    private val prefs: UserPreferences,
+    initialTime: Instant,
+    initialAlcoholGrams: Double,
+) {
 
     private var events = mutableListOf(AlcoholAtTime(initialTime, initialAlcoholGrams))
 
@@ -28,7 +28,7 @@ class InstantBacCalculator(initialTime: Instant, initialAlcoholGrams: Double) : 
     fun list() = events.toList()
 
     fun update(newTime: Instant, addAlcoholGrams: Double = 0.0) {
-        val burnOffRate = prefs.prefs.alcoholBurnOffRate
+        val burnOffRate = prefs.alcoholBurnOffRate
         val timePassed = newTime - curTime
         if (curAlcoholGrams > 0) {
             val timeToBurn = timeToBurnAlcohol(curAlcoholGrams, burnOffRate)
@@ -54,12 +54,14 @@ class InstantBacCalculator(initialTime: Instant, initialAlcoholGrams: Double) : 
 
     companion object {
         fun calculate(
+            prefs: UserPreferences,
             startOfDay: AlcoholAtTime,
             drinks: List<DrinkRecordInfo>,
+            dayEnd: Instant,
         ): List<AlcoholAtTime> {
-            val calc = InstantBacCalculator(startOfDay.time, startOfDay.alcoholGrams)
+            val calc = InstantBacCalculator(prefs, startOfDay.time, startOfDay.alcoholGrams)
             drinks.forEach(calc::update)
-            calc.update(startOfDay.time + 24.hours, 0.0)
+            calc.update(dayEnd, 0.0)
             return calc.list()
         }
     }

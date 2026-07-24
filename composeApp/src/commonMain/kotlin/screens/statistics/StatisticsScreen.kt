@@ -18,7 +18,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.screens.ParcelableScreen
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
+import fi.tuska.beerclock.ui.composables.rememberScreenViewModel
 import fi.tuska.beerclock.ui.layout.MainLayout
 import fi.tuska.beerclock.util.CommonParcelize
 import fi.tuska.beerclock.util.CommonTypeParceler
@@ -35,7 +35,10 @@ class StatisticsScreen(
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val vm =
-            rememberWithDispose(period) { StatisticsViewModel(period, navigator, previousData) }
+            rememberScreenViewModel(contentKey = period) { StatisticsViewModel(period, previousData) }
+        // The retained ViewModel outlives a configuration change; refresh the
+        // navigator reference on every composition
+        vm.navigator = navigator
         val scrollState = rememberScrollState()
         MainLayout(showTopBar = false) { innerPadding ->
             Column(

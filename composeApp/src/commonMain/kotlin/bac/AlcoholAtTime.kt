@@ -11,7 +11,7 @@ data class AlcoholAtTime(val time: Instant, val alcoholGrams: Double) {
 
     fun interpolate(other: AlcoholAtTime, atTime: Instant): AlcoholAtTime {
         if (time > other.time) {
-            return other.interpolate(this, time)
+            return other.interpolate(this, atTime)
         }
 
         val toEvent = (atTime - this.time)
@@ -24,9 +24,28 @@ data class AlcoholAtTime(val time: Instant, val alcoholGrams: Double) {
     }
 
     companion object {
-        fun interpolateFromList(list: List<AlcoholAtTime>, time: Instant): AlcoholAtTime {
+        /**
+         * Value at [time] from a time-ordered event series. Between events the
+         * value is interpolated linearly. Before the first event the first
+         * known value is reported; after the last event the value follows the
+         * given burn-off rate (grams/hour, clamped at zero) — reporting 0
+         * right after the series ends was BUG-08.
+         */
+        fun interpolateFromList(
+            list: List<AlcoholAtTime>,
+            time: Instant,
+            burnOffGramsPerHour: Double = 0.0,
+        ): AlcoholAtTime {
+            if (list.isEmpty()) return AlcoholAtTime(time, 0.0)
+            if (time <= list.first().time) return AlcoholAtTime(time, list.first().alcoholGrams)
+            val last = list.last()
+            if (time >= last.time) {
+                val remaining = BacFormulas.burnOffAlcohol(
+                    last.alcoholGrams, time - last.time, burnOffGramsPerHour
+                )
+                return AlcoholAtTime(time, remaining)
+            }
             val futureIdx = list.indexOfFirst { it.time > time }
-            if (futureIdx <= 0) return AlcoholAtTime(time, 0.0)
             return list[futureIdx - 1].interpolate(list[futureIdx], time)
         }
 

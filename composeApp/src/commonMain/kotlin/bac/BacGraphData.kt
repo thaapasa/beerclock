@@ -29,7 +29,7 @@ class BacGraphData(private val events: List<AlcoholAtTime>) :
 
     private val prefs: GlobalUserPreferences = get()
     private val times = DrinkTimeService()
-    private val strings = Strings.get()
+    private val strings get() = Strings.get()
     private val dayStart =
         times.dayStartTime(times.currentDrinkDay(events.firstOrNull()?.time ?: times.now()))
 

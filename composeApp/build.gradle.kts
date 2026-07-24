@@ -7,8 +7,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.sqlDelight)
-    kotlin("kapt")
-    id("kotlin-parcelize")
+    alias(libs.plugins.jetbrainsKotlinParcelize)
 }
 
 kotlin {
@@ -28,7 +27,6 @@ kotlin {
     }
 
     listOf(
-        iosX64(),
         iosArm64(),
         iosSimulatorArm64()
     ).forEach { iosTarget ->
@@ -44,16 +42,17 @@ kotlin {
         }
 
         commonMain.dependencies {
-            implementation(compose.runtime)
-            implementation(compose.foundation)
-            implementation(compose.material)
-            implementation(compose.material3)
-            implementation(compose.ui)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
+            implementation(libs.cmp.runtime)
+            implementation(libs.cmp.foundation)
+            implementation(libs.cmp.material)
+            implementation(libs.cmp.material3)
+            implementation(libs.cmp.ui)
+            implementation(libs.cmp.components.resources)
+            implementation(libs.cmp.ui.tooling.preview)
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.sqldelight.runtime)
+            implementation(libs.sqldelight.coroutines)
             implementation(libs.voyager)
             implementation(libs.datetime)
             implementation(libs.koin.core)
@@ -62,19 +61,29 @@ kotlin {
 
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-            @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
-            implementation(compose.uiTest)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.cmp.ui.test)
+        }
+
+        androidUnitTest.dependencies {
+            implementation(libs.sqldelight.jvm)
         }
 
         androidInstrumentedTest.dependencies {
             implementation(libs.kotlin.test)
-            @OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
-            implementation(compose.uiTest)
+            implementation(libs.cmp.ui.test)
+            implementation(libs.androidx.test.runner)
+            implementation(project.dependencies.platform(libs.androidx.compose.bom))
+            implementation(libs.androidx.ui.test.junit4)
+            implementation(libs.androidx.espresso.core)
+        }
+
+        androidMain {
+            // Phone<->watch data-layer contract, shared with the wearOs module
+            kotlin.srcDir("../shared/wear-api")
         }
 
         androidMain.dependencies {
-            implementation(libs.compose.ui)
-            implementation(libs.compose.ui.tooling.preview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.sqldelight.android)
             implementation(libs.koin.core)
@@ -89,7 +98,6 @@ kotlin {
         iosMain.dependencies {
             implementation(libs.sqldelight.native)
             implementation(libs.koin.core)
-            implementation(libs.stately.common)
         }
     }
 }
@@ -100,8 +108,6 @@ android {
 
     sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
     sourceSets["main"].res.srcDirs("src/androidMain/res")
-    // This causes a "duplicate content roots detected" error but it is actually needed.
-    sourceSets["main"].resources.srcDirs("src/commonMain/resources")
 
     defaultConfig {
         applicationId = "fi.tuska.beerclock"
@@ -137,10 +143,30 @@ android {
     androidResources {
         generateLocaleConfig = true
     }
+    testOptions {
+        // Common code logs via android.util.Log; make it a no-op in JVM unit tests
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {
-    debugImplementation(compose.uiTooling)
+    debugImplementation(libs.cmp.ui.tooling)
+}
+
+// BUILD-11: keep the Xcode project's version numbers in sync with the version
+// catalog. Run before an iOS release: ./gradlew :composeApp:syncIosVersions
+val syncIosVersions by tasks.registering {
+    val versionName = libs.versions.app.version.name.get()
+    val versionCode = libs.versions.app.version.code.get()
+    val xcconfig = rootProject.file("iosApp/Configuration/Config.xcconfig")
+    outputs.upToDateWhen { false }
+    doLast {
+        val updated = xcconfig.readText()
+            .replace(Regex("MARKETING_VERSION=.*"), "MARKETING_VERSION=$versionName")
+            .replace(Regex("CURRENT_PROJECT_VERSION=.*"), "CURRENT_PROJECT_VERSION=$versionCode")
+        xcconfig.writeText(updated)
+        println("Synced iOS versions: MARKETING_VERSION=$versionName, CURRENT_PROJECT_VERSION=$versionCode")
+    }
 }
 
 sqldelight {

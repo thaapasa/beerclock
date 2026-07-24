@@ -1,12 +1,12 @@
 package fi.tuska.beerclock.drinks.mix
 
 import fi.tuska.beerclock.database.BeerDatabase
-import fi.tuska.beerclock.drinks.asFlow
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import org.koin.core.component.KoinComponent
@@ -89,8 +89,9 @@ class MixedDrinksService : KoinComponent {
     }
 
     fun flowMixedDrinks(): Flow<List<MixedDrinkOverview>> {
-        val drinks = db.mixedDrinkQueries.getMixedDrinkOverviews().asFlow()
-        return drinks.map { it.map(MixedDrinkOverview::fromRecord) }.flowOn(Dispatchers.IO)
+        return db.mixedDrinkQueries.getMixedDrinkOverviews()
+            .asFlow().mapToList(Dispatchers.IO)
+            .map { it.map(MixedDrinkOverview::fromRecord) }
     }
 
     suspend fun getDrinkMix(id: Long): MixedDrink {

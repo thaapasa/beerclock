@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 expect fun isJAlcoMeterImportSupported(): Boolean
 
 @Composable
-expect fun ImportJAlkaMetriDataButton(
+expect fun ImportJAlcoMeterDataButton(
     title: String,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState,

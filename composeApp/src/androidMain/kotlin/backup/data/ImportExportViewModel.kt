@@ -9,14 +9,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import fi.tuska.beerclock.backup.processLocally
 import fi.tuska.beerclock.database.processSQLiteDatabase
-import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.ui.composables.SnackbarViewModel
 import org.koin.core.component.KoinComponent
-import java.io.File
 
 data class BackupDataInfo(val drinkLibraryEntries: Long, val drinkRecordEntries: Long)
-
-private val logger = getLogger("ImportExport")
 
 open class ImportExportViewModel(val context: Context, snackbar: SnackbarHostState) :
     SnackbarViewModel(snackbar), KoinComponent {
@@ -31,15 +27,6 @@ open class ImportExportViewModel(val context: Context, snackbar: SnackbarHostSta
                 BackupDataInfo(drinkLibraryEntries = nLib, drinkRecordEntries = nRec)
             }
         }
-
-    protected fun getDbFile(): File? {
-        val dbFile = context.getDatabasePath("beerdatabase.db");
-        if (!dbFile.exists()) {
-            logger.warn("Cannot locate database file at $dbFile")
-            return null
-        }
-        return dbFile
-    }
 
     protected fun getDisplayName(uri: Uri): String? {
         var displayName: String? = null

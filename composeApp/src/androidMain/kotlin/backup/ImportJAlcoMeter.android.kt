@@ -6,7 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import fi.tuska.beerclock.backup.jalcometer.ImportJAlkaMetriViewModel
+import fi.tuska.beerclock.backup.jalcometer.ImportJAlcoMeterViewModel
 import fi.tuska.beerclock.ui.composables.rememberWithDispose
 
 
@@ -15,13 +15,13 @@ actual fun isJAlcoMeterImportSupported(): Boolean {
 }
 
 @Composable
-actual fun ImportJAlkaMetriDataButton(
+actual fun ImportJAlcoMeterDataButton(
     title: String,
     modifier: Modifier,
     snackbar: SnackbarHostState,
 ) {
     val context = LocalContext.current
-    val vm = rememberWithDispose { ImportJAlkaMetriViewModel(context, snackbar) }
+    val vm = rememberWithDispose { ImportJAlcoMeterViewModel(context, snackbar) }
     vm.Status()
     FilePicker(
         onFilePicked = { file -> file?.let(vm::import) },

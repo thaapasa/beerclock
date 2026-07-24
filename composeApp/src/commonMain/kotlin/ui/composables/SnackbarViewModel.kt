@@ -1,15 +1,17 @@
 package fi.tuska.beerclock.ui.composables
 
 import androidx.compose.material3.SnackbarHostState
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
-open class SnackbarViewModel(val snackbar: SnackbarHostState) : ViewModel() {
+/**
+ * Messages route to the app-level [SnackbarService] (ARCH-02). The host-state
+ * constructor parameter is accepted for call-site compatibility but ignored;
+ * `snackbar` always resolves to the shared host.
+ */
+open class SnackbarViewModel(
+    @Suppress("unused") legacyHost: SnackbarHostState? = null,
+) : ViewModel() {
 
-    fun showMessage(message: String) {
-        launch(Dispatchers.Main) {
-            snackbar.showSnackbar(message)
-        }
-    }
+    val snackbar: SnackbarHostState get() = SnackbarService.get().hostState
 
+    fun showMessage(message: String) = SnackbarService.get().showMessage(message)
 }

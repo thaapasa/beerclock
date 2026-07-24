@@ -31,12 +31,9 @@ how the project was setup.
 
 ## Supported platforms and minimum required OS level
 
-- Android 8.0 Oreo (API level 26)
-    - Cumulative usage 2023/12: `94.9 %`
-    - Required to get datetime functions from `java.time`
-- iOS 14.1
-    - Cumulative usage 2023/12: `95.4 %`
-    - Required by Compose Multiplatform
+- Android 9.0 Pie (API level 28)
+- iOS 18 (Xcode deployment target 18.2, decided in BUILD-09 —
+  see `docs/fix-plan/`)
 
 ## Libraries
 
@@ -51,12 +48,9 @@ to store the drink data. For Android, the SQLite backend is replaced with
 The SQLite version installed:
 
 - Android: 3.49.0 (from requery)
-- iOS: supplied by platform (cumulative usage 2023/12):
-    - iOS 17.0: 3.39.5 (4.9 %)
-    - iOS 16.0: 3.39.0 (82.4 %)
-    - iOS 15.0: 3.36.0 (92.9 %)
-    - iOS 14.1: 3.32.3 (95.4 %, project build target)
-- Minimum SQLite version: `3.32.3`
+- iOS: supplied by platform (iOS 18 ships SQLite 3.43+)
+- Minimum SQLite version: `3.38` — the SQLDelight dialect is pinned to
+  `sqlite-3-38` in `gradle/libs.versions.toml`
 
 ## Troubleshooting
 

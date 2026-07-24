@@ -86,6 +86,6 @@ fun XYGraph(
         verticalMajorGridLineStyle = if (showYGridLines) KoalaPlotTheme.axis.majorGridlineStyle else NoLine,
         verticalMinorGridLineStyle = if (showYGridLines) KoalaPlotTheme.axis.minorGridlineStyle else NoLine,
         gestureConfig = GestureConfig(),
-        content
+        content = content
     )
 }

@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.graphs.XYGraph
-import io.github.koalaplot.core.bar.DefaultVerticalBar
+import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
 
 @Composable
@@ -30,7 +30,7 @@ fun StatisticsGraph(data: StatisticsData) {
             VerticalBarPlot(
                 xData = data.xValues,
                 yData = data.yValues,
-                bar = { DefaultVerticalBar(SolidColor(data.barColor(it))) })
+                bar = { _, index, _ -> DefaultBar(SolidColor(data.barColor(index))) })
         }
     }
 }

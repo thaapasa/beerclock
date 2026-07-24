@@ -5,14 +5,22 @@ plugins {
     alias(libs.plugins.jetbrainsKotlinParcelize)
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+    }
+}
+
 android {
     namespace = "fi.tuska.beerclock"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
+    sourceSets["main"].kotlin.srcDir("../shared/wear-api")
+
     defaultConfig {
         applicationId = "fi.tuska.beerclock"
         minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = 34
+        targetSdk = libs.versions.wear.targetSdk.get().toInt()
         versionCode = libs.versions.app.version.code.get().toInt() * 10 + 1
         versionName = libs.versions.app.version.name.get()
         vectorDrawables {
@@ -44,14 +52,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
     buildFeatures {
         compose = true
-    }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.10"
     }
     packaging {
         resources {
@@ -81,6 +83,8 @@ dependencies {
     implementation(libs.horologist.compose.tools)
     implementation(libs.horologist.tiles)
     implementation(libs.androidx.watchface.complications.data.source.ktx)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlin.testJunit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.compose.ui.tooling)

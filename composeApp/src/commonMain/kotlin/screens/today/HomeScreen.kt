@@ -25,7 +25,7 @@ import fi.tuska.beerclock.screens.ParcelableScreen
 import fi.tuska.beerclock.screens.drinks.create.NewDrinkButton
 import fi.tuska.beerclock.ui.components.BacStatusCard
 import fi.tuska.beerclock.ui.components.HelpButton
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
+import fi.tuska.beerclock.ui.composables.rememberScreenViewModel
 import fi.tuska.beerclock.ui.layout.MainLayout
 import fi.tuska.beerclock.util.CommonParcelize
 
@@ -34,7 +34,7 @@ object HomeScreen : ParcelableScreen {
 
     @Composable
     override fun Content() {
-        val vm = rememberWithDispose { HomeViewModel() }
+        val vm = rememberScreenViewModel { HomeViewModel() }
 
         LaunchedEffect(Unit) {
             vm.loadTodaysDrinks()
@@ -42,7 +42,6 @@ object HomeScreen : ParcelableScreen {
 
         MainLayout(
             actionButton = { NewDrinkButton() },
-            snackbarHostState = vm.snackbar,
         ) { innerPadding ->
             Column(modifier = Modifier.padding(innerPadding).padding(16.dp)) {
                 BacStatusCard(vm)

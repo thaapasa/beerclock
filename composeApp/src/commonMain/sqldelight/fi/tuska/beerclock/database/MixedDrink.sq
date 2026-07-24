@@ -54,7 +54,8 @@ SELECT * FROM mixedDrink
 WHERE id=:id;
 
 getMixComponents:
-SELECT * FROM mixedDrinkComponent WHERE mix_id=:mixId;
+SELECT * FROM mixedDrinkComponent WHERE mix_id=:mixId
+ORDER BY ord;
 
 clearDrinkComponents:
 DELETE FROM mixedDrinkComponent WHERE mix_id=:mixId AND (id NOT IN :retainItemIds);

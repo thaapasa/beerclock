@@ -29,6 +29,21 @@ from Koin (ARCH-05).
 ## BUG-02 — DB import/export copies live SQLite file under open connection
 
 **Severity:** High — corruption risk. **Effort:** Medium.
+**Status: FIXED 2026-07-23.** Chosen design differs from the sketch below: no
+driver close/swap at all. Export = `VACUUM INTO` a temp snapshot (consistent
+under WAL, works on the live connection), then stream to the picked Uri.
+Import = copy to temp file, migrate the temp in place if it is an older
+schema (open once with a schema-aware driver; newer schemas rejected via
+`PRAGMA user_version` check), then `ATTACH` + delete/insert-select all data
+tables inside ONE transaction on the live connection — failure or
+cancellation rolls back, so the mid-operation-corruption class is gone by
+construction, and the composition-scoped coroutine is now harmless. Query
+listeners notified afterwards so open flows refresh. Implementation in
+`composeApp/src/androidMain/kotlin/database/DataBackup.kt`; instrumented
+tests (round-trip, older-version migration, newer-version rejection, rollback
+on failure) in `androidInstrumentedTest/kotlin/database/DataBackupTest.kt`.
+Post-review fix: the migration open must execute a statement — the driver
+opens lazily, so a bare construct-and-close never ran the migrations.
 
 **Problem (import):** `ImportDataViewModel`
 (`composeApp/src/androidMain/kotlin/backup/data/ImportDataViewModel.kt:32`)
@@ -96,24 +111,30 @@ loop keeps running and the error is logged.
 
 ---
 
-## BUG-04 — `selectLatestDrinks` ordering is wrong
+## BUG-04 — `selectLatestDrinks` ordering is plan-dependent
 
-**Severity:** Medium — user-visible ("latest drinks" list not in recency order).
-**Effort:** Trivial.
+**Severity:** Low-medium (downgraded during fix — see note). **Effort:** Trivial.
 
 **Problem:** `composeApp/src/commonMain/sqldelight/fi/tuska/beerclock/database/DrinkRecord.sq:86-90`
-uses `SELECT DISTINCT producer, name, ... ORDER BY time DESC`. SQLite orders by an
-*arbitrary* row's `time` per distinct group, not the group's latest. Reproduced
-against sqlite3 during review: a drink drunk at t=100 and t=200 sorted *after* a
-drink drunk once at t=150. Consumed via `DrinkService.getLatestDrinks`
-(`drinks/DrinkService.kt:86-93`).
+used `SELECT DISTINCT producer, name, ... ORDER BY time DESC`. `time` is not in
+the select list, so which row's `time` orders a deduplicated group is not defined
+by SQL semantics — it depends on the query plan. Consumed via
+`DrinkService.getLatestDrinks` (`drinks/DrinkService.kt:86-93`).
 
-**Fix:** `GROUP BY producer, name, ... ORDER BY MAX(time) DESC` (keep the selected
-column set; SQLite allows bare columns functionally dependent on the group key —
-or select `MAX(time)` explicitly).
+**Severity note (2026-07-23):** the original review claimed a concrete
+misordering repro; re-verification with the real schema could NOT reproduce it —
+with the `drinkRecord_time` index present, SQLite (3.51, JVM and CLI) walks the
+index DESC and dedup keeps the latest row, producing correct order. The repro
+likely omitted the index. The hazard is real but latent: iOS platform SQLite
+versions or planner changes can silently change the order, since nothing in the
+query contract guarantees it.
 
-**Verify:** `./gradlew verifySqlDelightMigration`; manual: record drink A twice
-(old + new), drink B once in between → list shows A before B.
+**Fix (applied):** `GROUP BY producer, name, category, quantity_liters, abv,
+image ORDER BY MAX(time) DESC` — makes recency ordering contractual regardless
+of plan. Regression tests in
+`composeApp/src/androidUnitTest/kotlin/database/DrinkRecordQueriesTest.kt`
+(note: they passed even pre-fix on JVM SQLite; they pin the contract, they do
+not reproduce the original claim).
 
 ---
 
@@ -303,3 +324,45 @@ unlikely, but duplicate loads are real.
 
 **Fix:** Guard with an in-flight flag/Job (`if (loadJob?.isActive == true) return`)
 or update `drinkDay` before launching.
+
+---
+
+## BUG-15 — `AlcoholAtTime.interpolate` drops target time on reversed arguments
+
+**Found:** 2026-07-23 by TEST-00 pinning tests (not in the original review).
+**Severity:** Low (latent — all current callers pass receiver-first).
+**Status:** FIXED with the discovery commit.
+
+**Problem:** `bac/AlcoholAtTime.kt:14` — the argument-normalizing branch
+recursed as `other.interpolate(this, time)`, passing the receiver's own
+timestamp instead of `atTime`. Calling `later.interpolate(earlier, t)` returned
+the value at `later.time` (labelled with the wrong time), not at `t`. Latent
+because `interpolateFromList` always passes the earlier event as receiver.
+
+**Fix:** pass `atTime` through: `other.interpolate(this, atTime)`. Regression
+assertion in `commonTest/kotlin/bac/AlcoholAtTimeTest.kt`.
+
+---
+
+## BUG-16 — iOS top/bottom bars consume double space (safe-area insets)
+
+**Found:** 2026-07-23 by owner, manual iOS build after the BUILD-13 upgrade.
+**Severity:** Medium for iOS (visual, not functional). **Effort:** Unknown until
+investigated.
+
+**Symptom:** empty space above the top bar and below the bottom bar, roughly
+doubling each bar's height. Android is unaffected (verified on emulator).
+
+**Context:** commit `2df7219` ("Tune window insets to allow all content to
+show") hand-tuned window insets pre-review. Two competing hypotheses, both
+open — the app was never released on iOS and the pre-upgrade iOS baseline was
+not verified:
+1. CMP 1.8 → 1.11 changed iOS safe-area handling, so the manual tuning now
+   double-applies (upgrade regression).
+2. The manual tuning was never correct on iOS (tuned against Android).
+
+**Investigation path:** find the inset handling from `2df7219`'s diff
+(`git show 2df7219`), likely in MainLayout/Scaffold code; try removing manual
+safe-area padding on iOS and let CMP's Scaffold handle it; verify on iOS
+simulator (needs Xcode build; owner verification or xcodebuild+simctl) AND
+re-verify Android (the same code may be compensating correctly there).

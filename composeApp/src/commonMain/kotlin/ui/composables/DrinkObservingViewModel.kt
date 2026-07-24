@@ -1,19 +1,21 @@
 package fi.tuska.beerclock.ui.composables
 
 import androidx.compose.material3.SnackbarHostState
-import fi.tuska.beerclock.drinks.DrinkDetailsFromEditor
-import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.events.DrinkRecordAddedEvent
 import fi.tuska.beerclock.events.DrinkRecordDeletedEvent
 import fi.tuska.beerclock.events.DrinkRecordUpdatedEvent
+import fi.tuska.beerclock.events.DrinksInvalidatedEvent
 import fi.tuska.beerclock.events.EventObserver
-import fi.tuska.beerclock.localization.Strings
-import fi.tuska.beerclock.logging.getLogger
+import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 
-private val logger = getLogger("DrinkObserver")
-
+/**
+ * Base class for ViewModels showing drink data: reloads via [invalidateDrinks]
+ * whenever drink data changes anywhere in the app. Snackbar notifications for
+ * these events come from the app-level DrinkEventNotifier (ARCH-02), not from
+ * the screens.
+ */
 open class DrinkObservingViewModel(
     snackbar: SnackbarHostState,
 ) : SnackbarViewModel(snackbar),
@@ -25,29 +27,13 @@ open class DrinkObservingViewModel(
     protected val eventObserver = EventObserver(scope())
 
     init {
-        // Show notifications when drinks have been added
-        eventObserver.observeEventsOfType<DrinkRecordAddedEvent> { showDrinkAdded(it.drink) }
-        // Show notifications when drinks have been deleted
-        eventObserver.observeEventsOfType<DrinkRecordDeletedEvent> { showDrinkDeleted(it.drink) }
-        // Consume drink updated event (not shown)
-        eventObserver.observeEventsOfType<DrinkRecordUpdatedEvent> { }
+        eventObserver.observeEventsOfType<DrinkRecordAddedEvent> { invalidate() }
+        eventObserver.observeEventsOfType<DrinkRecordDeletedEvent> { invalidate() }
+        eventObserver.observeEventsOfType<DrinkRecordUpdatedEvent> { invalidate() }
+        eventObserver.observeEventsOfType<DrinksInvalidatedEvent> { invalidate() }
     }
 
-    private fun showDrinkAdded(drink: DrinkRecordInfo) {
-        val strings = Strings.get()
-        showNotificationWithCancel(snackbar, strings.drink.drinkAdded(drink), strings.remove) {
-            drinkService.deleteDrinkById(drink.id)
-            logger.info("Deleted $drink")
-            invalidateDrinks()
-        }
-    }
-
-    private fun showDrinkDeleted(drink: DrinkRecordInfo) {
-        val strings = Strings.get()
-        showNotificationWithCancel(snackbar, strings.drink.drinkDeleted(drink), strings.cancel) {
-            val restored = drinkService.insertDrink(DrinkDetailsFromEditor.fromRecord(drink))
-            logger.info("Restored $restored to db")
-            invalidateDrinks()
-        }
+    private fun invalidate() {
+        launch { invalidateDrinks() }
     }
 }

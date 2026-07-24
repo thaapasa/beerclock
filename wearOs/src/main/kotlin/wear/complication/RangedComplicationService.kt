@@ -1,6 +1,7 @@
 package fi.tuska.beerclock.wear.complication
 
 import android.app.PendingIntent
+import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.annotation.DrawableRes
@@ -36,10 +37,10 @@ abstract class RangedComplicationService(
         val data = previewData()
         return when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && type == ComplicationType.GOAL_PROGRESS -> createGoalProgressData(
-                data
+                applicationContext, data
             )
 
-            type == ComplicationType.RANGED_VALUE -> createRangedData(data)
+            type == ComplicationType.RANGED_VALUE -> createRangedData(applicationContext, data)
             else -> null
         }
     }
@@ -47,52 +48,63 @@ abstract class RangedComplicationService(
     override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
         val state = CurrentBacStatus.getState(applicationContext)
 
-        state.locale?.let {
+        // Resource lookups must go through the localized context — the
+        // Locale.setDefault side effect alone only affects number formatting
+        // (WEAR-05)
+        val localizedContext = state.locale?.let {
             LocaleHelper.setCurrentLocale(applicationContext, it)
-        }
+        } ?: applicationContext
         val data = toComplicationData(state, Instant.now())
 
         val tapAction =
             BeerWearActivity.getComplicationTapIntent(this, request.complicationInstanceId)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && request.complicationType == ComplicationType.GOAL_PROGRESS) {
-            return createGoalProgressData(data, tapAction)
+            return createGoalProgressData(localizedContext, data, tapAction)
         }
-        return createRangedData(data, tapAction)
+        return createRangedData(localizedContext, data, tapAction)
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun createGoalProgressData(data: RangedData, tapAction: PendingIntent? = null) =
+    private fun createGoalProgressData(
+        context: Context,
+        data: RangedData,
+        tapAction: PendingIntent? = null,
+    ) =
         GoalProgressComplicationData.Builder(
             value = data.value,
             targetValue = data.max,
-            contentDescription = createContentDescription(),
+            contentDescription = createContentDescription(context),
         )
-            .setTitle(createTitle(data))
+            .setTitle(createTitle(context, data))
             .setTapAction(tapAction)
             .setMonochromaticImage(createMonochromaticImage())
             .build()
 
-    private fun createRangedData(data: RangedData, tapAction: PendingIntent? = null) =
+    private fun createRangedData(
+        context: Context,
+        data: RangedData,
+        tapAction: PendingIntent? = null,
+    ) =
         RangedValueComplicationData.Builder(
             value = data.value,
             max = max(data.value, data.max),
             min = min(0f, data.value),
-            contentDescription = createContentDescription(),
+            contentDescription = createContentDescription(context),
         )
-            .setTitle(createTitle(data))
+            .setTitle(createTitle(context, data))
             .setTapAction(tapAction)
             .setMonochromaticImage(createMonochromaticImage())
             .build()
 
-    private fun createTitle(data: RangedData) =
-        PlainComplicationText.Builder(getString(valueRes, data.value)).build()
+    private fun createTitle(context: Context, data: RangedData) =
+        PlainComplicationText.Builder(context.getString(valueRes, data.value)).build()
 
     private fun createMonochromaticImage() = MonochromaticImage.Builder(
         Icon.createWithResource(applicationContext, iconRes)
     ).build()
 
-    private fun createContentDescription() =
-        PlainComplicationText.Builder(getString(labelRes)).build()
+    private fun createContentDescription(context: Context) =
+        PlainComplicationText.Builder(context.getString(labelRes)).build()
 
 }
 

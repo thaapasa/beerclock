@@ -24,7 +24,7 @@ import fi.tuska.beerclock.ui.components.BacStatusCard
 import fi.tuska.beerclock.ui.components.DatePickerIcon
 import fi.tuska.beerclock.ui.components.SegmentDivider
 import fi.tuska.beerclock.ui.components.SegmentedButton
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
+import fi.tuska.beerclock.ui.composables.rememberScreenViewModel
 import fi.tuska.beerclock.ui.layout.MainLayout
 import fi.tuska.beerclock.util.CommonParcelize
 import fi.tuska.beerclock.util.CommonTypeParceler
@@ -44,17 +44,18 @@ data class HistoryScreen(
         val strings = Strings.get()
         val navigator = LocalNavigator.currentOrThrow
 
-        val vm = rememberWithDispose(startDate) {
+        val vm = rememberScreenViewModel(contentKey = startDate) {
             HistoryViewModel(
                 startDate,
                 initialDailyGaugeValue = initialDailyGaugeValue,
                 initialWeeklyGaugeValue = initialWeeklyGaugeValue,
-                navigator = navigator,
             )
         }
+        // The retained ViewModel outlives a configuration change; refresh the
+        // navigator reference on every composition
+        vm.navigator = navigator
 
         MainLayout(showTopBar = false,
-            snackbarHostState = vm.snackbar,
             actionButton = {
                 AddDrinkToDateButton(date = vm.date)
             })

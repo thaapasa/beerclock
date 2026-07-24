@@ -1,5 +1,4 @@
 rootProject.name = "beerclock"
-enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     repositories {
@@ -25,7 +24,12 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
-        maven("https://jitpack.io")
+        // Only requery's sqlite-android comes from JitPack
+        maven("https://jitpack.io") {
+            mavenContent {
+                includeGroup("com.github.requery")
+            }
+        }
     }
 }
 

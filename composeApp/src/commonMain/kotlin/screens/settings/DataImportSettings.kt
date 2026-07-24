@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.backup.ExportDataButton
 import fi.tuska.beerclock.backup.ImportDataButton
-import fi.tuska.beerclock.backup.ImportJAlkaMetriDataButton
+import fi.tuska.beerclock.backup.ImportJAlcoMeterDataButton
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.ui.components.FormGroup
@@ -62,7 +62,7 @@ internal fun ColumnScope.DataImportSettings(vm: SettingsViewModel) {
                 Text(it, style = MaterialTheme.typography.bodySmall)
             }
             Spacer(modifier = Modifier.height(16.dp))
-            ImportJAlkaMetriDataButton(
+            ImportJAlcoMeterDataButton(
                 title = strings.settings.importJAlcoMeterData,
                 snackbar = vm.snackbar,
             )

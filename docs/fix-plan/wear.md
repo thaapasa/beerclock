@@ -11,6 +11,8 @@ code is `composeApp/src/commonMain/kotlin/wear/` (expect) +
 
 **Severity:** High for wear reliability. **Effort:** Small.
 
+**Status: FIXED 2026-07-24** (commit `8e225ff`).
+
 **Problem:** `wearOs/src/main/kotlin/wear/datalayer/DataListenerService.kt`:
 - Line 21: work launched on `CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)`
   while `onDataChanged` returns immediately. A `WearableListenerService` may be
@@ -36,6 +38,8 @@ mid-sync → no lost writes.
 ## WEAR-02 — Watch never syncs on settings change or import; fresh install shows zeros
 
 **Severity:** Medium — stale limits/gauges on watch. **Effort:** Medium.
+
+**Status: FIXED 2026-07-24** (commit `8e225ff`).
 
 **Problem:**
 - `WearSyncService.sendStatusToWatch()` is called only from `DrinkService`
@@ -63,6 +67,8 @@ drink. Fresh-install watch app with existing phone data → shows current values
 
 **Severity:** Medium but latent. **Effort:** Trivial.
 
+**Status: FIXED 2026-07-24** (commit `f1214dc`).
+
 **Problem:** `wearOs/src/main/kotlin/wear/presentation/BeerWearViewModel.kt:48-51`:
 `lastStatus?.let { ... } ?: { ... }` — the elvis branch *constructs a lambda and
 never invokes it*, so the "no status" fallback gauge reset never runs. Classic
@@ -79,6 +85,11 @@ max value and define it once.
 ## WEAR-04 — Wear payload triple-copied; burn-off formula duplicated on watch
 
 **Severity:** Medium — silent drift risk. **Effort:** Medium.
+
+**Status: FIXED 2026-07-24** (commit `8e225ff`). DataMap keys/path/defaults
+live in one shared contract file (`shared/wear-api`) compiled into both apps
+via srcDir. The burn-off formula still exists on both sides (commonMain cannot
+see Android sources); its equality is pinned by `CurrentBacStatusTest`.
 
 **Problem:** The phone↔watch contract is hand-kept in sync in three places via
 stringly-typed DataMap keys (`"locale"`, `"time"`, …):
@@ -110,6 +121,8 @@ countdown matches phone for the same status.
 
 **Severity:** Low. **Effort:** Small.
 
+**Status: FIXED 2026-07-24** (commit `8e225ff`).
+
 **Problem:** `wearOs/.../RangedComplicationService.kt:50-52` —
 `LocaleHelper.setCurrentLocale` returns a localized `Context` that is discarded;
 only the `Locale.setDefault` side effect remains, so number formatting localizes
@@ -127,6 +140,8 @@ labels in Finnish.
 ## WEAR-06 — Misc wear cleanups
 
 **Severity:** Low. **Effort:** Trivial each.
+
+**Status: FIXED 2026-07-24** (commit `7ab0c8e`).
 
 - `wearOs/src/main/kotlin/WearRoot.kt:5` — `defaultTime = Instant.now().toEpochMilli()`
   frozen at class-load time, used as "missing data" default in `DataStore.kt:34,36`
