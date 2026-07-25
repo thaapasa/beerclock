@@ -1,10 +1,9 @@
 package fi.tuska.beerclock.screens.mixcalculator
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import cafe.adriel.voyager.core.screen.Screen
+import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkInfo
 import fi.tuska.beerclock.drinks.DrinkService
@@ -16,18 +15,16 @@ import fi.tuska.beerclock.events.DrinkInfoAddedEvent
 import fi.tuska.beerclock.events.EventObserver
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
-import fi.tuska.beerclock.screens.library.create.CreateDrinkInfoScreen
+import fi.tuska.beerclock.screens.Destination
 import fi.tuska.beerclock.ui.composables.SnackbarViewModel
+import fi.tuska.beerclock.ui.composables.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 
 private val logger = getLogger("MixedDrinksVM")
 
 class MixedDrinksViewModel(
-    // Navigation is a UI concern: the screen supplies this (ARCH-08b)
-    private val openScreen: (screen: Screen) -> Unit,
     private val mixService: MixedDrinksService = koinGet(),
     private val drinks: DrinkService = koinGet(),
 ) : SnackbarViewModel() {
@@ -36,27 +33,29 @@ class MixedDrinksViewModel(
         private set
 
     init {
-        val observer = EventObserver(scope())
+        val observer = EventObserver(viewModelScope)
         observer.observeEventsOfType<DrinkInfoAddedEvent> { showDrinkAdded(it.drink) }
     }
 
     val mixedDrinkResults: StateFlow<List<MixedDrinkOverview>> =
         mixService.flowMixedDrinks()
             .stateIn(
-                scope = this,
+                scope = viewModelScope,
                 initialValue = listOf(),
                 started = SharingStarted.WhileSubscribed(5_000)
             )
 
-    fun addNewMix() {
-        openScreen(MixedDrinkEditorScreen())
+    // Navigation is a UI concern: the open callback comes from the screen per
+    // call, so this rotation-surviving ViewModel never holds a stale stack
+    fun addNewMix(open: (Destination) -> Unit) {
+        open(Destination.MixedDrinkEditor())
     }
 
-    fun modifyMix(drinkMix: MixedDrinkInfo) {
+    fun modifyMix(drinkMix: MixedDrinkInfo, open: (Destination) -> Unit) {
         val id = drinkMix.id ?: return
         launch {
             val mix = mixService.getDrinkMix(id)
-            openScreen(MixedDrinkEditorScreen(mix))
+            open(Destination.MixedDrinkEditor(mix))
         }
     }
 
@@ -70,12 +69,12 @@ class MixedDrinksViewModel(
         }
     }
 
-    fun saveToLibrary(drinkMix: MixedDrinkInfo) {
+    fun saveToLibrary(drinkMix: MixedDrinkInfo, open: (Destination) -> Unit) {
         val mixId = drinkMix.id ?: return
         closeDialog()
         launch {
             val mix = mixService.getDrinkMix(mixId)
-            openScreen(CreateDrinkInfoScreen(proto = mix.asDrinkInfo()))
+            open(Destination.CreateDrinkInfo(proto = mix.asDrinkInfo()))
         }
     }
 

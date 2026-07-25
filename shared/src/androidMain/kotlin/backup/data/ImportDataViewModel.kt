@@ -2,7 +2,6 @@ package fi.tuska.beerclock.backup.data
 
 import android.content.Context
 import android.net.Uri
-import androidx.compose.material3.SnackbarHostState
 import fi.tuska.beerclock.backup.processLocally
 import fi.tuska.beerclock.database.BackupVersionTooNewException
 import fi.tuska.beerclock.database.BeerDatabase
@@ -12,7 +11,7 @@ import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.wear.WearSyncService
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 import app.cash.sqldelight.db.SqlDriver
 import kotlin.time.Clock
 
@@ -20,11 +19,10 @@ private val logger = getLogger("ImportData")
 
 class ImportDataViewModel(
     context: Context,
-    snackbar: SnackbarHostState,
     private val db: BeerDatabase = koinGet(),
     private val sqlDriver: SqlDriver = koinGet(),
     private val wearSync: WearSyncService = koinGet(),
-) : ImportExportViewModel(context, snackbar) {
+) : ImportExportViewModel(context) {
 
     fun import(sourceFile: Uri) {
         if (processing) return

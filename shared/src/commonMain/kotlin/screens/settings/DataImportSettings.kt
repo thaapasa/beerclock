@@ -39,13 +39,11 @@ internal fun ColumnScope.DataImportSettings(vm: SettingsViewModel) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 ExportDataButton(
                     title = strings.settings.exportDb,
-                    snackbar = vm.snackbar,
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 ImportDataButton(
                     title = strings.settings.importDb,
-                    snackbar = vm.snackbar,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -64,7 +62,6 @@ internal fun ColumnScope.DataImportSettings(vm: SettingsViewModel) {
             Spacer(modifier = Modifier.height(16.dp))
             ImportJAlcoMeterDataButton(
                 title = strings.settings.importJAlcoMeterData,
-                snackbar = vm.snackbar,
             )
         }
     }

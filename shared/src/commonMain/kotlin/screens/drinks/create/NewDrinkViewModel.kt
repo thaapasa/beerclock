@@ -13,8 +13,6 @@ private val logger = getLogger("NewDrinkScreen")
 class NewDrinkViewModel(
     proto: BasicDrinkInfo?,
     date: LocalDate?,
-    // Navigation is a UI concern: the screen supplies this (ARCH-08b)
-    private val onDone: () -> Unit,
 ) : DrinkEditorViewModel() {
 
     val times = DrinkTimeService()
@@ -23,7 +21,7 @@ class NewDrinkViewModel(
         setValues(proto ?: NewDrinkProto, times.defaultDrinkTime(date ?: times.currentDrinkDay()))
     }
 
-    fun addDrink() {
+    fun addDrink(onDone: () -> Unit) {
         savingAction {
             val newDrink = toSaveDetails()
             logger.info("Adding drink to database: $newDrink")

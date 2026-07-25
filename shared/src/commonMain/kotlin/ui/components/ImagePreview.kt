@@ -16,11 +16,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import fi.tuska.beerclock.images.Image
 import fi.tuska.beerclock.logging.getLogger
-import fi.tuska.beerclock.ui.composables.ViewModel
 
 private val logger = getLogger("ImagePreview")
 
-class ImagePreviewViewModel : ViewModel() {
+/** Plain state holder for the long-press image preview dialog. */
+class ImagePreviewViewModel {
 
     private var shownImage by mutableStateOf<Image?>(null)
 

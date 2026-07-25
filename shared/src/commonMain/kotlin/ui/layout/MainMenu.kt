@@ -19,45 +19,39 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import fi.tuska.beerclock.drinks.Category
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
-import fi.tuska.beerclock.screens.about.AboutScreen
-import fi.tuska.beerclock.screens.disclosure.DisclosureScreen
-import fi.tuska.beerclock.screens.library.DrinkLibraryScreen
-import fi.tuska.beerclock.screens.mixcalculator.MixedDrinksScreen
-import fi.tuska.beerclock.screens.settings.SettingsScreen
+import fi.tuska.beerclock.screens.Destination
+import fi.tuska.beerclock.screens.LocalNavigator
 
 
 @Composable
-fun ColumnScope.MainMenuContent(onNavigate: (select: Screen) -> Unit) {
+fun ColumnScope.MainMenuContent(onNavigate: (select: Destination) -> Unit) {
     DropdownMenuItem(
         leadingIcon = { AppIcon.SETTINGS.icon() },
-        onClick = { onNavigate(SettingsScreen) },
+        onClick = { onNavigate(Destination.Settings) },
         text = { Text(Strings.get().menu.settings) }
     )
     DropdownMenuItem(
         leadingIcon = { AppIcon.DRINK.icon() },
-        onClick = { onNavigate(DrinkLibraryScreen(Category.BEERS)) },
+        onClick = { onNavigate(Destination.DrinkLibrary(Category.BEERS)) },
         text = { Text(Strings.get().menu.drinkLibrary) }
     )
     DropdownMenuItem(
         leadingIcon = { AppIcon.EXPERIMENT.icon() },
-        onClick = { onNavigate(MixedDrinksScreen) },
+        onClick = { onNavigate(Destination.MixedDrinks) },
         text = { Text(Strings.get().menu.mixedDrinkCalculator) }
     )
     HorizontalDivider(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
     DropdownMenuItem(
         leadingIcon = { AppIcon.INFO.icon() },
-        onClick = { onNavigate(AboutScreen) },
+        onClick = { onNavigate(Destination.About) },
         text = { Text(Strings.get().menu.about) }
     )
     DropdownMenuItem(
         leadingIcon = { AppIcon.CONTRACT.icon() },
-        onClick = { onNavigate(DisclosureScreen) },
+        onClick = { onNavigate(Destination.Disclosure) },
         text = { Text(Strings.get().menu.disclosure) }
     )
 }
@@ -65,7 +59,7 @@ fun ColumnScope.MainMenuContent(onNavigate: (select: Screen) -> Unit) {
 @Composable
 fun MainMenuButton() {
     val strings = Strings.get()
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     var expanded by remember { mutableStateOf(false) }
     Box(modifier = Modifier.wrapContentSize(Alignment.TopStart)) {
         IconButton(onClick = { expanded = !expanded }) {

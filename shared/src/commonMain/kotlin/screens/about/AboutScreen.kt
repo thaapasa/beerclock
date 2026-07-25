@@ -24,33 +24,27 @@ import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.database.DatabaseInfo
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.images.AppImage
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.localization.TextWithLinks
-import fi.tuska.beerclock.screens.ParcelableScreen
-import fi.tuska.beerclock.ui.composables.ViewModel
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
 import fi.tuska.beerclock.ui.layout.SubLayout
-import fi.tuska.beerclock.util.CommonParcelize
 import fi.tuska.beerclock.util.getAppVersion
 import fi.tuska.beerclock.util.getDeviceModel
 import fi.tuska.beerclock.util.getOSVersion
 
-@CommonParcelize
-object AboutScreen : ParcelableScreen {
-
-    @Composable
-    override fun Content() {
-        SubLayout(
-            content = { innerPadding -> AboutPage(innerPadding) },
-            title = Strings.get().about.title
-        )
-    }
+@Composable
+fun AboutScreen() {
+    SubLayout(
+        content = { innerPadding -> AboutPage(innerPadding) },
+        title = Strings.get().about.title
+    )
 }
 
 @Composable
 fun AboutPage(innerPadding: PaddingValues) {
     val strings = Strings.get()
-    val vm = rememberWithDispose { AboutViewModel() }
+    val vm = viewModel { AboutViewModel() }
 
     Column(
         Modifier.padding(innerPadding).padding(16.dp).fillMaxWidth(),

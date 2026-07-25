@@ -1,6 +1,10 @@
 package fi.tuska.beerclock.database
 
-abstract class KeyedObject(private val identityKey: String) {
+// No constructor state: kotlinx-serializable subclasses require a no-arg
+// superclass constructor, so the key is an abstract (non-serialized) property
+abstract class KeyedObject {
+
+    internal abstract val identityKey: String
 
     override fun equals(other: Any?): Boolean {
         // Let's go with: to be equal any keyed object must be of the same class and have the same key.

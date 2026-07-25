@@ -1,7 +1,9 @@
 package fi.tuska.beerclock.ui.composables
 
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -28,7 +30,8 @@ class ViewModelScopeTest {
     /**
      * Regression test for BUG-03: a failing child coroutine must not cancel
      * the whole ViewModel scope (previously a plain Job meant one DB error
-     * silently killed e.g. the periodic BAC refresh loop).
+     * silently killed e.g. the periodic BAC refresh loop). The launch helper
+     * also logs the failure instead of crashing the app.
      */
     @Test
     fun childFailureDoesNotKillTheScope() {
@@ -38,15 +41,15 @@ class ViewModelScopeTest {
         var ran = false
         vm.launch { ran = true }
         assertTrue(ran, "scope must stay usable after a child failure")
-        vm.onDispose()
+        vm.viewModelScope.cancel()
     }
 
     @Test
-    fun disposeCancelsCoroutines() {
+    fun cancelledScopeRunsNoNewCoroutines() {
         val vm = object : ViewModel() {}
-        vm.onDispose()
+        vm.viewModelScope.cancel()
         var ran = false
         vm.launch { ran = true }
-        assertFalse(ran, "disposed scope must not run new coroutines")
+        assertFalse(ran, "cancelled scope must not run new coroutines")
     }
 }

@@ -1,7 +1,6 @@
 package fi.tuska.beerclock.screens.library
 
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -9,7 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import cafe.adriel.voyager.core.screen.Screen
+import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.Category
 import fi.tuska.beerclock.drinks.DrinkDetails
@@ -25,8 +24,7 @@ import fi.tuska.beerclock.events.EventObserver
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
-import fi.tuska.beerclock.screens.library.create.CreateDrinkInfoScreen
-import fi.tuska.beerclock.screens.library.modify.EditDrinkInfoScreen
+import fi.tuska.beerclock.screens.Destination
 import fi.tuska.beerclock.screens.newdrink.TextListInfo
 import fi.tuska.beerclock.ui.composables.SnackbarViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,7 +32,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 import kotlin.time.Clock
 
 private val logger = getLogger("DrinkLibraryViewModel")
@@ -42,15 +40,10 @@ private val logger = getLogger("DrinkLibraryViewModel")
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DrinkLibraryViewModel(
-    // Navigation is a UI concern: the screen supplies this (ARCH-08b)
-    private val openScreen: (screen: Screen) -> Unit,
     initialCategory: Category? = null,
-    private val updateCategory: ((cat: Category?) -> Unit)? = null,
-    snackbar: SnackbarHostState? = null,
     private val drinks: DrinkService = koinGet(),
     private val eventBus: EventBus = koinGet(),
-) :
-    SnackbarViewModel(snackbar ?: SnackbarHostState()) {
+) : SnackbarViewModel() {
     var selectedCategory by mutableStateOf<Category?>(initialCategory)
         private set
 
@@ -58,7 +51,7 @@ class DrinkLibraryViewModel(
     private var scrollToItemId by mutableStateOf<Long?>(null)
 
     init {
-        val observer = EventObserver(this)
+        val observer = EventObserver(viewModelScope)
         observer.observeEventsOfType<DrinkInfoDeletedEvent> { showDrinkDeleted(it.drink) }
         observer.observeEventsOfType<DrinkInfoAddedEvent> {
             selectedCategory = it.drink.category
@@ -84,7 +77,7 @@ class DrinkLibraryViewModel(
             .flatMapLatest {
                 drinks.flowDrinksForCategories(it)
             }.stateIn(
-                scope = this,
+                scope = viewModelScope,
                 initialValue = listOf(),
                 started = SharingStarted.WhileSubscribed(5_000)
             )
@@ -111,7 +104,7 @@ class DrinkLibraryViewModel(
 
     val drinkDetails: StateFlow<DrinkDetails?> =
         snapshotFlow { viewingDrink }.flatMapLatest { drinks.flowDrinkDetails(it) }.stateIn(
-            scope = this,
+            scope = viewModelScope,
             initialValue = null,
             started = SharingStarted.WhileSubscribed(5_000)
         )
@@ -119,7 +112,7 @@ class DrinkLibraryViewModel(
 
     val drinkNotes: StateFlow<List<DrinkNote>> =
         snapshotFlow { viewingDrink }.flatMapLatest { drinks.flowDrinkNotes(it) }.stateIn(
-            scope = this,
+            scope = viewModelScope,
             initialValue = emptyList(),
             started = SharingStarted.WhileSubscribed(5_000)
         )
@@ -136,21 +129,22 @@ class DrinkLibraryViewModel(
         }
     }
 
-    fun addNewDrink() {
+    // Navigation is a UI concern: the open callback comes from the screen
+    // per call, so this ViewModel never holds a stale back stack (ARCH-08b)
+    fun addNewDrink(open: (Destination) -> Unit) {
         this.viewingDrink = null
         logger.info("Adding new drink")
-        openScreen(CreateDrinkInfoScreen(proto = selectedCategory?.toBasicDrinkInfo()))
+        open(Destination.CreateDrinkInfo(proto = selectedCategory?.toBasicDrinkInfo()))
     }
 
     fun viewDrink(drink: DrinkInfo) {
         this.viewingDrink = drink
     }
 
-    fun editDrink(drink: DrinkInfo) {
+    fun editDrink(drink: DrinkInfo, open: (Destination) -> Unit) {
         logger.info("Editing drink $drink")
         this.viewingDrink = null
-        updateCategory?.invoke(selectedCategory)
-        openScreen(EditDrinkInfoScreen(drink))
+        open(Destination.EditDrinkInfo(drink))
     }
 
     fun deleteDrink(drink: DrinkInfo) {
@@ -193,7 +187,7 @@ class DrinkLibraryViewModel(
     }
 
     @Composable
-    fun InfoDialog() {
+    fun InfoDialog(open: (Destination) -> Unit) {
         val viewDrink = viewingDrink
         val details by drinkDetails.collectAsState()
         val notes by drinkNotes.collectAsState()
@@ -203,7 +197,7 @@ class DrinkLibraryViewModel(
                 details,
                 notes,
                 onClose = this::closeView,
-                onModify = this::editDrink,
+                onModify = { editDrink(it, open) },
                 onDelete = this::deleteDrink
             )
         }

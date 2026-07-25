@@ -1,14 +1,13 @@
 package fi.tuska.beerclock.backup
 
 import androidx.compose.material3.Button
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fi.tuska.beerclock.backup.data.ExportDataViewModel
 import fi.tuska.beerclock.backup.data.ImportDataViewModel
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
 
 
 actual fun isDataImportExportSupported(): Boolean {
@@ -19,10 +18,9 @@ actual fun isDataImportExportSupported(): Boolean {
 actual fun ExportDataButton(
     title: String,
     modifier: Modifier,
-    snackbar: SnackbarHostState,
 ) {
-    val context = LocalContext.current
-    val vm = rememberWithDispose { ExportDataViewModel(context, snackbar) }
+    val context = LocalContext.current.applicationContext
+    val vm = viewModel { ExportDataViewModel(context) }
 
     FilePicker(
         onFilePicked = { file -> file?.let(vm::export) },
@@ -39,10 +37,9 @@ actual fun ExportDataButton(
 actual fun ImportDataButton(
     title: String,
     modifier: Modifier,
-    snackbar: SnackbarHostState,
 ) {
-    val context = LocalContext.current
-    val vm = rememberWithDispose { ImportDataViewModel(context, snackbar) }
+    val context = LocalContext.current.applicationContext
+    val vm = viewModel { ImportDataViewModel(context) }
 
     FilePicker(
         onFilePicked = { file -> file?.let(vm::import) },

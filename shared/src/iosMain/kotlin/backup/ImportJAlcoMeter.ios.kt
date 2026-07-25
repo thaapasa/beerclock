@@ -1,6 +1,5 @@
 package fi.tuska.beerclock.backup
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
@@ -12,7 +11,6 @@ actual fun isJAlcoMeterImportSupported(): Boolean {
 actual fun ImportJAlcoMeterDataButton(
     title: String,
     modifier: Modifier,
-    snackbar: SnackbarHostState,
 ) {
     // Not supported on iOS; call sites must check the is...Supported() gate.
     // Failing loudly beats silently rendering nothing (ARCH-08f)

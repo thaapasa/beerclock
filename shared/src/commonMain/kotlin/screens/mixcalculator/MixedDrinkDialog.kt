@@ -18,6 +18,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -32,8 +34,8 @@ import fi.tuska.beerclock.localization.enspace
 import fi.tuska.beerclock.ui.components.DrinkDialog
 import fi.tuska.beerclock.ui.components.Gauge
 import fi.tuska.beerclock.ui.components.GaugeValue
-import fi.tuska.beerclock.ui.composables.ViewModel
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
+import fi.tuska.beerclock.screens.LocalNavigator
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 
@@ -41,14 +43,16 @@ private val gap = 16.dp
 
 @Composable
 fun ColumnScope.MixedDrinkDialog(mix: MixedDrinkInfo, drinksVm: MixedDrinksViewModel) {
-    val vm = rememberWithDispose { MixedDrinkDialogViewModel(mix) }
+    val navigator = LocalNavigator.current
+    val scope = rememberCoroutineScope()
+    val vm = remember(mix) { MixedDrinkDialogViewModel(mix, scope) }
     val strings = Strings.get()
     DrinkDialog(drink = mix.asDrinkInfo(), onClose = drinksVm::closeDialog, buttonContent = {
         MixedDrinkDialogButtons(
             mix,
-            onModify = drinksVm::modifyMix,
+            onModify = { drinksVm.modifyMix(it, navigator::push) },
             onDelete = drinksVm::deleteMix,
-            onSaveToLibrary = drinksVm::saveToLibrary,
+            onSaveToLibrary = { drinksVm.saveToLibrary(it, navigator::push) },
         )
     }) {
         vm.mixData?.let { data ->
@@ -137,10 +141,12 @@ fun MixedDrinkDialogButtons(
     }
 }
 
+/** Plain state holder; the composition supplies (and cancels) the scope. */
 class MixedDrinkDialogViewModel(
     private val mix: MixedDrinkInfo,
+    private val scope: CoroutineScope,
     private val mixService: MixedDrinksService = koinGet(),
-) : ViewModel() {
+) {
     var mixData by mutableStateOf<MixedDrink?>(null)
         private set
 
@@ -152,7 +158,7 @@ class MixedDrinkDialogViewModel(
 
     private fun loadData() {
         val id = mix.id ?: return
-        launch {
+        scope.launch {
             val data = mixService.getDrinkMix(id)
             mixData = data
             abvGauge.setValue(

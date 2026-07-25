@@ -1,7 +1,6 @@
 package fi.tuska.beerclock.screens.today
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,7 +25,7 @@ import fi.tuska.beerclock.ui.composables.DrinkObservingViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -38,7 +37,7 @@ val pauseBetweenUpdates = 30.seconds
 class HomeViewModel(
     private val times: DrinkTimeService = koinGet(),
     private val prefs: GlobalUserPreferences = koinGet(),
-) : DrinkObservingViewModel(SnackbarHostState()),
+) : DrinkObservingViewModel(),
     BacStatusViewModel {
     private val strings get() = Strings.get()
 

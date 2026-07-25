@@ -15,9 +15,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.Composable
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import fi.tuska.beerclock.images.AppIcon
+import fi.tuska.beerclock.screens.LocalNavigator
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.ui.composables.SnackbarService
 
@@ -30,7 +29,7 @@ fun SubLayout(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val strings = Strings.get()
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     Scaffold(
         snackbarHost = { SnackbarHost(SnackbarService.get().hostState) },
         contentWindowInsets = WindowInsets.safeDrawing,

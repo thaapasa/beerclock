@@ -9,10 +9,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
+import fi.tuska.beerclock.screens.LocalNavigator
 import fi.tuska.beerclock.ui.components.DialogHeader
 import fi.tuska.beerclock.ui.layout.SubLayout
 
@@ -22,7 +21,7 @@ fun DrinkDialogLayout(
     saveButton: (@Composable (modifier: Modifier) -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     val scrollState = rememberScrollState()
     val strings = Strings.get()
     SubLayout(title = title, showTopBar = false) { paddingValue ->

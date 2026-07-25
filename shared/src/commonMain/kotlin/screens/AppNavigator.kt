@@ -1,0 +1,61 @@
+package fi.tuska.beerclock.screens
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+
+/**
+ * Owned back-stack management on top of Navigation 3's [NavBackStack].
+ * Screens reach this through [LocalNavigator]. ViewModels never hold it:
+ * navigation callbacks are passed per call, so a rotation-surviving
+ * ViewModel cannot capture a stale stack.
+ */
+class AppNavigator(private val backStack: NavBackStack<NavKey>) {
+
+    /** Topmost destination; the bottom bar derives tab selection from this. */
+    val current: NavKey get() = backStack.last()
+
+    fun push(destination: Destination) {
+        backStack.add(destination)
+    }
+
+    /** No-op at the stack root (same as Voyager's pop). */
+    fun pop() {
+        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+    }
+
+    fun replace(destination: Destination) {
+        backStack[backStack.lastIndex] = destination
+    }
+
+    /** Bottom-bar tab switch: reset the stack to the tab root (the old replaceAll semantics). */
+    fun switchTo(root: Destination) {
+        backStack.clear()
+        backStack.add(root)
+    }
+}
+
+val LocalNavigator = staticCompositionLocalOf<AppNavigator> {
+    error("AppNavigator is not installed")
+}
+
+/**
+ * App-level ViewModelStoreOwner (the Activity on Android), installed by App.
+ * Tab-root ViewModels are scoped here with stable keys so they survive tab
+ * switches — switching tabs resets the back stack, which would clear a
+ * per-destination ViewModelStore.
+ */
+val LocalAppViewModelStoreOwner = staticCompositionLocalOf<ViewModelStoreOwner> {
+    error("App-level ViewModelStoreOwner is not installed")
+}
+
+/** A ViewModel retained for the app's lifetime, keyed in the app-level store. */
+@Composable
+inline fun <reified T : ViewModel> rememberTabRootViewModel(
+    key: String,
+    noinline create: () -> T,
+): T = viewModel(viewModelStoreOwner = LocalAppViewModelStoreOwner.current, key = key) { create() }

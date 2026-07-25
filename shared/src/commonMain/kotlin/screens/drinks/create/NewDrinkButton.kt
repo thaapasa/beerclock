@@ -7,19 +7,18 @@ import androidx.compose.material3.LargeFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
-import fi.tuska.beerclock.screens.newdrink.NewDrinkSearchScreen
+import fi.tuska.beerclock.screens.Destination
+import fi.tuska.beerclock.screens.LocalNavigator
 import kotlinx.datetime.LocalDate
 
 @Composable
 fun NewDrinkButton() {
     val strings = Strings.get()
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     LargeFloatingActionButton(onClick = {
-        navigator.push(NewDrinkSearchScreen())
+        navigator.push(Destination.NewDrinkSearch())
     }) {
         Icon(
             painter = AppIcon.BEER.painter(),
@@ -34,9 +33,9 @@ fun AddDrinkToDateButton(
     date: LocalDate,
 ) {
     val strings = Strings.get()
-    val navigator = LocalNavigator.currentOrThrow
+    val navigator = LocalNavigator.current
     FloatingActionButton(onClick = {
-        navigator.push(NewDrinkSearchScreen(date))
+        navigator.push(Destination.NewDrinkSearch(date))
     }) {
         Icon(
             painter = AppIcon.ADD_CIRCLE.painter(),

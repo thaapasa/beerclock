@@ -60,16 +60,22 @@ Kotlin sources under `shared/src/*/kotlin/` do **not** include the
   `libs.versions.toml` (`sqldelight-dialect`). Foreign key enforcement is enabled
   in the platform driver configs (`di/Koin.android.kt` connection callback,
   `di/Koin.ios.kt` onConfiguration).
-- **Navigation: Voyager (interim — planned move to Navigation 3).** Screens live
-  in `screens/<feature>/`, typically a `*Screen` + `*ViewModel` pair. ViewModels
-  are custom (`ui/composables/ViewModel`), not androidx ViewModels. Tab-root
-  screens retain their ViewModels across tab switches and configuration changes
-  via `ui/composables/ScreenViewModelStore` (`rememberScreenViewModel`); other
-  screens use composition-scoped `rememberWithDispose`. The intent is to replace
-  Voyager and the retention bridge with androidx Navigation 3 (multiplatform
-  support landed in Compose Multiplatform 1.10) once it has matured — see
-  ARCH-01 in `docs/fix-plan/architecture.md`. Don't deepen Voyager coupling in
-  new code.
+- **Navigation: androidx Navigation 3 (multiplatform).** Destinations are
+  `@Serializable` subtypes of `Destination` (NavKey) in
+  `screens/Destinations.kt`; every new destination must be registered in the
+  explicit polymorphic `navSerializersModule` there (iOS has no reflection
+  fallback) and covered in `DestinationSerializationTest`.
+  `screens/AppNavigator.kt` owns the back stack (push/pop/replace/`switchTo`
+  — bottom-bar tabs reset the stack to the tab root) and is reached from
+  composables via `LocalNavigator`. Screens are plain composables in
+  `screens/<feature>/`, typically a `*Screen` + `*ViewModel` pair.
+- **ViewModels: androidx**, created with `viewModel {}` in Navigation 3
+  per-destination stores (rotation-surviving). Tab roots
+  (Home/History/Statistics) use `rememberTabRootViewModel` — app-lifetime
+  retention across tab switches. Launch VM coroutines via the `launch` helper
+  in `ui/composables/ViewModels.kt` (SupervisorJob semantics + failure
+  logging). ViewModels must never hold the navigator or a navigation lambda
+  from construction time; pass navigation callbacks per call from the screen.
 - **Localization: hand-rolled, not resource files.** `localization/Strings.kt` is an
   interface with `EnStrings` and `FiStrings` implementations. New user-visible text
   must be added to the interface and both language objects.
@@ -77,8 +83,9 @@ Kotlin sources under `shared/src/*/kotlin/` do **not** include the
   `drinks/`, cross-component messaging via `events/EventBus`.
 - **Wear sync:** common `expect` API in `wear/`; Android actual uses
   `play-services-wearable` to sync state to the `wearOs` app.
-- **Parcelize:** use the `fi.tuska.beerclock.util.CommonParcelize` annotation (wired via
-  compiler plugin config) instead of `@Parcelize` in common code.
+- **Serialization:** navigation state persists via kotlinx-serialization (see
+  Navigation above); `shared` no longer uses Parcelize at all. The `wearOs`
+  module still uses plain `@Parcelize` for its own types.
 
 ## Platform priorities
 
