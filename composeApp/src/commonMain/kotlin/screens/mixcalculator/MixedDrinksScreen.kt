@@ -30,7 +30,7 @@ object MixedDrinksScreen : ParcelableScreen {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val vm = rememberWithDispose { MixedDrinksViewModel(navigator) }
+        val vm = rememberWithDispose { MixedDrinksViewModel({ navigator.push(it) }) }
 
         val strings = Strings.get()
         SubLayout(

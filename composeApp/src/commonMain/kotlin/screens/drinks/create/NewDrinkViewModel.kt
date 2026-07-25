@@ -1,6 +1,5 @@
 package fi.tuska.beerclock.screens.drinks.create
 
-import cafe.adriel.voyager.navigator.Navigator
 import fi.tuska.beerclock.drinks.BasicDrinkInfo
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.events.DrinkRecordAddedEvent
@@ -14,7 +13,8 @@ private val logger = getLogger("NewDrinkScreen")
 class NewDrinkViewModel(
     proto: BasicDrinkInfo?,
     date: LocalDate?,
-    private val navigator: Navigator,
+    // Navigation is a UI concern: the screen supplies this (ARCH-08b)
+    private val onDone: () -> Unit,
 ) : DrinkEditorViewModel() {
 
     val times = DrinkTimeService()
@@ -29,7 +29,7 @@ class NewDrinkViewModel(
             logger.info("Adding drink to database: $newDrink")
             val d = drinkService.insertDrink(newDrink)
             eventBus.post(DrinkRecordAddedEvent(d))
-            navigator.pop()
+            onDone()
         }
     }
 }

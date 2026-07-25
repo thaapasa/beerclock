@@ -4,7 +4,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import cafe.adriel.voyager.navigator.Navigator
+import cafe.adriel.voyager.core.screen.Screen
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkInfo
 import fi.tuska.beerclock.drinks.DrinkService
@@ -27,7 +27,8 @@ import kotlinx.coroutines.launch
 private val logger = getLogger("MixedDrinksVM")
 
 class MixedDrinksViewModel(
-    val navigator: Navigator,
+    // Navigation is a UI concern: the screen supplies this (ARCH-08b)
+    private val openScreen: (screen: Screen) -> Unit,
     private val mixService: MixedDrinksService = koinGet(),
     private val drinks: DrinkService = koinGet(),
 ) : SnackbarViewModel() {
@@ -49,14 +50,14 @@ class MixedDrinksViewModel(
             )
 
     fun addNewMix() {
-        navigator.push(MixedDrinkEditorScreen())
+        openScreen(MixedDrinkEditorScreen())
     }
 
     fun modifyMix(drinkMix: MixedDrinkInfo) {
         val id = drinkMix.id ?: return
         launch {
             val mix = mixService.getDrinkMix(id)
-            navigator.push(MixedDrinkEditorScreen(mix))
+            openScreen(MixedDrinkEditorScreen(mix))
         }
     }
 
@@ -75,7 +76,7 @@ class MixedDrinksViewModel(
         closeDialog()
         launch {
             val mix = mixService.getDrinkMix(mixId)
-            navigator.push(CreateDrinkInfoScreen(proto = mix.asDrinkInfo()))
+            openScreen(CreateDrinkInfoScreen(proto = mix.asDrinkInfo()))
         }
     }
 

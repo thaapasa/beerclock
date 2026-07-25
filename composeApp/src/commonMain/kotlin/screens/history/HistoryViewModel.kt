@@ -5,7 +5,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.navigator.Navigator
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.drinks.DrinkTimeService
@@ -14,7 +13,6 @@ import fi.tuska.beerclock.events.EventBus
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
-import fi.tuska.beerclock.screens.drinks.modify.EditDrinkScreen
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.ui.components.BacStatusViewModel
 import fi.tuska.beerclock.ui.components.DateView
@@ -43,7 +41,6 @@ class HistoryViewModel(
 ) :
     DrinkObservingViewModel(SnackbarHostState()),
     BacStatusViewModel {
-    lateinit var navigator: Navigator
     private val strings get() = Strings.get()
 
     val date = atDate ?: times.currentDrinkDay()
@@ -100,16 +97,19 @@ class HistoryViewModel(
         DateView(date, modifier = Modifier.padding(16.dp))
     }
 
-    fun selectDay(date: LocalDate) = navigator.replace(
-        HistoryScreen(
-            date,
-            initialDailyGaugeValue = dailyUnitsGauge.value,
-            initialWeeklyGaugeValue = weeklyUnitsGauge.value
-        )
+    /**
+     * Screen showing the given day, seeded with the current gauge values so
+     * the gauges don't flash empty. Navigation itself is done by the screen
+     * (ARCH-08b).
+     */
+    fun screenForDay(date: LocalDate) = HistoryScreen(
+        date,
+        initialDailyGaugeValue = dailyUnitsGauge.value,
+        initialWeeklyGaugeValue = weeklyUnitsGauge.value
     )
 
-    fun nextDay() = selectDay(date.plus(1, DateTimeUnit.DAY))
-    fun prevDay() = selectDay(date.minus(1, DateTimeUnit.DAY))
+    fun nextDayScreen() = screenForDay(date.plus(1, DateTimeUnit.DAY))
+    fun prevDayScreen() = screenForDay(date.minus(1, DateTimeUnit.DAY))
 
     fun deleteDrink(drink: DrinkRecordInfo) {
         launch {
@@ -117,9 +117,4 @@ class HistoryViewModel(
             eventBus.post(DrinkRecordDeletedEvent(drink))
         }
     }
-
-    fun modifyDrink(drink: DrinkRecordInfo) {
-        navigator.push(EditDrinkScreen(drink))
-    }
-
 }

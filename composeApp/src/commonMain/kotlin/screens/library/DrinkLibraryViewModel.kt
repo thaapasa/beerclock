@@ -9,7 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import cafe.adriel.voyager.navigator.Navigator
+import cafe.adriel.voyager.core.screen.Screen
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.Category
 import fi.tuska.beerclock.drinks.DrinkDetails
@@ -43,7 +43,8 @@ private val logger = getLogger("DrinkLibraryViewModel")
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DrinkLibraryViewModel(
-    private val navigator: Navigator,
+    // Navigation is a UI concern: the screen supplies this (ARCH-08b)
+    private val openScreen: (screen: Screen) -> Unit,
     initialCategory: Category? = null,
     private val updateCategory: ((cat: Category?) -> Unit)? = null,
     snackbar: SnackbarHostState? = null,
@@ -139,7 +140,7 @@ class DrinkLibraryViewModel(
     fun addNewDrink() {
         this.viewingDrink = null
         logger.info("Adding new drink")
-        navigator.push(CreateDrinkInfoScreen(proto = selectedCategory?.toBasicDrinkInfo()))
+        openScreen(CreateDrinkInfoScreen(proto = selectedCategory?.toBasicDrinkInfo()))
     }
 
     fun viewDrink(drink: DrinkInfo) {
@@ -150,7 +151,7 @@ class DrinkLibraryViewModel(
         logger.info("Editing drink $drink")
         this.viewingDrink = null
         updateCategory?.invoke(selectedCategory)
-        navigator.push(EditDrinkInfoScreen(drink))
+        openScreen(EditDrinkInfoScreen(drink))
     }
 
     fun deleteDrink(drink: DrinkInfo) {

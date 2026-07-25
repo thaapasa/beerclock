@@ -20,6 +20,7 @@ import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.screens.ParcelableScreen
 import fi.tuska.beerclock.screens.drinks.create.AddDrinkToDateButton
+import fi.tuska.beerclock.screens.drinks.modify.EditDrinkScreen
 import fi.tuska.beerclock.ui.components.BacStatusCard
 import fi.tuska.beerclock.ui.components.DatePickerIcon
 import fi.tuska.beerclock.ui.components.SegmentDivider
@@ -51,9 +52,6 @@ data class HistoryScreen(
                 initialWeeklyGaugeValue = initialWeeklyGaugeValue,
             )
         }
-        // The retained ViewModel outlives a configuration change; refresh the
-        // navigator reference on every composition
-        vm.navigator = navigator
 
         MainLayout(showTopBar = false,
             actionButton = {
@@ -65,13 +63,13 @@ data class HistoryScreen(
                     AppIcon.CHEVRON_LEFT.iconButton(
                         contentDescription = strings.history.prevDay,
                         modifier = Modifier.padding(start = 8.dp, end = 4.dp)
-                    ) { vm.prevDay() }
+                    ) { navigator.replace(vm.prevDayScreen()) }
                     SegmentDivider()
                     DateTitle(vm.date)
                     SegmentDivider()
                     DatePickerIcon(
                         value = vm.date,
-                        onValueChange = { vm.selectDay(it) },
+                        onValueChange = { navigator.replace(vm.screenForDay(it)) },
                         modifier = Modifier.padding(horizontal = 4.dp),
                         title = strings.history.selectDay
                     )
@@ -79,7 +77,7 @@ data class HistoryScreen(
                     AppIcon.CHEVRON_RIGHT.iconButton(
                         contentDescription = strings.history.nextDay,
                         modifier = Modifier.padding(start = 4.dp, end = 8.dp)
-                    ) { vm.nextDay() }
+                    ) { navigator.replace(vm.nextDayScreen()) }
                 }
                 BacStatusCard(vm, modifier = Modifier.padding(top = 16.dp))
                 val drinks by vm.drinks.collectAsState()
@@ -87,7 +85,7 @@ data class HistoryScreen(
                     drinks.valueOrNull() ?: listOf(),
                     modifier = Modifier.padding(top = 16.dp)
                         .clip(RoundedCornerShape(16.dp)),
-                    onModify = vm::modifyDrink,
+                    onModify = { navigator.push(EditDrinkScreen(it)) },
                     onDelete = vm::deleteDrink,
                 )
             }

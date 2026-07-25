@@ -51,7 +51,12 @@ data class NewDrinkSearchScreen(
         val strings = Strings.get()
         val navigator = LocalNavigator.currentOrThrow
         val vm = rememberWithDispose {
-            NewDrinkViewModel(navigator, date, searchString) {
+            NewDrinkViewModel(
+                date,
+                searchString,
+                openScreen = { navigator.push(it) },
+                closeScreen = { navigator.pop() },
+            ) {
                 searchString = it
             }
         }

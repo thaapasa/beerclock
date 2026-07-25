@@ -14,8 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.screens.ParcelableScreen
 import fi.tuska.beerclock.ui.composables.rememberScreenViewModel
@@ -33,12 +31,8 @@ class StatisticsScreen(
 
     @Composable
     override fun Content() {
-        val navigator = LocalNavigator.currentOrThrow
         val vm =
             rememberScreenViewModel(contentKey = period) { StatisticsViewModel(period, previousData) }
-        // The retained ViewModel outlives a configuration change; refresh the
-        // navigator reference on every composition
-        vm.navigator = navigator
         val scrollState = rememberScrollState()
         MainLayout(showTopBar = false) { innerPadding ->
             Column(

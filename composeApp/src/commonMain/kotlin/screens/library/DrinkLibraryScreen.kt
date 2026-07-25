@@ -39,7 +39,7 @@ data class DrinkLibraryScreen(var initialCategory: Category?) : ParcelableScreen
         val navigator = LocalNavigator.currentOrThrow
         val vm = rememberWithDispose {
             DrinkLibraryViewModel(
-                navigator,
+                { navigator.push(it) },
                 initialCategory,
                 { initialCategory = it })
         }

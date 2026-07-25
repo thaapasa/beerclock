@@ -53,6 +53,12 @@ class AppDataViewModel(
         logger.info("User ${if (hasAgreedToDisclosure()) "has" else "has not"} agreed to disclosure")
     }
 
+    /**
+     * Deliberately evaluated once at startup, non-reactive (ARCH-08i): this
+     * only picks the initial screen for the navigator. When the user agrees
+     * to the disclosure, DisclosureScreen itself navigates to HomeScreen, so
+     * nothing needs to re-evaluate this while the app is running.
+     */
     fun getHomeScreen(): Screen = when {
         hasAgreedToDisclosure() -> HomeScreen
         else -> DisclosureScreen

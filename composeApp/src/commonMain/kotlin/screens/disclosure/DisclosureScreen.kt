@@ -52,7 +52,9 @@ fun DisclosurePage(innerPadding: PaddingValues) {
     val strings = Strings.get()
     val scrollState = rememberScrollState()
     val navigator = LocalNavigator.currentOrThrow
-    val vm = rememberWithDispose { DisclosureViewModel(navigator) }
+    val vm = rememberWithDispose {
+        DisclosureViewModel(onAgreed = { navigator.replaceAll(HomeScreen) })
+    }
 
     Column(
         Modifier.padding(innerPadding).fillMaxWidth()
@@ -97,7 +99,8 @@ fun DisclosurePage(innerPadding: PaddingValues) {
 }
 
 internal class DisclosureViewModel(
-    private val navigator: Navigator,
+    // Navigation is a UI concern: the screen supplies this (ARCH-08b)
+    private val onAgreed: () -> Unit,
     val prefs: GlobalUserPreferences = koinGet(),
     private val store: UserStore = koinGet(),
 ) : ViewModel() {
@@ -105,7 +108,7 @@ internal class DisclosureViewModel(
     fun agreeToDisclosure() {
         launch {
             store.setHasAgreedDisclosure(true)
-            navigator.replaceAll(HomeScreen)
+            onAgreed()
         }
     }
 }

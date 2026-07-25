@@ -28,7 +28,7 @@ data class AddDrinkScreen(
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val vm = rememberWithDispose { NewDrinkViewModel(proto, date, navigator) }
+        val vm = rememberWithDispose { NewDrinkViewModel(proto, date, onDone = { navigator.pop() }) }
         val strings = Strings.get()
 
         DrinkDialogLayout(title = strings.drinkDialog.createTitle, saveButton = { modifier ->

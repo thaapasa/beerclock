@@ -3,7 +3,6 @@ package fi.tuska.beerclock.screens.statistics
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import cafe.adriel.voyager.navigator.Navigator
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.DrinkTimeService
@@ -26,7 +25,6 @@ class StatisticsViewModel(
     val drinkService: DrinkService = koinGet(),
     private val prefs: GlobalUserPreferences = koinGet(),
 ) : ViewModel() {
-    lateinit var navigator: Navigator
     val period = requestedPeriod ?: StatisticsWeek(times.currentDrinkDay())
 
     init {
@@ -51,12 +49,16 @@ class StatisticsViewModel(
     fun asMonth() = period.toMonth()
     fun asWeek() = period.toWeek()
 
-    fun show(period: StatisticsPeriod) {
-        navigator.replaceAll(StatisticsScreen(period, previousData = statistics.valueOrNull()))
-    }
+    /**
+     * Screen showing the given period, seeded with the currently loaded data
+     * so the graph doesn't flash empty. Navigation itself is done by the
+     * screen (ARCH-08b).
+     */
+    fun screenFor(period: StatisticsPeriod) =
+        StatisticsScreen(period, previousData = statistics.valueOrNull())
 
-    fun prev() = show(period.prev())
-    fun next() = show(period.next())
+    fun prevScreen() = screenFor(period.prev())
+    fun nextScreen() = screenFor(period.next())
 
     private fun List<DrinkUnitInfo>.byDates(interval: TimeInterval): Map<LocalDate, Double> {
         val range = times.currentDrinkDay(interval.start)..<times.currentDrinkDay(interval.end)

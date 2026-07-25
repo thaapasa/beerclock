@@ -36,9 +36,9 @@ already superseded — Navigation 3 gained CMP support in 1.10 (Jan 2026).
    ViewModels per Voyager screen key. Tab roots (Home/History/Statistics) are
    permanent (replaceAll removes them from the stack on every switch); other
    retained screens dispose when they leave the stack; MainActivity clears all
-   on real exit. Tab-root VMs survive tab switches and rotation. History and
-   Statistics VMs take the navigator as a var refreshed each composition
-   (retained VMs must not hold a stale navigator).
+   on real exit. Tab-root VMs survive tab switches and rotation. (The
+   original navigator-as-var shim for retained VMs was removed by ARCH-08b:
+   VMs no longer hold a navigator at all.)
 2. LATER (own project, when Navigation 3 multiplatform has matured — needs
    polymorphic serialization for destination keys on iOS, and the
    VM-scoping/decorator artifacts to stabilize): migrate Voyager → Navigation 3,
@@ -294,6 +294,12 @@ Each is trivial-to-small; safe for any session to pick up individually.
   (`screens/history/HistoryViewModel.kt:41,106-126`,
   `screens/newdrink/NewDrinkViewModel.kt:17`) — navigation is a UI concern; pass
   callbacks from the screen instead. Makes VMs testable, decouples from Voyager.
+  **DONE 2026-07-25:** no ViewModel holds a `Navigator` anymore.
+  Composition-scoped VMs take `openScreen`/`closeScreen`/`onDone` callbacks
+  from their screen; the retained History/Statistics VMs expose
+  screen-factory functions (`screenForDay`, `screenFor(period)`) and the
+  screen composable performs the navigation — this also deleted the
+  "refresh `vm.navigator` every composition" shim from ARCH-01.
 - **ARCH-08c** `di/Koin.kt:27-31` registers a `single { }` whose "instance" is the
   result of executing `PRAGMA foreign_keys` — abuses `createdAtStart` as an init
   hook. Replace with an explicit startup function (or delete entirely once BUG-06
@@ -328,7 +334,7 @@ Each is trivial-to-small; safe for any session to pick up individually.
 - **ARCH-08i** `AppDataViewModel.getHomeScreen()` (`App.kt:43-46`) evaluates the
   disclosure flag once at startup, non-reactive — works only because
   `DisclosureScreen` navigates away itself. Fine to leave; document or make
-  reactive if touched.
+  reactive if touched. **DONE 2026-07-25:** documented at the function.
 - **ARCH-08j** File/class naming: `ImportJAlcoMeterViewModel.kt` contains
   `ImportJAlkaMetriViewModel`; button is `ImportJAlkaMetriDataButton` while
   everything else says "JAlcoMeter". Pick one spelling.

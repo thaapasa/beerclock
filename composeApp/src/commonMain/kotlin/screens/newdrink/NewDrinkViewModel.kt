@@ -6,7 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import cafe.adriel.voyager.navigator.Navigator
+import cafe.adriel.voyager.core.screen.Screen
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.BasicDrinkInfo
 import fi.tuska.beerclock.drinks.DrinkDetailsFromEditor
@@ -41,14 +41,16 @@ data class NewDrinkSearchResult(val drinks: List<BasicDrinkInfo>, val showEmptyW
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class NewDrinkViewModel(
-    private val navigator: Navigator,
     private val date: LocalDate?,
     searchString: String? = null,
+    // Navigation is a UI concern: the screen supplies these (ARCH-08b)
+    private val openScreen: (screen: Screen) -> Unit,
+    private val closeScreen: () -> Unit,
     private val drinks: DrinkService = koinGet(),
     private val eventBus: EventBus = koinGet(),
     private val updateSearch: (query: String) -> Unit,
 ) : SnackbarViewModel(SnackbarHostState()) {
-    private val libraryVm = DrinkLibraryViewModel(navigator, snackbar = snackbar)
+    private val libraryVm = DrinkLibraryViewModel(openScreen, snackbar = snackbar)
 
     override fun onDispose() {
         super.onDispose()
@@ -58,7 +60,7 @@ class NewDrinkViewModel(
     init {
         // Navigate back when a new drink is successfully recorded
         EventObserver(this).observeEventsOfType<DrinkRecordAddedEvent> {
-            navigator.pop()
+            closeScreen()
         }
     }
 
@@ -70,7 +72,7 @@ class NewDrinkViewModel(
     fun toggleActive(state: Boolean) {
         this.active = state
         if (!state) {
-            navigator.pop()
+            closeScreen()
         }
     }
 
@@ -130,7 +132,7 @@ class NewDrinkViewModel(
     fun editDrink(drink: BasicDrinkInfo?) {
         logger.info("Opening for editing: $drink")
         updateSearch(searchQuery)
-        navigator.push(AddDrinkScreen(date, proto = drink))
+        openScreen(AddDrinkScreen(date, proto = drink))
     }
 
     private fun drinkDrink(drink: BasicDrinkInfo) {
@@ -138,7 +140,7 @@ class NewDrinkViewModel(
             logger.info("Drinking drink: $drink")
             val d = drinks.insertDrink(DrinkDetailsFromEditor.fromBasicInfo(drink, date))
             eventBus.post(DrinkRecordAddedEvent(d))
-            navigator.pop()
+            closeScreen()
         }
     }
 
