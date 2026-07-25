@@ -13,6 +13,7 @@ import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.settings.UserStore
 import fi.tuska.beerclock.ui.composables.ViewModel
+import fi.tuska.beerclock.ui.composables.launch
 import fi.tuska.beerclock.ui.theme.supportsDynamicTheme
 import fi.tuska.beerclock.wear.WearSyncService
 import kotlinx.coroutines.flow.drop

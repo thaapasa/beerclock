@@ -26,7 +26,7 @@ import fi.tuska.beerclock.ui.composables.DrinkObservingViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant

@@ -18,7 +18,7 @@ import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.ui.composables.SnackbarViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 import kotlin.time.Clock
 
 

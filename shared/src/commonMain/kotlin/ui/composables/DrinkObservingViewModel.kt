@@ -1,6 +1,7 @@
 package fi.tuska.beerclock.ui.composables
 
 import androidx.compose.material3.SnackbarHostState
+import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.events.DrinkRecordAddedEvent
@@ -8,7 +9,6 @@ import fi.tuska.beerclock.events.DrinkRecordDeletedEvent
 import fi.tuska.beerclock.events.DrinkRecordUpdatedEvent
 import fi.tuska.beerclock.events.DrinksInvalidatedEvent
 import fi.tuska.beerclock.events.EventObserver
-import kotlinx.coroutines.launch
 
 /**
  * Base class for ViewModels showing drink data: reloads via [invalidateDrinks]
@@ -23,7 +23,7 @@ open class DrinkObservingViewModel(
 
     protected open suspend fun invalidateDrinks() {}
 
-    protected val eventObserver = EventObserver(scope())
+    protected val eventObserver = EventObserver(viewModelScope)
 
     init {
         eventObserver.observeEventsOfType<DrinkRecordAddedEvent> { invalidate() }

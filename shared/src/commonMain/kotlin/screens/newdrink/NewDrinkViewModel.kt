@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import cafe.adriel.voyager.core.screen.Screen
+import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.BasicDrinkInfo
 import fi.tuska.beerclock.drinks.DrinkDetailsFromEditor
@@ -32,7 +33,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 import kotlinx.datetime.LocalDate
 
 private val logger = getLogger("NewDrinkViewModel")
@@ -59,7 +60,7 @@ class NewDrinkViewModel(
 
     init {
         // Navigate back when a new drink is successfully recorded
-        EventObserver(this).observeEventsOfType<DrinkRecordAddedEvent> {
+        EventObserver(viewModelScope).observeEventsOfType<DrinkRecordAddedEvent> {
             closeScreen()
         }
     }
@@ -86,7 +87,7 @@ class NewDrinkViewModel(
                     else -> flowLatestDrinks()
                 }
             }.stateIn(
-                scope = this,
+                scope = viewModelScope,
                 initialValue = NewDrinkSearchResult(emptyList(), false),
                 started = SharingStarted.WhileSubscribed(5_000)
             )

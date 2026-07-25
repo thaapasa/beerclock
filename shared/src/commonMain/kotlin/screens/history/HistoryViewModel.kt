@@ -5,6 +5,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.drinks.DrinkTimeService
@@ -18,12 +19,12 @@ import fi.tuska.beerclock.ui.components.BacStatusViewModel
 import fi.tuska.beerclock.ui.components.DateView
 import fi.tuska.beerclock.ui.components.GaugeValueWithHelp
 import fi.tuska.beerclock.ui.composables.DrinkObservingViewModel
+import fi.tuska.beerclock.ui.composables.launch
 import fi.tuska.beerclock.util.DataState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
@@ -47,13 +48,13 @@ class HistoryViewModel(
     val drinks: StateFlow<DataState<List<DrinkRecordInfo>>> =
         drinkService.flowDrinksForDay(date).map { DataState.Success(it) }
             .stateIn(
-                scope = this,
+                scope = viewModelScope,
                 initialValue = DataState.Initial,
                 started = SharingStarted.WhileSubscribed(5_000)
             )
 
     val weeklyUnits: StateFlow<Double> = drinkService.flowUnitsForWeek(date, prefs.prefs).stateIn(
-        scope = this,
+        scope = viewModelScope,
         initialValue = initialWeeklyGaugeValue,
         started = SharingStarted.WhileSubscribed(5_000)
     )

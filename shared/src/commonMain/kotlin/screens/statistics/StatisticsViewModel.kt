@@ -13,7 +13,7 @@ import fi.tuska.beerclock.ui.composables.ViewModel
 import fi.tuska.beerclock.util.DataState
 import fi.tuska.beerclock.util.TimeInterval
 import fi.tuska.beerclock.util.toList
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 import kotlinx.datetime.LocalDate
 
 private val logger = getLogger("StatisticsViewModel")

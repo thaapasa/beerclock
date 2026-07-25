@@ -17,7 +17,7 @@ import fi.tuska.beerclock.images.toDrinkImage
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.ui.composables.ViewModel
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.time.Clock

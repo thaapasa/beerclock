@@ -34,7 +34,7 @@ import fi.tuska.beerclock.ui.components.Gauge
 import fi.tuska.beerclock.ui.components.GaugeValue
 import fi.tuska.beerclock.ui.composables.ViewModel
 import fi.tuska.beerclock.ui.composables.rememberWithDispose
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 
 
 private val gap = 16.dp

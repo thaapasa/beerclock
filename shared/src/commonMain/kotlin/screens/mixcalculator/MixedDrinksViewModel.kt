@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import cafe.adriel.voyager.core.screen.Screen
+import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkInfo
 import fi.tuska.beerclock.drinks.DrinkService
@@ -21,7 +22,7 @@ import fi.tuska.beerclock.ui.composables.SnackbarViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 
 private val logger = getLogger("MixedDrinksVM")
 
@@ -36,14 +37,14 @@ class MixedDrinksViewModel(
         private set
 
     init {
-        val observer = EventObserver(scope())
+        val observer = EventObserver(viewModelScope)
         observer.observeEventsOfType<DrinkInfoAddedEvent> { showDrinkAdded(it.drink) }
     }
 
     val mixedDrinkResults: StateFlow<List<MixedDrinkOverview>> =
         mixService.flowMixedDrinks()
             .stateIn(
-                scope = this,
+                scope = viewModelScope,
                 initialValue = listOf(),
                 started = SharingStarted.WhileSubscribed(5_000)
             )

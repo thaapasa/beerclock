@@ -32,7 +32,7 @@ import fi.tuska.beerclock.ui.composables.ViewModel
 import fi.tuska.beerclock.ui.composables.rememberWithDispose
 import fi.tuska.beerclock.ui.layout.SubLayout
 import fi.tuska.beerclock.util.CommonParcelize
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 
 @CommonParcelize
 object DisclosureScreen : ParcelableScreen {

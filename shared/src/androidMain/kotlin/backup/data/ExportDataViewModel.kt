@@ -9,7 +9,7 @@ import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 import app.cash.sqldelight.db.SqlDriver
 import java.io.File
 import kotlin.time.Clock

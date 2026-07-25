@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import cafe.adriel.voyager.core.screen.Screen
+import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.Category
 import fi.tuska.beerclock.drinks.DrinkDetails
@@ -34,7 +35,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import fi.tuska.beerclock.ui.composables.launch
 import kotlin.time.Clock
 
 private val logger = getLogger("DrinkLibraryViewModel")
@@ -58,7 +59,7 @@ class DrinkLibraryViewModel(
     private var scrollToItemId by mutableStateOf<Long?>(null)
 
     init {
-        val observer = EventObserver(this)
+        val observer = EventObserver(viewModelScope)
         observer.observeEventsOfType<DrinkInfoDeletedEvent> { showDrinkDeleted(it.drink) }
         observer.observeEventsOfType<DrinkInfoAddedEvent> {
             selectedCategory = it.drink.category
@@ -84,7 +85,7 @@ class DrinkLibraryViewModel(
             .flatMapLatest {
                 drinks.flowDrinksForCategories(it)
             }.stateIn(
-                scope = this,
+                scope = viewModelScope,
                 initialValue = listOf(),
                 started = SharingStarted.WhileSubscribed(5_000)
             )
@@ -111,7 +112,7 @@ class DrinkLibraryViewModel(
 
     val drinkDetails: StateFlow<DrinkDetails?> =
         snapshotFlow { viewingDrink }.flatMapLatest { drinks.flowDrinkDetails(it) }.stateIn(
-            scope = this,
+            scope = viewModelScope,
             initialValue = null,
             started = SharingStarted.WhileSubscribed(5_000)
         )
@@ -119,7 +120,7 @@ class DrinkLibraryViewModel(
 
     val drinkNotes: StateFlow<List<DrinkNote>> =
         snapshotFlow { viewingDrink }.flatMapLatest { drinks.flowDrinkNotes(it) }.stateIn(
-            scope = this,
+            scope = viewModelScope,
             initialValue = emptyList(),
             started = SharingStarted.WhileSubscribed(5_000)
         )
