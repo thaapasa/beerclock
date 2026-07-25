@@ -58,7 +58,7 @@ they may have drifted.
 | [x] | ARCH-03 | Replace hand-rolled Query flows with SQLDelight coroutines-extensions | Small |
 | [x] | ARCH-04 | Move service construction into Koin; constructor-inject | Medium |
 | [x] | ARCH-05 | Decouple domain value objects from Koin | Medium |
-| [~] | ARCH-06 | Calculator divergence now pinned by tests; structural merge deferred (see architecture.md) | Medium |
+| [x] | ARCH-06 | Merge three BAC calculators into one with pluggable absorption model | Medium |
 | [x] | ARCH-07 | Stop caching `Strings.get()` in ViewModel fields | Small |
 | [x] | ARCH-08 | Housekeeping (all items a–l done) | Small each |
 

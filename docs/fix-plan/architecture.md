@@ -243,6 +243,14 @@ also share the ARCH-05 parameter-injection style. The structural merge is
 still available as a cleanliness win, but the correctness risk it addressed is
 covered; do it opportunistically, not as scheduled work.
 
+**DONE 2026-07-25:** merged into one `bac/BacCalculator` engine parameterized
+by `AbsorptionModel` (`InstantAbsorption` / `EstimatedAbsorption`); the three
+old names remain as thin factory objects (`operator invoke` + `calculate` /
+`forDrinks`), so call sites and the pinning tests were unchanged.
+`AlcoholRemaining` is the same engine with `recordEvents = false`. The
+duplicated burn-off derivation is gone (single `prefs.alcoholBurnOffRate` —
+identical by definition to the recomputed variant). Old three files deleted.
+
 **Problem:** `bac/` contains three near-identical calculators:
 `AlcoholRemaining` is `InstantBacCalculator` minus event recording;
 `AbsorbEstimatingBacCalculator` differs only in the absorption schedule. They have
