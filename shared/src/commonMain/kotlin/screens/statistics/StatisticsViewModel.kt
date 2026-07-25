@@ -8,8 +8,9 @@ import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.drinks.DrinkUnitInfo
 import fi.tuska.beerclock.logging.getLogger
+import fi.tuska.beerclock.screens.Destination
 import fi.tuska.beerclock.settings.GlobalUserPreferences
-import fi.tuska.beerclock.ui.composables.ViewModel
+import androidx.lifecycle.ViewModel
 import fi.tuska.beerclock.util.DataState
 import fi.tuska.beerclock.util.TimeInterval
 import fi.tuska.beerclock.util.toList
@@ -50,15 +51,15 @@ class StatisticsViewModel(
     fun asWeek() = period.toWeek()
 
     /**
-     * Screen showing the given period, seeded with the currently loaded data
-     * so the graph doesn't flash empty. Navigation itself is done by the
-     * screen (ARCH-08b).
+     * Destination showing the given period, seeded with the currently loaded
+     * data so the graph doesn't flash empty. Navigation itself is done by
+     * the screen (ARCH-08b).
      */
-    fun screenFor(period: StatisticsPeriod) =
-        StatisticsScreen(period, previousData = statistics.valueOrNull())
+    fun destinationFor(period: StatisticsPeriod) =
+        Destination.Statistics(period, previousData = statistics.valueOrNull())
 
-    fun prevScreen() = screenFor(period.prev())
-    fun nextScreen() = screenFor(period.next())
+    fun prevDestination() = destinationFor(period.prev())
+    fun nextDestination() = destinationFor(period.next())
 
     private fun List<DrinkUnitInfo>.byDates(interval: TimeInterval): Map<LocalDate, Double> {
         val range = times.currentDrinkDay(interval.start)..<times.currentDrinkDay(interval.end)

@@ -8,32 +8,24 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fi.tuska.beerclock.localization.Strings
-import fi.tuska.beerclock.screens.ParcelableScreen
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
 import fi.tuska.beerclock.ui.layout.SubLayout
-import fi.tuska.beerclock.util.CommonParcelize
 
-@CommonParcelize
-object SettingsScreen : ParcelableScreen {
-    
-    @Composable
-    override fun Content() {
-        val snackbar = SnackbarHostState()
-        SubLayout(
-            content = { innerPadding -> SettingsPage(innerPadding, snackbar = snackbar) },
-            title = Strings.get().settings.title,
-        )
-    }
+@Composable
+fun SettingsScreen() {
+    SubLayout(
+        content = { innerPadding -> SettingsPage(innerPadding) },
+        title = Strings.get().settings.title,
+    )
 }
 
 @Composable
-fun SettingsPage(innerPadding: PaddingValues, snackbar: SnackbarHostState) {
-    val vm = rememberWithDispose { SettingsViewModel(snackbar) }
+fun SettingsPage(innerPadding: PaddingValues) {
+    val vm = viewModel { SettingsViewModel() }
 
     vm.trackChanges()
     val scrollState = rememberScrollState()

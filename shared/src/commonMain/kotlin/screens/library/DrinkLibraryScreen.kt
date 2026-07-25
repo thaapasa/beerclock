@@ -18,46 +18,35 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
-import fi.tuska.beerclock.drinks.Category
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
-import fi.tuska.beerclock.screens.ParcelableScreen
+import fi.tuska.beerclock.screens.Destination
+import fi.tuska.beerclock.screens.LocalNavigator
 import fi.tuska.beerclock.screens.newdrink.BasicDrinkItem
 import fi.tuska.beerclock.screens.newdrink.TextListItem
 import fi.tuska.beerclock.ui.composables.SwipeControl
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
 import fi.tuska.beerclock.ui.layout.SubLayout
-import fi.tuska.beerclock.util.CommonParcelize
 
-@CommonParcelize
-data class DrinkLibraryScreen(var initialCategory: Category?) : ParcelableScreen {
-
-    @Composable
-    override fun Content() {
-        val navigator = LocalNavigator.currentOrThrow
-        val vm = rememberWithDispose {
-            DrinkLibraryViewModel(
-                { navigator.push(it) },
-                initialCategory,
-                { initialCategory = it })
-        }
-        val strings = Strings.get()
-        SubLayout(
-            title = strings.library.title,
-            actions = {
-                IconButton(onClick = vm::addNewDrink) {
-                    AppIcon.ADD_CIRCLE.icon(tint = MaterialTheme.colorScheme.primary)
-                }
-            },
-        ) { innerPadding -> DrinkLibraryPage(innerPadding, vm) }
-    }
+@Composable
+fun DrinkLibraryScreen(destination: Destination.DrinkLibrary) {
+    val navigator = LocalNavigator.current
+    val vm = viewModel { DrinkLibraryViewModel(destination.initialCategory) }
+    val strings = Strings.get()
+    SubLayout(
+        title = strings.library.title,
+        actions = {
+            IconButton(onClick = { vm.addNewDrink(navigator::push) }) {
+                AppIcon.ADD_CIRCLE.icon(tint = MaterialTheme.colorScheme.primary)
+            }
+        },
+    ) { innerPadding -> DrinkLibraryPage(innerPadding, vm) }
 }
 
 
 @Composable
 fun DrinkLibraryPage(innerPadding: PaddingValues, vm: DrinkLibraryViewModel) {
+    val navigator = LocalNavigator.current
     val searchResults by vm.libraryResults.collectAsState()
     val state = rememberLazyListState(0)
 
@@ -78,7 +67,7 @@ fun DrinkLibraryPage(innerPadding: PaddingValues, vm: DrinkLibraryViewModel) {
             }
             items(searchResults, key = { it.key }) { drink ->
                 SwipeControl(
-                    onModify = { vm.editDrink(drink) },
+                    onModify = { vm.editDrink(drink, navigator::push) },
                     onDelete = { vm.deleteDrink(drink) }) {
                     BasicDrinkItem(
                         drink = drink,
@@ -89,7 +78,7 @@ fun DrinkLibraryPage(innerPadding: PaddingValues, vm: DrinkLibraryViewModel) {
                 TextListItem(vm.defaultDrinksInfo)
             }
         }
-        vm.InfoDialog()
+        vm.InfoDialog(open = navigator::push)
     }
 
 }

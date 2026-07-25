@@ -14,32 +14,28 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fi.tuska.beerclock.localization.Strings
-import fi.tuska.beerclock.screens.ParcelableScreen
-import fi.tuska.beerclock.ui.composables.rememberScreenViewModel
+import fi.tuska.beerclock.screens.Destination
+import fi.tuska.beerclock.screens.rememberTabRootViewModel
 import fi.tuska.beerclock.ui.layout.MainLayout
-import fi.tuska.beerclock.util.CommonParcelize
-import fi.tuska.beerclock.util.CommonTypeParceler
-import fi.tuska.beerclock.util.ToNullParceler
 
-@CommonParcelize
-class StatisticsScreen(
-    val period: StatisticsPeriod? = null,
-    @CommonTypeParceler<StatisticsData?, ToNullParceler>()
-    val previousData: StatisticsData? = null,
-) : ParcelableScreen {
-
-    @Composable
-    override fun Content() {
-        val vm =
-            rememberScreenViewModel(contentKey = period) { StatisticsViewModel(period, previousData) }
-        val scrollState = rememberScrollState()
-        MainLayout(showTopBar = false) { innerPadding ->
-            Column(
-                modifier = Modifier.padding(innerPadding).padding(16.dp).verticalScroll(scrollState)
-            ) {
-                StatisticsPage(vm)
-            }
+@Composable
+fun StatisticsScreen(destination: Destination.Statistics) {
+    val period = destination.requestedPeriod()
+    // Tab root (default period) is retained for the app's lifetime; explicit
+    // periods get a per-destination ViewModel disposed on replace
+    val vm = if (period == null) {
+        rememberTabRootViewModel("statistics") { StatisticsViewModel(null) }
+    } else {
+        viewModel { StatisticsViewModel(period, destination.previousData) }
+    }
+    val scrollState = rememberScrollState()
+    MainLayout(showTopBar = false) { innerPadding ->
+        Column(
+            modifier = Modifier.padding(innerPadding).padding(16.dp).verticalScroll(scrollState)
+        ) {
+            StatisticsPage(vm)
         }
     }
 }

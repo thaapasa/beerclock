@@ -1,13 +1,12 @@
 package fi.tuska.beerclock.backup
 
 import androidx.compose.material3.Button
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fi.tuska.beerclock.backup.jalcometer.ImportJAlcoMeterViewModel
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
 
 
 actual fun isJAlcoMeterImportSupported(): Boolean {
@@ -18,10 +17,9 @@ actual fun isJAlcoMeterImportSupported(): Boolean {
 actual fun ImportJAlcoMeterDataButton(
     title: String,
     modifier: Modifier,
-    snackbar: SnackbarHostState,
 ) {
-    val context = LocalContext.current
-    val vm = rememberWithDispose { ImportJAlcoMeterViewModel(context, snackbar) }
+    val context = LocalContext.current.applicationContext
+    val vm = viewModel { ImportJAlcoMeterViewModel(context) }
     vm.Status()
     FilePicker(
         onFilePicked = { file -> file?.let(vm::import) },

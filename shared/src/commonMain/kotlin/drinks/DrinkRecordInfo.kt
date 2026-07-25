@@ -5,18 +5,22 @@ import fi.tuska.beerclock.database.fromDbTime
 import fi.tuska.beerclock.images.DrinkImage
 import fi.tuska.beerclock.util.CommonParcelize
 import fi.tuska.beerclock.util.CommonTypeParceler
+import fi.tuska.beerclock.util.InstantEpochMillisSerializer
 import fi.tuska.beerclock.util.InstantParceler
+import kotlinx.serialization.Serializable
 import io.github.koalaplot.core.util.toString
 import kotlin.time.Instant
 
 /**
  * Used to record that a drink has been drunk at a specified time.
  */
+@Serializable
 @CommonParcelize
 class DrinkRecordInfo(
     val id: Long,
     @CommonTypeParceler<Instant, InstantParceler>
     /** When was this drink consumed */
+    @Serializable(with = InstantEpochMillisSerializer::class)
     val time: Instant,
     private val info: BasicDrinkInfo,
 ) : BasicDrinkInfo(

@@ -7,11 +7,14 @@ import fi.tuska.beerclock.settings.UserPreferences
 import fi.tuska.beerclock.util.CommonIgnoredOnParcel
 import fi.tuska.beerclock.util.CommonParcelable
 import fi.tuska.beerclock.util.CommonParcelize
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
+@Serializable
 @CommonParcelize
 open class BasicDrinkInfo(
     /**
@@ -35,14 +38,19 @@ open class BasicDrinkInfo(
     val note: String? = null,
     /** Categorization of the drink */
     val category: Category? = null,
-) : KeyedObject(key), CommonParcelable {
+) : KeyedObject(), CommonParcelable {
+
+    @Transient
+    internal override val identityKey: String = key
 
     /** Amount of alcohol in the drink, in liters */
+    @Transient
     @CommonIgnoredOnParcel
     val alcoholLiters: Double =
         BacFormulas.getAlcoholLiters(quantityCl = quantityCl, abvPercentage = abvPercentage)
 
     /** Amount of alcohol in the drink, in grams */
+    @Transient
     @CommonIgnoredOnParcel
     val alcoholGrams: Double = BacFormulas.getAlcoholGrams(alcoholLiters = alcoholLiters)
 

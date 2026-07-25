@@ -2,7 +2,6 @@ package fi.tuska.beerclock.backup.data
 
 import android.content.Context
 import android.net.Uri
-import androidx.compose.material3.SnackbarHostState
 import fi.tuska.beerclock.backup.copyToUri
 import fi.tuska.beerclock.database.exportDatabaseSnapshot
 import fi.tuska.beerclock.di.koinGet
@@ -21,9 +20,8 @@ private val logger = getLogger("ExportData")
 @OptIn(ExperimentalTime::class)
 class ExportDataViewModel(
     context: Context,
-    snackbar: SnackbarHostState,
     private val sqlDriver: SqlDriver = koinGet(),
-) : ImportExportViewModel(context, snackbar) {
+) : ImportExportViewModel(context) {
 
     fun export(targetFile: Uri) {
         if (processing) return

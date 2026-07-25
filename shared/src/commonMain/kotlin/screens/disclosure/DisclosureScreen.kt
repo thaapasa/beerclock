@@ -18,43 +18,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.Navigator
-import cafe.adriel.voyager.navigator.currentOrThrow
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.images.AppImage
 import fi.tuska.beerclock.localization.Strings
-import fi.tuska.beerclock.screens.ParcelableScreen
-import fi.tuska.beerclock.screens.today.HomeScreen
+import fi.tuska.beerclock.screens.Destination
+import fi.tuska.beerclock.screens.LocalNavigator
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.settings.UserStore
-import fi.tuska.beerclock.ui.composables.ViewModel
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
-import fi.tuska.beerclock.ui.layout.SubLayout
-import fi.tuska.beerclock.util.CommonParcelize
 import fi.tuska.beerclock.ui.composables.launch
+import fi.tuska.beerclock.ui.layout.SubLayout
 
-@CommonParcelize
-object DisclosureScreen : ParcelableScreen {
-
-    @Composable
-    override fun Content() {
-        SubLayout(
-            content = { innerPadding -> DisclosurePage(innerPadding) },
-            title = "",
-            showTopBar = false,
-        )
-    }
+@Composable
+fun DisclosureScreen() {
+    SubLayout(
+        content = { innerPadding -> DisclosurePage(innerPadding) },
+        title = "",
+        showTopBar = false,
+    )
 }
 
 @Composable
 fun DisclosurePage(innerPadding: PaddingValues) {
     val strings = Strings.get()
     val scrollState = rememberScrollState()
-    val navigator = LocalNavigator.currentOrThrow
-    val vm = rememberWithDispose {
-        DisclosureViewModel(onAgreed = { navigator.replaceAll(HomeScreen) })
-    }
+    val navigator = LocalNavigator.current
+    val vm = viewModel { DisclosureViewModel() }
 
     Column(
         Modifier.padding(innerPadding).fillMaxWidth()
@@ -88,7 +78,9 @@ fun DisclosurePage(innerPadding: PaddingValues) {
             modifier = Modifier.fillMaxWidth().padding(bottom = 32.dp),
             horizontalArrangement = Arrangement.Center,
         ) {
-            Button(onClick = vm::agreeToDisclosure) {
+            // Navigation is a UI concern: the callback is passed per call so
+            // the ViewModel never holds a (possibly stale) navigator (ARCH-08b)
+            Button(onClick = { vm.agreeToDisclosure { navigator.switchTo(Destination.Home) } }) {
                 Text(
                     strings.dismissDisclosure,
                     style = MaterialTheme.typography.titleSmall,
@@ -99,13 +91,11 @@ fun DisclosurePage(innerPadding: PaddingValues) {
 }
 
 internal class DisclosureViewModel(
-    // Navigation is a UI concern: the screen supplies this (ARCH-08b)
-    private val onAgreed: () -> Unit,
     val prefs: GlobalUserPreferences = koinGet(),
     private val store: UserStore = koinGet(),
 ) : ViewModel() {
 
-    fun agreeToDisclosure() {
+    fun agreeToDisclosure(onAgreed: () -> Unit) {
         launch {
             store.setHasAgreedDisclosure(true)
             onAgreed()

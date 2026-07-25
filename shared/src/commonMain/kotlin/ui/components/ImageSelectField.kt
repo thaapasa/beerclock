@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.images.Image
-import fi.tuska.beerclock.ui.composables.rememberWithDispose
 
 
 @Composable
@@ -33,7 +32,7 @@ fun <T : Image> ImageSelectField(
     minImageSize: Dp,
 ) {
     var dialogOpen by remember { mutableStateOf(false) }
-    val previewImg = rememberWithDispose { ImagePreviewViewModel() }
+    val previewImg = remember { ImagePreviewViewModel() }
 
     value.let { img ->
         Image(

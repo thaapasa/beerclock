@@ -1,6 +1,5 @@
 package fi.tuska.beerclock.ui.composables
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkService
@@ -17,9 +16,8 @@ import fi.tuska.beerclock.events.EventObserver
  * the screens.
  */
 open class DrinkObservingViewModel(
-    snackbar: SnackbarHostState,
     protected val drinkService: DrinkService = koinGet(),
-) : SnackbarViewModel(snackbar) {
+) : SnackbarViewModel() {
 
     protected open suspend fun invalidateDrinks() {}
 

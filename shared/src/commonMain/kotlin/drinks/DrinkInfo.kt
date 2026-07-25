@@ -3,11 +3,13 @@ package fi.tuska.beerclock.drinks
 import fi.tuska.beerclock.database.DrinkLibrary
 import fi.tuska.beerclock.images.DrinkImage
 import fi.tuska.beerclock.util.CommonParcelize
+import kotlinx.serialization.Serializable
 
 /**
  * An item in the drink library. These can be searched from new drink screen and used
  * to create new drink record entries.
  */
+@Serializable
 @CommonParcelize
 class DrinkInfo(
     val id: Long,

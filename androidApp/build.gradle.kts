@@ -73,7 +73,6 @@ dependencies {
     androidTestImplementation(libs.sqldelight.android)
     androidTestImplementation(libs.requery)
     androidTestImplementation(libs.koin.core)
-    androidTestImplementation(libs.voyager)
     androidTestImplementation(libs.datetime)
     androidTestImplementation(libs.cmp.ui.test)
     androidTestImplementation(libs.androidx.test.runner)

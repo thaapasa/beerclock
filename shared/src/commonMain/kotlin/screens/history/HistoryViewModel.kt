@@ -1,7 +1,6 @@
 package fi.tuska.beerclock.screens.history
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -14,6 +13,7 @@ import fi.tuska.beerclock.events.EventBus
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
+import fi.tuska.beerclock.screens.Destination
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.ui.components.BacStatusViewModel
 import fi.tuska.beerclock.ui.components.DateView
@@ -40,7 +40,7 @@ class HistoryViewModel(
     private val eventBus: EventBus = koinGet(),
     private val prefs: GlobalUserPreferences = koinGet(),
 ) :
-    DrinkObservingViewModel(SnackbarHostState()),
+    DrinkObservingViewModel(),
     BacStatusViewModel {
     private val strings get() = Strings.get()
 
@@ -99,18 +99,18 @@ class HistoryViewModel(
     }
 
     /**
-     * Screen showing the given day, seeded with the current gauge values so
-     * the gauges don't flash empty. Navigation itself is done by the screen
-     * (ARCH-08b).
+     * Destination showing the given day, seeded with the current gauge values
+     * so the gauges don't flash empty. Navigation itself is done by the
+     * screen (ARCH-08b).
      */
-    fun screenForDay(date: LocalDate) = HistoryScreen(
+    fun destinationForDay(date: LocalDate) = Destination.History(
         date,
         initialDailyGaugeValue = dailyUnitsGauge.value,
         initialWeeklyGaugeValue = weeklyUnitsGauge.value
     )
 
-    fun nextDayScreen() = screenForDay(date.plus(1, DateTimeUnit.DAY))
-    fun prevDayScreen() = screenForDay(date.minus(1, DateTimeUnit.DAY))
+    fun nextDayDestination() = destinationForDay(date.plus(1, DateTimeUnit.DAY))
+    fun prevDayDestination() = destinationForDay(date.minus(1, DateTimeUnit.DAY))
 
     fun deleteDrink(drink: DrinkRecordInfo) {
         launch {

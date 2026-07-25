@@ -3,7 +3,6 @@ package fi.tuska.beerclock.backup.data
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -13,8 +12,7 @@ import fi.tuska.beerclock.ui.composables.SnackbarViewModel
 
 data class BackupDataInfo(val drinkLibraryEntries: Long, val drinkRecordEntries: Long)
 
-open class ImportExportViewModel(val context: Context, snackbar: SnackbarHostState) :
-    SnackbarViewModel(snackbar) {
+open class ImportExportViewModel(val context: Context) : SnackbarViewModel() {
     var processing by mutableStateOf(false)
         protected set
 

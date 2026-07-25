@@ -3,7 +3,6 @@ package fi.tuska.beerclock.backup.jalcometer
 import android.content.Context
 import android.net.Uri
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,9 +26,8 @@ private val logger = getLogger("ImportJAlcoMeter")
 
 class ImportJAlcoMeterViewModel(
     private val context: Context,
-    snackbar: SnackbarHostState,
     private val drinkService: DrinkService = koinGet(),
-) : SnackbarViewModel(snackbar) {
+) : SnackbarViewModel() {
     var importing by mutableStateOf(false)
         private set
 

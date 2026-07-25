@@ -22,7 +22,6 @@ koin = "4.2.2"
 kotlin = "2.4.10"
 requery = "3.49.0"
 sqldelight = "2.3.2"
-voyager = "1.0.1"
 # Navigation 3 versions from the KMP wizard/docs baseline. The skew against
 # androidx-lifecycle 2.11.0-beta01 is intentional: match the template, don't chase latest
 navigation3 = "1.1.1"
@@ -45,6 +44,7 @@ kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-lifecycle-viewmodel = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycle" }
+androidx-lifecycle-viewmodelCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidx-lifecycle" }
 androidx-lifecycle-runtimeCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "androidx-datastore" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -72,11 +72,12 @@ androidx-tiles-material = { group = "androidx.wear.tiles", name = "tiles-materia
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
-# Voyager provides navigation
-voyager = { module = "cafe.adriel.voyager:voyager-navigator", version.ref = "voyager" }
 # Navigation 3 (multiplatform); navigation3-common comes transitively
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 lifecycle-viewmodel-navigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycleNavigation3" }
+# Tests only: JSON round-trip of nav destinations; version matches the
+# serialization-core that navigation3/savedstate pull in transitively
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.7.3" }
 # SQL library
 sqldelight-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
 # JVM driver for running database tests without a device

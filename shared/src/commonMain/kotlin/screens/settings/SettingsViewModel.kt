@@ -1,6 +1,5 @@
 package fi.tuska.beerclock.screens.settings
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
@@ -12,7 +11,7 @@ import fi.tuska.beerclock.backup.isJAlcoMeterImportSupported
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.settings.UserStore
-import fi.tuska.beerclock.ui.composables.ViewModel
+import androidx.lifecycle.ViewModel
 import fi.tuska.beerclock.ui.composables.launch
 import fi.tuska.beerclock.ui.theme.supportsDynamicTheme
 import fi.tuska.beerclock.wear.WearSyncService
@@ -20,7 +19,6 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 internal class SettingsViewModel(
-    val snackbar: SnackbarHostState,
     // Initialize editors based on the global state
     private val prefs: GlobalUserPreferences = koinGet(),
     // Push updates to user prefs using the UserStore. The updates will be automatically

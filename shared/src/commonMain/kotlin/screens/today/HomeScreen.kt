@@ -21,34 +21,28 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
-import fi.tuska.beerclock.screens.ParcelableScreen
 import fi.tuska.beerclock.screens.drinks.create.NewDrinkButton
+import fi.tuska.beerclock.screens.rememberTabRootViewModel
 import fi.tuska.beerclock.ui.components.BacStatusCard
 import fi.tuska.beerclock.ui.components.HelpButton
-import fi.tuska.beerclock.ui.composables.rememberScreenViewModel
 import fi.tuska.beerclock.ui.layout.MainLayout
-import fi.tuska.beerclock.util.CommonParcelize
 
-@CommonParcelize
-object HomeScreen : ParcelableScreen {
+@Composable
+fun HomeScreen() {
+    val vm = rememberTabRootViewModel("home") { HomeViewModel() }
 
-    @Composable
-    override fun Content() {
-        val vm = rememberScreenViewModel { HomeViewModel() }
+    LaunchedEffect(Unit) {
+        vm.loadTodaysDrinks()
+    }
 
-        LaunchedEffect(Unit) {
-            vm.loadTodaysDrinks()
-        }
-
-        MainLayout(
-            actionButton = { NewDrinkButton() },
-        ) { innerPadding ->
-            Column(modifier = Modifier.padding(innerPadding).padding(16.dp)) {
-                BacStatusCard(vm)
-                StatusHighlights(vm)
-                Spacer(modifier = Modifier.height(16.dp))
-                DailyBacGraph(bac = vm.bacStatus, now = vm.now)
-            }
+    MainLayout(
+        actionButton = { NewDrinkButton() },
+    ) { innerPadding ->
+        Column(modifier = Modifier.padding(innerPadding).padding(16.dp)) {
+            BacStatusCard(vm)
+            StatusHighlights(vm)
+            Spacer(modifier = Modifier.height(16.dp))
+            DailyBacGraph(bac = vm.bacStatus, now = vm.now)
         }
     }
 }

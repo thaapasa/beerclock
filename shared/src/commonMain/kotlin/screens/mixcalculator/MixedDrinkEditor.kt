@@ -39,7 +39,7 @@ import fi.tuska.beerclock.ui.components.AppDialog
 import fi.tuska.beerclock.ui.components.Gauge
 import fi.tuska.beerclock.ui.components.GaugeValue
 import fi.tuska.beerclock.ui.components.UnitAvatar
-import fi.tuska.beerclock.ui.composables.ViewModel
+import androidx.lifecycle.ViewModel
 import fi.tuska.beerclock.ui.composables.launch
 
 private val logger = getLogger("MixedDrinkEditor")
@@ -175,13 +175,9 @@ class MixedDrinkEditorViewModel(
             items = items
         )
 
-    override fun onDispose() {
-        this.itemEditor?.onDispose()
-    }
 
     fun addNew() {
         logger.info("Adding new item")
-        this.itemEditor?.onDispose()
         this.itemEditor = MixedDrinkItemEditorViewModel(proto = null, saveAction = {
             this.items.add(it)
             this.recalc()
@@ -196,7 +192,6 @@ class MixedDrinkEditorViewModel(
 
     fun editItem(item: MixedDrinkItem) {
         logger.info("Editing drink item $item")
-        this.itemEditor?.onDispose()
         this.itemEditor = MixedDrinkItemEditorViewModel(proto = item, saveAction = {
             val index = this.items.indexOf(item)
             if (index >= 0) {

@@ -25,7 +25,6 @@ import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.ui.components.DecimalField
 import fi.tuska.beerclock.ui.components.DialogHeader
-import fi.tuska.beerclock.ui.composables.ViewModel
 
 private val gap = 8.dp
 
@@ -86,7 +85,7 @@ class MixedDrinkItemEditorViewModel(
     proto: MixedDrinkItem? = null,
     private val saveAction: (item: MixedDrinkItem) -> Unit,
     private val deleteAction: (() -> Unit)? = null,
-) : ViewModel() {
+) {
     var id = proto?.id
     var name by mutableStateOf(proto?.name ?: "")
     var abv by mutableDoubleStateOf(proto?.abvPercentage ?: 10.0)

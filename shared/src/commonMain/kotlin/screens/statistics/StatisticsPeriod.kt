@@ -20,6 +20,13 @@ enum class StatisticsPeriodType {
     YEAR, MONTH, WEEK
 }
 
+/** Reconstructs a period from its (type, date) form used in navigation keys. */
+fun StatisticsPeriod(type: StatisticsPeriodType, date: LocalDate): StatisticsPeriod = when (type) {
+    StatisticsPeriodType.YEAR -> StatisticsYear(date)
+    StatisticsPeriodType.MONTH -> StatisticsMonth(date)
+    StatisticsPeriodType.WEEK -> StatisticsWeek(date)
+}
+
 abstract class StatisticsPeriod(
     val date: LocalDate,
     val period: StatisticsPeriodType,

@@ -1,6 +1,11 @@
 package fi.tuska.beerclock.util
 
 import kotlinx.datetime.LocalDate
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlin.time.Instant
 
 // For Android @Parcelize
@@ -30,3 +35,15 @@ expect interface CommonParceler<T>
 expect object ToNullParceler : CommonParceler<Any?>
 expect object LocalDateParceler : CommonParceler<LocalDate?>
 expect object InstantParceler : CommonParceler<Instant?>
+
+/** Serializes drink-record timestamps as epoch milliseconds in nav keys. */
+object InstantEpochMillisSerializer : KSerializer<Instant> {
+    override val descriptor =
+        PrimitiveSerialDescriptor("fi.tuska.beerclock.Instant", PrimitiveKind.LONG)
+
+    override fun serialize(encoder: Encoder, value: Instant) =
+        encoder.encodeLong(value.toEpochMilliseconds())
+
+    override fun deserialize(decoder: Decoder): Instant =
+        Instant.fromEpochMilliseconds(decoder.decodeLong())
+}
