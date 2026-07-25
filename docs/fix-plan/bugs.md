@@ -367,7 +367,7 @@ safe-area padding on iOS and let CMP's Scaffold handle it; verify on iOS
 simulator (needs Xcode build; owner verification or xcodebuild+simctl) AND
 re-verify Android (the same code may be compensating correctly there).
 
-**Fix 2026-07-25 (pending owner simulator verification):** neither
+**FIXED 2026-07-25** (commit `49c7e18`, owner-verified in simulator): neither
 hypothesis — the doubling was on the Swift side. `ContentView.swift` had
 only `.ignoresSafeArea(.keyboard)`, so SwiftUI inset the whole Compose view
 to the safe area while Material3's bars applied safe-area insets again
