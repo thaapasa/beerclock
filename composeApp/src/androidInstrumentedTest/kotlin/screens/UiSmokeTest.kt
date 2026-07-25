@@ -6,14 +6,21 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import fi.tuska.beerclock.MainActivity
+import fi.tuska.beerclock.localization.AppLocale
+import fi.tuska.beerclock.settings.UserStore
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.koin.mp.KoinPlatform
 
 /**
  * TEST-04 UI smoke flows: pins basic navigation behavior before the ARCH-01
  * (ViewModel) and ARCH-02 (snackbar host) refactors.
  *
- * Assumes an English system locale.
+ * Assumes an English system locale. The in-app locale preference is forced
+ * to English in setup — connected runs keep existing app data, so a Finnish
+ * locale chosen in the app would otherwise fail the label assertions.
  * Run manually: ./gradlew :composeApp:connectedDebugAndroidTest
  */
 class UiSmokeTest {
@@ -21,9 +28,17 @@ class UiSmokeTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
 
+    @Before
+    fun forceEnglishAppLocale() {
+        runBlocking {
+            KoinPlatform.getKoin().get<UserStore>().setLocale(AppLocale.EN)
+        }
+        rule.waitForIdle()
+    }
+
     /**
-     * The connected-test run reinstalls the app with fresh data, so the
-     * first screen is the disclosure agreement.
+     * On a fresh install the first screen is the disclosure agreement;
+     * on later runs the preference persists and it is skipped.
      */
     private fun dismissDisclosureIfShown() {
         rule.waitForIdle()
