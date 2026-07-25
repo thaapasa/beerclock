@@ -25,7 +25,6 @@ sqldelight = "2.3.2"
 voyager = "1.0.1"
 playServicesWearable = "20.0.1"
 composeBom = "2026.06.01"
-wearComposeMaterial = "1.6.2"
 wearComposeMaterial3 = "1.6.2"
 wearComposeFoundation = "1.6.2"
 coreSplashscreen = "1.2.0"
@@ -55,7 +54,6 @@ cmp-components-resources = { module = "org.jetbrains.compose.components:componen
 cmp-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 cmp-ui-tooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "composeMultiplatform" }
 cmp-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" }
-wear-compose-material = { group = "androidx.wear.compose", name = "compose-material", version.ref = "wearComposeMaterial" }
 wear-compose-material3 = { group = "androidx.wear.compose", name = "compose-material3", version.ref = "wearComposeMaterial3" }
 wear-compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wearComposeFoundation" }
 androidx-test-runner = { module = "androidx.test:runner", version = "1.7.0" }
