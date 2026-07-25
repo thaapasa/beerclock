@@ -26,9 +26,9 @@ class FakePreferenceStore : PreferenceStore {
 }
 
 /**
- * Starts Koin with the minimal set of services the domain classes resolve at
- * construction time (see ARCH-05 in docs/fix-plan — once domain objects take
- * their dependencies as parameters, this bootstrap can be deleted).
+ * Starts Koin with the minimal set of services that app-seam classes
+ * (BacStatus, DrinkTimeService, ...) resolve via their koinGet() constructor
+ * defaults. Pure domain tests can skip this and pass dependencies directly.
  *
  * Call from `@BeforeTest`, pair with [stopTestKoin] in `@AfterTest`.
  * Default prefs are deterministic: 70 kg male, 12 g/unit, so

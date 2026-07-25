@@ -36,6 +36,14 @@ Common-code tests live in `shared/src/commonTest` and run on the Android/JVM
 target via the test tasks above. iOS app is built/run through Xcode
 (`iosApp/iosApp.xcodeproj`).
 
+Instrumented tests (`androidApp/src/androidTest`: UI smoke, backup
+round-trip, real-DB migrations) are run manually against a connected
+emulator, never in CI:
+`ANDROID_SERIAL=<device> ./gradlew :androidApp:connectedDebugAndroidTest`
+(the serial filter matters when a Wear emulator is also attached). The runs
+reuse existing app data; the UI smoke setup forces the in-app locale to
+English because of this.
+
 CI (GitHub Actions, `.github/workflows/build.yml`) runs `./gradlew check` on every push
 with JDK 17.
 
@@ -103,6 +111,14 @@ All app data is personal and stays on the device. Do not add analytics, ads,
 tracking, or any other network communication. The only exception is device backups
 to the user's Google Account. Manual data export/import is user-initiated, and the
 user manages the exported files themselves — the app never uploads them anywhere.
+
+## Dependency policy
+
+Build tooling and library versions follow the official KMP project wizard
+template baseline (reference checkout: `../LatestKmpTest`) — do not chase
+latest versions or "fix" apparent version mismatches that the template pairs
+deliberately (e.g. a beta lifecycle with a stable nav3 artifact). Ad-hoc
+one-sided bumps caused silent version skew in the past.
 
 ## Versioning / releases
 

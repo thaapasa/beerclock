@@ -32,8 +32,8 @@ how the project was setup.
 ## Supported platforms and minimum required OS level
 
 - Android 9.0 Pie (API level 28)
-- iOS 18 (Xcode deployment target 18.2, decided in BUILD-09 —
-  see `docs/fix-plan/`)
+- iOS 18 (Xcode deployment target 18.2; the SQLDelight dialect is pinned
+  to SQLite 3.38+ to match this floor)
 
 ## Libraries
 

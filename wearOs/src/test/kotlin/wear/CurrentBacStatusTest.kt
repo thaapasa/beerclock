@@ -6,9 +6,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /**
- * The watch re-implements the phone's burn-off math (see WEAR-04 in
- * docs/fix-plan). These tests pin it to the same reference values used by the
- * phone-side BacFormulas tests: Vd 49.7 L (70 kg male), β = 0.15 g/L/h
+ * The watch re-implements the phone's burn-off math (see
+ * shared/wear-api/README.md for why the formula exists on both sides). These
+ * tests pin it to the same reference values used by the phone-side
+ * BacFormulas tests: Vd 49.7 L (70 kg male), β = 0.15 g/L/h
  * → burn-off 7.455 g/h.
  */
 class CurrentBacStatusTest {

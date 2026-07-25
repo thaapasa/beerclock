@@ -53,7 +53,7 @@ Resolve in this order:
    source of truth. Code and docs are judged against it.
 2. **New / changed documentation that clearly defines a feature.** If the
    diff includes documentation that *specifies* new behaviour — a new
-   `docs/` plan (e.g. under `docs/fix-plan/`), a `diary/` design note, a
+   `docs/` plan, a `diary/` design note, a
    CLAUDE.md section describing intent — treat that doc as the spec. The
    code must implement what the doc promises.
 3. **Code, with docs judged against it.** If the diff is mostly code with
@@ -128,8 +128,8 @@ with no matching doc update is a finding. Relevant docs, when applicable:
 - **diary/** — when the change resolves or invalidates a documented
   workaround (especially `Troubleshooting.md`) or changes a documented
   setup step.
-- **docs/fix-plan/** — when the change implements (or diverges from) a
-  planned fix, the plan's status should reflect it.
+- **docs/** — when the change implements (or diverges from) a documented
+  plan, the plan's status should reflect it.
 - **`gradle/libs.versions.toml`** — `app-version-code` /
   `app-version-name` bumped when the change is part of a release.
 

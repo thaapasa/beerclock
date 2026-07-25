@@ -7,9 +7,10 @@ import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.hours
 
 /**
- * Reference values (see docs/fix-plan/testing.md): alcohol density 789 g/L,
- * Vd multipliers 0.71 (male) / 0.58 (female), burn-off β = 0.15 g/L/h,
- * 12 g of alcohol per Finnish standard unit.
+ * Reference values, hand-verified against literature in the 2026-07 code
+ * review: alcohol density 789 g/L, Vd multipliers 0.71 (male) / 0.58
+ * (female), burn-off β = 0.15 g/L/h, 12 g of alcohol per Finnish standard
+ * unit. Sanity fixture: 0.33 l × 4.6 % ≈ 1.0 Finnish unit.
  */
 class BacFormulasTest {
 
