@@ -53,7 +53,7 @@ they may have drifted.
 
 | Done | ID | Title | Effort |
 |------|----|-------|--------|
-| [~] | ARCH-01 | Retention bridge DONE (tab roots survive tabs/rotation); Voyager→Nav3 migration later | Large |
+| [x] | ARCH-01 | Navigation 3 + androidx ViewModels; retention bridge and Voyager deleted | Large |
 | [x] | ARCH-02 | Replace EventBus consume/replay choreography with app-level snackbar host | Medium |
 | [x] | ARCH-03 | Replace hand-rolled Query flows with SQLDelight coroutines-extensions | Small |
 | [x] | ARCH-04 | Move service construction into Koin; constructor-inject | Medium |

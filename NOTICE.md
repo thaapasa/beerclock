@@ -32,17 +32,16 @@ Koin is a pragmatic dependency injection library for Kotlin developers. It is us
 - License: Apache License, Version 2.0
 - https://www.apache.org/licenses/LICENSE-2.0
 
-## Voyager Navigation Library
+## AndroidX Navigation 3
 
-Voyager is a pragmatic, multiplatform navigation library designed for Jetpack Compose, facilitating
-the creation of scalable Single-Activity apps through a pragmatic API. It supports features such as
-linear navigation, bottom sheet navigation, tab navigation, nested navigation, and more, across
-various platforms including Android, iOS, Desktop, and Web.
+Navigation 3 (androidx.navigation3, with the JetBrains multiplatform distribution) provides the
+navigation back stack, together with the lifecycle-viewmodel-navigation3 integration for
+per-destination ViewModel stores.
 
-- https://voyager.adriel.cafe/
-- https://github.com/adrielcafe/voyager
-- License: MIT License
-- https://opensource.org/licenses/MIT
+- https://developer.android.com/guide/navigation/navigation-3
+- https://github.com/JetBrains/compose-multiplatform-core
+- License: Apache License, Version 2.0
+- https://www.apache.org/licenses/LICENSE-2.0
 
 ## SQLDelight
 

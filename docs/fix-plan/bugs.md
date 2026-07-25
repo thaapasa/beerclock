@@ -59,9 +59,11 @@ file open. Issues:
   restart.
 - `verifyBackupFile` only counts rows; no `PRAGMA user_version` check, so a backup
   from a newer app version installs a future-schema DB → downgrade crash on next open.
-- The import coroutine runs in the ViewModel scope, which is cancelled on dispose
-  (`ui/composables/ViewModel.kt:10-19` + `rememberWithDispose`); navigating away
-  mid-copy cancels the copy halfway through the live DB file.
+- The import coroutine runs in the ViewModel scope
+  (`backup/data/ImportExportViewModel.kt` via the `launch` helper in
+  `ui/composables/ViewModels.kt`), which is cancelled when the Settings
+  destination leaves the back stack; navigating away mid-copy cancels the
+  copy halfway through the live DB file.
 
 **Problem (export):** `ExportDataViewModel.kt:34` copies the live file with no WAL
 checkpoint or lock — torn/stale copy if a write is in flight.
