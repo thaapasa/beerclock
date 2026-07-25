@@ -20,3 +20,6 @@ captures
 /*.db
 /composeApp/release
 /wearOs/release
+
+# Release artifacts built locally
+*.aab
