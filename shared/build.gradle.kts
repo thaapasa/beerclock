@@ -14,7 +14,7 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
-    androidLibrary {
+    android {
         // Must differ from androidApp's fi.tuska.beerclock so generated
         // R/BuildConfig classes cannot collide on the app classpath
         namespace = "fi.tuska.beerclock.shared"
@@ -29,8 +29,11 @@ kotlin {
             )
         }
 
-        withHostTestBuilder {
-        }.configure {
+        androidResources {
+            enable = true
+        }
+
+        withHostTest {
             // Common code logs via android.util.Log; make it a no-op in JVM unit tests
             isReturnDefaultValues = true
         }
@@ -99,7 +102,13 @@ kotlin {
     }
 }
 
-// The host-test source set is created by withHostTestBuilder above; configure
+dependencies {
+    // Puts ui-tooling on the Android runtime classpath for Studio previews of
+    // shared composables (matches the KMP template)
+    androidRuntimeClasspath(libs.cmp.ui.tooling)
+}
+
+// The host-test source set is created by withHostTest above; configure
 // its dependencies outside kotlin.sourceSets so ordering is explicit
 kotlin.sourceSets.named("androidHostTest") {
     dependencies {
