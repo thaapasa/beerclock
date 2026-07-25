@@ -57,7 +57,6 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.cmp.runtime)
             implementation(libs.cmp.foundation)
-            implementation(libs.cmp.material)
             implementation(libs.cmp.material3)
             implementation(libs.cmp.ui)
             implementation(libs.cmp.components.resources)
