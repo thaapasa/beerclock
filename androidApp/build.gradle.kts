@@ -2,7 +2,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.androidApplication)
-    alias(libs.plugins.jetbrainsKotlinAndroid)
     alias(libs.plugins.composeCompiler)
 }
 
@@ -67,6 +66,9 @@ dependencies {
     debugImplementation(libs.cmp.ui.tooling)
 
     androidTestImplementation(libs.kotlin.test)
+    // AGP's built-in Kotlin does no test-framework variant selection; the
+    // kotlin.test.Test typealias needs the junit artifact explicitly
+    androidTestImplementation(libs.kotlin.testJunit)
     androidTestImplementation(libs.sqldelight.runtime)
     androidTestImplementation(libs.sqldelight.android)
     androidTestImplementation(libs.requery)
