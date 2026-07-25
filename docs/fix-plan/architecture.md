@@ -24,8 +24,22 @@ lifetime == composition lifetime:
   through screen constructor params (`screens/history/HistoryScreen.kt:38-39`,
   `screens/history/HistoryViewModel.kt:38-40`).
 
-**Status 2026-07-23: retention DELIVERED via a small bridge; library migration
-re-decided as Navigation 3.** Investigation during implementation: Voyager
+**Status 2026-07-25: DONE — phase 2 delivered.** Voyager is gone. Navigation
+3 (multiplatform 1.1.1, wizard-baseline versions) provides the back stack:
+`@Serializable` NavKey destinations with an explicit polymorphic serializers
+module (`screens/Destinations.kt`, pinned by `DestinationSerializationTest`),
+owned back-stack management in `screens/AppNavigator.kt` (tab switch = reset
+to root, the old replaceAll semantics). ViewModels are androidx ViewModels in
+per-destination stores (editor screens now survive rotation); tab-root VMs
+are keyed in the Activity-level store (`rememberTabRootViewModel`), same
+lifetimes the bridge provided. The custom ViewModel base, Disposable/
+rememberWithDispose, ScreenViewModelStores, ParcelableScreen, and the whole
+CommonParcelize machinery in `shared` are deleted. ViewModels take navigation
+callbacks per call — never at construction — because they outlive the
+composition that created them.
+
+**Status 2026-07-23 (historical): retention DELIVERED via a small bridge;
+library migration re-decided as Navigation 3.** Investigation during implementation: Voyager
 1.0.1 has no multiplatform per-screen ViewModelStoreOwner, and CMP's
 `viewModel()` scopes to the Activity, so adopting androidx ViewModels without
 per-screen stores would gain nothing. Meanwhile Navigation 2 multiplatform is
