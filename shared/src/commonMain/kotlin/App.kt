@@ -1,5 +1,8 @@
 package fi.tuska.beerclock
 
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -59,9 +62,16 @@ fun App() {
                 LocalNavigator provides navigator,
                 LocalAppViewModelStoreOwner provides appVmOwner,
             ) {
+                // All navigation is instant (like the Voyager setup was);
+                // reintroduce transitions deliberately if some drill-in
+                // would benefit
+                val instant = ContentTransform(EnterTransition.None, ExitTransition.None)
                 NavDisplay(
                     backStack = backStack,
                     onBack = { navigator.pop() },
+                    transitionSpec = { instant },
+                    popTransitionSpec = { instant },
+                    predictivePopTransitionSpec = { instant },
                     entryDecorators = listOf(
                         rememberSaveableStateHolderNavEntryDecorator(),
                         rememberViewModelStoreNavEntryDecorator(),
