@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
  * checks schema shape but not data survival.
  *
  * The version-1 DDL below is dumped from the committed schema snapshot
- * composeApp/src/commonMain/sqldelight/databases/1.db.
+ * shared/src/commonMain/sqldelight/databases/1.db.
  */
 /**
  * Creates an SQLite file at [dbFile] with the version-1 schema, seeded with

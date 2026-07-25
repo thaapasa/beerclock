@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.composeCompiler)
-    alias(libs.plugins.jetbrainsKotlinAndroid)
     alias(libs.plugins.jetbrainsKotlinParcelize)
 }
 
@@ -15,7 +14,7 @@ android {
     namespace = "fi.tuska.beerclock"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
-    sourceSets["main"].kotlin.srcDir("../shared/wear-api")
+    sourceSets["main"].kotlin.directories.add("../shared/wear-api")
 
     defaultConfig {
         applicationId = "fi.tuska.beerclock"
@@ -68,7 +67,6 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.ui.tooling.preview)
-    implementation(libs.wear.compose.material)
     implementation(libs.wear.compose.material3)
     implementation(libs.wear.compose.foundation)
     implementation(libs.androidx.activity.compose)

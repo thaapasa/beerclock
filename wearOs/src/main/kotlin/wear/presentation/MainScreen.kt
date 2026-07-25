@@ -15,9 +15,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.Text
-import androidx.wear.compose.material.TimeText
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.Text
+import androidx.wear.compose.material3.TimeText
 import fi.tuska.beerclock.R
 import fi.tuska.beerclock.wear.presentation.components.Gauge
 import fi.tuska.beerclock.wear.presentation.components.GaugeValue
@@ -36,7 +36,7 @@ fun MainScreen(bacGauge: GaugeValue, dailyUnitsGauge: GaugeValue) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colors.background),
+                .background(MaterialTheme.colorScheme.background),
             contentAlignment = Alignment.Center
         ) {
             TimeText()
@@ -47,8 +47,8 @@ fun MainScreen(bacGauge: GaugeValue, dailyUnitsGauge: GaugeValue) {
             ) {
                 Text(
                     stringResource(id = R.string.app_name),
-                    style = MaterialTheme.typography.body1,
-                    color = MaterialTheme.colors.onSurface
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Box(

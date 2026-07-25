@@ -75,5 +75,5 @@ To run all tests, you can run:
 To run instrumented tests on a running Android emulator, fire up the emulator and run:
 
 ```bash
-./gradlew :composeApp:connectedAndroidTest
+./gradlew :androidApp:connectedAndroidTest
 ```

@@ -1,7 +1,7 @@
 [versions]
 app-version-code = "23"
 app-version-name = "1.2.6"
-agp = "8.13.2"
+agp = "9.0.1"
 android-compileSdk = "36"
 # Current KMP template default baseline (java.time needs 26+, so no desugaring either way)
 android-minSdk = "28"
@@ -10,10 +10,12 @@ android-targetSdk = "36"
 wear-targetSdk = "34"
 androidx-activity = "1.13.0"
 androidx-datastore = "1.1.7"
-androidx-lifecycle = "2.10.0"
+# Pinned to beta01: later 2.11.x map to androidx lifecycle builds that demand
+# compileSdk 37 + AGP 9.1; revisit with the next compileSdk bump
+androidx-lifecycle = "2.11.0-beta01"
 composeMultiplatform = "1.11.1"
 # Compose Material3 is versioned separately from the rest of Compose Multiplatform
-composeMaterial3 = "1.9.0"
+composeMaterial3 = "1.11.0-alpha07"
 datetime = "0.8.0"
 koalaplot = "0.11.2"
 koin = "4.2.2"
@@ -23,7 +25,6 @@ sqldelight = "2.3.2"
 voyager = "1.0.1"
 playServicesWearable = "20.0.1"
 composeBom = "2026.06.01"
-wearComposeMaterial = "1.6.2"
 wearComposeMaterial3 = "1.6.2"
 wearComposeFoundation = "1.6.2"
 coreSplashscreen = "1.2.0"
@@ -47,14 +48,12 @@ androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", versi
 # accessors are deprecated); cmp- prefix because wearOs uses androidx compose-ui names
 cmp-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
 cmp-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
-cmp-material = { module = "org.jetbrains.compose.material:material", version.ref = "composeMultiplatform" }
 cmp-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMaterial3" }
 cmp-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 cmp-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 cmp-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 cmp-ui-tooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "composeMultiplatform" }
 cmp-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "composeMultiplatform" }
-wear-compose-material = { group = "androidx.wear.compose", name = "compose-material", version.ref = "wearComposeMaterial" }
 wear-compose-material3 = { group = "androidx.wear.compose", name = "compose-material3", version.ref = "wearComposeMaterial3" }
 wear-compose-foundation = { group = "androidx.wear.compose", name = "compose-foundation", version.ref = "wearComposeFoundation" }
 androidx-test-runner = { module = "androidx.test:runner", version = "1.7.0" }
@@ -101,9 +100,9 @@ androidx-wear-tooling-preview = { group = "androidx.wear", name = "wear-tooling-
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 sqlDelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
-jetbrainsKotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 jetbrainsKotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }

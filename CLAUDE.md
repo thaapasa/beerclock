@@ -10,8 +10,15 @@ companion app. Package root is `fi.tuska.beerclock`.
 
 Modules:
 
-- `composeApp` — the Kotlin Multiplatform app (targets: `androidTarget`, `iosArm64`,
-  `iosSimulatorArm64`; iOS builds a static framework named `ComposeApp`)
+- `shared` — the Kotlin Multiplatform library holding all app code (Android via
+  `com.android.kotlin.multiplatform.library`, namespace
+  `fi.tuska.beerclock.shared`; iOS targets `iosArm64`/`iosSimulatorArm64` build a
+  static framework named `ComposeApp`). Also hosts `shared/wear-api/`, the
+  phone<->watch data contract compiled into both `shared` androidMain and
+  `wearOs` via srcDir sharing.
+- `androidApp` — thin Android application shell (`com.android.application`,
+  namespace/applicationId `fi.tuska.beerclock`): MainActivity, Application class,
+  manifest, launcher resources, instrumented tests
 - `wearOs` — Android-only Wear OS companion app (plain Jetpack Compose, not KMP)
 - `iosApp` — Xcode project wrapping the shared framework; entry point is
   `iosApp/iosApp/iOSApp.swift`, which calls `KoinKt.doInitKoin()`
@@ -21,11 +28,11 @@ Modules:
 ```bash
 ./gradlew check                        # run all tests + verifications (what CI runs)
 ./gradlew verifySqlDelightMigration    # verify .sqm migrations match .sq schema
-./gradlew :composeApp:installDebug     # install Android app on emulator/device
-./gradlew :composeApp:testDebugUnitTest --tests 'fi.tuska.beerclock.util.NumbersTest'  # single test class
+./gradlew :androidApp:installDebug     # install Android app on emulator/device
+./gradlew :shared:testAndroidHostTest --tests 'fi.tuska.beerclock.util.NumbersTest'  # single test class
 ```
 
-Common-code tests live in `composeApp/src/commonTest` and run on the Android/JVM
+Common-code tests live in `shared/src/commonTest` and run on the Android/JVM
 target via the test tasks above. iOS app is built/run through Xcode
 (`iosApp/iosApp.xcodeproj`).
 
@@ -34,9 +41,9 @@ with JDK 17.
 
 ## Source layout quirk
 
-Kotlin sources under `composeApp/src/*/kotlin/` do **not** include the
+Kotlin sources under `shared/src/*/kotlin/` do **not** include the
 `fi/tuska/beerclock` directory prefix — e.g. package `fi.tuska.beerclock.bac` lives in
-`composeApp/src/commonMain/kotlin/bac/`. Keep new files consistent with this.
+`shared/src/commonMain/kotlin/bac/`. Keep new files consistent with this.
 
 ## Architecture
 
@@ -45,7 +52,7 @@ Kotlin sources under `composeApp/src/*/kotlin/` do **not** include the
   The expect/actual pattern is used throughout for platform code (`util/`, `logging/`,
   `backup/`, `wear/`, dialogs, theme).
 - **Database: SQLDelight.** Schema `.sq` files in
-  `composeApp/src/commonMain/sqldelight/fi/tuska/beerclock/database/`, migrations in
+  `shared/src/commonMain/sqldelight/fi/tuska/beerclock/database/`, migrations in
   `../migrations/*.sqm` (migration verification is enabled; schema snapshots in
   `../databases/`). Android uses the requery SQLite backend; iOS uses the
   platform-provided SQLite. The app floor is iOS 18 (Xcode deployment target
@@ -91,9 +98,9 @@ user manages the exported files themselves — the app never uploads them anywhe
 
 App version name and code live in `gradle/libs.versions.toml`
 (`app-version-code`, `app-version-name`). Final Android versionCodes are derived:
-`composeApp` uses `code * 10`, `wearOs` uses `code * 10 + 1`. The iOS project
+`androidApp` uses `code * 10`, `wearOs` uses `code * 10 + 1`. The iOS project
 reads its versions from `iosApp/Configuration/Config.xcconfig`; run
-`./gradlew :composeApp:syncIosVersions` after bumping the catalog to keep them
+`./gradlew :shared:syncIosVersions` after bumping the catalog to keep them
 in sync.
 
 ## Docs
