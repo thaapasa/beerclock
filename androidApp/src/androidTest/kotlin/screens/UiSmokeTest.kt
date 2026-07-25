@@ -21,7 +21,7 @@ import org.koin.mp.KoinPlatform
  * Assumes an English system locale. The in-app locale preference is forced
  * to English in setup — connected runs keep existing app data, so a Finnish
  * locale chosen in the app would otherwise fail the label assertions.
- * Run manually: ./gradlew :composeApp:connectedDebugAndroidTest
+ * Run manually: ./gradlew :androidApp:connectedDebugAndroidTest
  */
 class UiSmokeTest {
 

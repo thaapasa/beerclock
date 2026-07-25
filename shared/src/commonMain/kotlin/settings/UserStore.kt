@@ -15,7 +15,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalTime
 
-internal class UserStore(
+class UserStore(
     private val store: PreferenceStore = koinGet(),
     private val prefs: GlobalUserPreferences = koinGet(),
 ) {

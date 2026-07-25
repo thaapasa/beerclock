@@ -1,9 +1,8 @@
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.sqlDelight)
@@ -15,14 +14,25 @@ kotlin {
         freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
-    androidTarget {
-        @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    androidLibrary {
+        // Must differ from androidApp's fi.tuska.beerclock so generated
+        // R/BuildConfig classes cannot collide on the app classpath
+        namespace = "fi.tuska.beerclock.shared"
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        minSdk = libs.versions.android.minSdk.get().toInt()
+
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
             freeCompilerArgs.addAll(
                 "-P",
                 "plugin:org.jetbrains.kotlin.parcelize:additionalAnnotation=fi.tuska.beerclock.util.CommonParcelize"
             )
+        }
+
+        withHostTestBuilder {
+        }.configure {
+            // Common code logs via android.util.Log; make it a no-op in JVM unit tests
+            isReturnDefaultValues = true
         }
     }
 
@@ -65,22 +75,9 @@ kotlin {
             implementation(libs.cmp.ui.test)
         }
 
-        androidUnitTest.dependencies {
-            implementation(libs.sqldelight.jvm)
-        }
-
-        androidInstrumentedTest.dependencies {
-            implementation(libs.kotlin.test)
-            implementation(libs.cmp.ui.test)
-            implementation(libs.androidx.test.runner)
-            implementation(project.dependencies.platform(libs.androidx.compose.bom))
-            implementation(libs.androidx.ui.test.junit4)
-            implementation(libs.androidx.espresso.core)
-        }
-
         androidMain {
             // Phone<->watch data-layer contract, shared with the wearOs module
-            kotlin.srcDir("../shared/wear-api")
+            kotlin.srcDir("wear-api")
         }
 
         androidMain.dependencies {
@@ -102,59 +99,16 @@ kotlin {
     }
 }
 
-android {
-    namespace = "fi.tuska.beerclock"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
-
-    sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
-    sourceSets["main"].res.srcDirs("src/androidMain/res")
-
-    defaultConfig {
-        applicationId = "fi.tuska.beerclock"
-        minSdk = libs.versions.android.minSdk.get().toInt()
-        targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = libs.versions.app.version.code.get().toInt() * 10
-        versionName = libs.versions.app.version.name.get()
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+// The host-test source set is created by withHostTestBuilder above; configure
+// its dependencies outside kotlin.sourceSets so ordering is explicit
+kotlin.sourceSets.named("androidHostTest") {
+    dependencies {
+        implementation(libs.sqldelight.jvm)
     }
-    bundle {
-        language {
-            enableSplit = false
-        }
-    }
-    packaging {
-        resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
-        }
-    }
-    buildTypes {
-        getByName("debug") {
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-DEBUG"
-        }
-        getByName("release") {
-            isMinifyEnabled = false
-        }
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    androidResources {
-        generateLocaleConfig = true
-    }
-    testOptions {
-        // Common code logs via android.util.Log; make it a no-op in JVM unit tests
-        unitTests.isReturnDefaultValues = true
-    }
-}
-
-dependencies {
-    debugImplementation(libs.cmp.ui.tooling)
 }
 
 // BUILD-11: keep the Xcode project's version numbers in sync with the version
-// catalog. Run before an iOS release: ./gradlew :composeApp:syncIosVersions
+// catalog. Run before an iOS release: ./gradlew :shared:syncIosVersions
 val syncIosVersions by tasks.registering {
     val versionName = libs.versions.app.version.name.get()
     val versionCode = libs.versions.app.version.code.get()

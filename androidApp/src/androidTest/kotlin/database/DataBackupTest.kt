@@ -18,7 +18,7 @@ import kotlin.test.assertFailsWith
  * by BeerApplication. Each test snapshots the current data first and restores
  * it afterwards, so existing data on the device/emulator survives.
  *
- * Run manually (not in CI): ./gradlew :composeApp:connectedDebugAndroidTest
+ * Run manually (not in CI): ./gradlew :androidApp:connectedDebugAndroidTest
  */
 class DataBackupTest : KoinComponent {
 
