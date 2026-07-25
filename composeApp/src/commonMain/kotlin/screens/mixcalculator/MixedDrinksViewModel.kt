@@ -18,7 +18,6 @@ import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.screens.library.create.CreateDrinkInfoScreen
 import fi.tuska.beerclock.ui.composables.SnackbarViewModel
-import fi.tuska.beerclock.ui.composables.showNotificationWithCancel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -90,8 +89,7 @@ class MixedDrinksViewModel(
 
     private fun showMixDeleted(mix: MixedDrink) {
         val strings = Strings.get()
-        showNotificationWithCancel(
-            snackbar,
+        showWithAction(
             strings.mixedDrinks.drinkDeleted(mix),
             strings.cancel
         ) {
@@ -102,8 +100,7 @@ class MixedDrinksViewModel(
 
     private fun showDrinkAdded(drink: DrinkInfo) {
         val strings = Strings.get()
-        showNotificationWithCancel(
-            snackbar,
+        showWithAction(
             strings.library.drinkAdded(drink),
             strings.remove
         ) {

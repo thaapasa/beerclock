@@ -29,7 +29,6 @@ import fi.tuska.beerclock.screens.library.create.CreateDrinkInfoScreen
 import fi.tuska.beerclock.screens.library.modify.EditDrinkInfoScreen
 import fi.tuska.beerclock.screens.newdrink.TextListInfo
 import fi.tuska.beerclock.ui.composables.SnackbarViewModel
-import fi.tuska.beerclock.ui.composables.showNotificationWithCancel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -163,8 +162,7 @@ class DrinkLibraryViewModel(
 
     private fun showDrinkAdded(drink: DrinkInfo) {
         val strings = Strings.get()
-        showNotificationWithCancel(
-            snackbar,
+        showWithAction(
             strings.library.drinkAdded(drink),
             strings.remove
         ) {
@@ -175,7 +173,7 @@ class DrinkLibraryViewModel(
 
     private fun showDrinkDeleted(drink: DrinkInfo) {
         val strings = Strings.get()
-        showNotificationWithCancel(snackbar, strings.library.drinkDeleted(drink), strings.cancel) {
+        showWithAction(strings.library.drinkDeleted(drink), strings.cancel) {
             val restored = drinks.insertDrinkInfo(
                 DrinkDetailsFromEditor.fromBasicInfo(drink, Clock.System.now())
             )

@@ -14,4 +14,7 @@ open class SnackbarViewModel(
     val snackbar: SnackbarHostState get() = SnackbarService.get().hostState
 
     fun showMessage(message: String) = SnackbarService.get().showMessage(message)
+
+    fun showWithAction(message: String, actionLabel: String, onAction: suspend () -> Unit) =
+        SnackbarService.get().showWithAction(message, actionLabel, onAction)
 }

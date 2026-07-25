@@ -6,6 +6,7 @@ import androidx.compose.material3.SnackbarResult
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 private val logger = getLogger("SnackbarService")
@@ -15,6 +16,9 @@ private val logger = getLogger("SnackbarService")
  * service, so they show on whatever screen is currently visible — previously
  * each ViewModel owned a host and a message could land on a host that was no
  * longer on screen.
+ *
+ * Only the latest message is shown: a new message cancels the current and any
+ * queued ones instead of letting SnackbarHostState queue them up one by one.
  */
 class SnackbarService(
     // Application scope: messages and their undo actions survive the screen
@@ -23,14 +27,21 @@ class SnackbarService(
 ) {
     val hostState = SnackbarHostState()
 
-    fun showMessage(message: String) {
-        scope.launch {
-            hostState.showSnackbar(message)
-        }
+    private var current: Job? = null
+
+    private fun showLatest(block: suspend () -> Unit) {
+        // Cancelling the previous job dismisses its visible snackbar (and
+        // drops it from the host's queue if it hasn't shown yet)
+        current?.cancel()
+        current = scope.launch { block() }
     }
 
-    fun showWithAction(message: String, actionLabel: String, onAction: suspend () -> Unit) {
-        scope.launch {
+    fun showMessage(message: String) = showLatest {
+        hostState.showSnackbar(message)
+    }
+
+    fun showWithAction(message: String, actionLabel: String, onAction: suspend () -> Unit) =
+        showLatest {
             // Short: with an actionLabel M3 defaults to Indefinite, which
             // would keep the message on screen until manually dismissed
             val result = hostState.showSnackbar(
@@ -46,7 +57,6 @@ class SnackbarService(
                 }
             }
         }
-    }
 
     companion object {
         fun get(): SnackbarService = koinGet()
