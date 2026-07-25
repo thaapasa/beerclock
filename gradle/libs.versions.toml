@@ -23,6 +23,10 @@ kotlin = "2.4.10"
 requery = "3.49.0"
 sqldelight = "2.3.2"
 voyager = "1.0.1"
+# Navigation 3 versions from the KMP wizard/docs baseline. The skew against
+# androidx-lifecycle 2.11.0-beta01 is intentional: match the template, don't chase latest
+navigation3 = "1.1.1"
+lifecycleNavigation3 = "2.10.0"
 playServicesWearable = "20.0.1"
 composeBom = "2026.06.01"
 wearComposeMaterial3 = "1.6.2"
@@ -70,6 +74,9 @@ compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 # Voyager provides navigation
 voyager = { module = "cafe.adriel.voyager:voyager-navigator", version.ref = "voyager" }
+# Navigation 3 (multiplatform); navigation3-common comes transitively
+navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+lifecycle-viewmodel-navigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycleNavigation3" }
 # SQL library
 sqldelight-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
 # JVM driver for running database tests without a device
@@ -106,3 +113,4 @@ composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "k
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 sqlDelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
 jetbrainsKotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
+kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
