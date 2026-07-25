@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import fi.tuska.beerclock.database.DatabaseInfo
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.graphs.GraphTheme
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.screens.disclosure.DisclosureScreen
@@ -17,8 +18,6 @@ import fi.tuska.beerclock.ui.composables.ScreenViewModelCleanup
 import fi.tuska.beerclock.ui.composables.ScreenViewModelStores
 import fi.tuska.beerclock.ui.composables.rememberWithDispose
 import fi.tuska.beerclock.ui.theme.AppTheme
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 private val logger = getLogger("App")
 
@@ -37,9 +36,10 @@ fun App() {
     }
 }
 
-class AppDataViewModel : ViewModel(), KoinComponent {
-    private val dbInfo: DatabaseInfo = get()
-    private val prefs: GlobalUserPreferences = get()
+class AppDataViewModel(
+    private val dbInfo: DatabaseInfo = koinGet(),
+    private val prefs: GlobalUserPreferences = koinGet(),
+) : ViewModel() {
 
     private fun hasAgreedToDisclosure() = prefs.prefs.hasAgreedDisclosure
 

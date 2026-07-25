@@ -1,5 +1,6 @@
 package fi.tuska.beerclock.settings
 
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.localization.AppLocale
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.ui.theme.ThemeSelection
@@ -13,12 +14,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalTime
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
-internal class UserStore : KoinComponent {
-    private val store: PreferenceStore = get()
-    private val prefs: GlobalUserPreferences = get()
+internal class UserStore(
+    private val store: PreferenceStore = koinGet(),
+    private val prefs: GlobalUserPreferences = koinGet(),
+) {
 
     suspend fun setLocale(locale: AppLocale?): Boolean =
         setPref({ prefs.prefs.locale == locale }, PreferenceKeys.locale, locale?.name ?: "") { copy(locale = locale) }

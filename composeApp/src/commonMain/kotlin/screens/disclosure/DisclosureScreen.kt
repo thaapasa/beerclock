@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.images.AppImage
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.screens.ParcelableScreen
@@ -32,8 +33,6 @@ import fi.tuska.beerclock.ui.composables.rememberWithDispose
 import fi.tuska.beerclock.ui.layout.SubLayout
 import fi.tuska.beerclock.util.CommonParcelize
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 @CommonParcelize
 object DisclosureScreen : ParcelableScreen {
@@ -97,9 +96,11 @@ fun DisclosurePage(innerPadding: PaddingValues) {
     }
 }
 
-class DisclosureViewModel(private val navigator: Navigator) : ViewModel(), KoinComponent {
-    val prefs: GlobalUserPreferences = get()
-    private val store = UserStore()
+internal class DisclosureViewModel(
+    private val navigator: Navigator,
+    val prefs: GlobalUserPreferences = koinGet(),
+    private val store: UserStore = koinGet(),
+) : ViewModel() {
 
     fun agreeToDisclosure() {
         launch {

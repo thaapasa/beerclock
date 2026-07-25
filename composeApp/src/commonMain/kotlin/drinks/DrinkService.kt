@@ -6,6 +6,7 @@ import app.cash.sqldelight.coroutines.mapToOne
 import fi.tuska.beerclock.database.BeerDatabase
 import fi.tuska.beerclock.database.fromDbTime
 import fi.tuska.beerclock.database.toDbTime
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.screens.statistics.StatisticsPeriod
 import fi.tuska.beerclock.settings.UserPreferences
@@ -19,17 +20,15 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Instant
 
 private val logger = getLogger("DrinkService")
 
-class DrinkService : KoinComponent {
-
-    val db: BeerDatabase = get()
-    private val times = DrinkTimeService()
-    private val wearSync = WearSyncService(this)
+class DrinkService(
+    val db: BeerDatabase = koinGet(),
+    private val times: DrinkTimeService = koinGet(),
+    private val wearSync: WearSyncService = koinGet(),
+) {
 
     suspend fun getDrinksForDay(date: LocalDate): List<DrinkRecordInfo> {
         val range = times.dayTimeRange(date)

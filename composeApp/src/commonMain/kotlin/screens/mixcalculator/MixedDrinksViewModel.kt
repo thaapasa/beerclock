@@ -5,9 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import cafe.adriel.voyager.navigator.Navigator
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkInfo
 import fi.tuska.beerclock.drinks.DrinkService
-import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.drinks.mix.MixedDrink
 import fi.tuska.beerclock.drinks.mix.MixedDrinkInfo
 import fi.tuska.beerclock.drinks.mix.MixedDrinkOverview
@@ -26,11 +26,11 @@ import kotlinx.coroutines.launch
 
 private val logger = getLogger("MixedDrinksVM")
 
-class MixedDrinksViewModel(val navigator: Navigator) :
-    SnackbarViewModel() {
-    private val mixService = MixedDrinksService()
-    private val times = DrinkTimeService()
-    private val drinks = DrinkService()
+class MixedDrinksViewModel(
+    val navigator: Navigator,
+    private val mixService: MixedDrinksService = koinGet(),
+    private val drinks: DrinkService = koinGet(),
+) : SnackbarViewModel() {
 
     var openedMix by mutableStateOf<MixedDrinkInfo?>(null)
         private set

@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import fi.tuska.beerclock.bac.BacFormulas
 import fi.tuska.beerclock.database.DrinkRecord
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.BasicDrinkInfo
 import fi.tuska.beerclock.drinks.Category
 import fi.tuska.beerclock.drinks.DrinkDetailsFromEditor
@@ -19,20 +20,19 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Clock
 import kotlin.time.Instant
 
 private val defaultDrink = BasicDrinkInfo.default
 
-open class DrinkEditorViewModel : ViewModel(), KoinComponent {
-    protected val drinkService = DrinkService()
-    private val times = DrinkTimeService()
-    private val prefs: GlobalUserPreferences = get()
+open class DrinkEditorViewModel(
+    protected val drinkService: DrinkService = koinGet(),
+    private val times: DrinkTimeService = koinGet(),
+    private val prefs: GlobalUserPreferences = koinGet(),
+    val eventBus: EventBus = koinGet(),
+) : ViewModel() {
 
     val drinks = mutableStateListOf<DrinkRecord>()
-    val eventBus: EventBus = get()
 
     var producer by mutableStateOf("")
     var name by mutableStateOf("")

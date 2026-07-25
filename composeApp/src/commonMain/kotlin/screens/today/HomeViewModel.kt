@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.bac.BacFormulas.bloodAlcoholConcentration
 import fi.tuska.beerclock.bac.BacStatus
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.images.AppIcon
@@ -26,8 +27,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -36,10 +35,11 @@ private val logger = getLogger("HomeViewModel")
 
 val pauseBetweenUpdates = 30.seconds
 
-class HomeViewModel : DrinkObservingViewModel(SnackbarHostState()),
-    BacStatusViewModel, KoinComponent {
-    private val times = DrinkTimeService()
-    private val prefs: GlobalUserPreferences = get()
+class HomeViewModel(
+    private val times: DrinkTimeService = koinGet(),
+    private val prefs: GlobalUserPreferences = koinGet(),
+) : DrinkObservingViewModel(SnackbarHostState()),
+    BacStatusViewModel {
     private val strings get() = Strings.get()
 
     private val bacGauge =

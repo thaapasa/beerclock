@@ -3,19 +3,17 @@ package fi.tuska.beerclock.drinks.mix
 import fi.tuska.beerclock.database.BeerDatabase
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 private val logger = getLogger("MixedDrinks")
 
-class MixedDrinksService : KoinComponent {
-    val db: BeerDatabase = get()
+class MixedDrinksService(val db: BeerDatabase = koinGet()) {
 
     suspend fun insertDrinkMix(mix: MixedDrink) {
         withContext(Dispatchers.IO) {

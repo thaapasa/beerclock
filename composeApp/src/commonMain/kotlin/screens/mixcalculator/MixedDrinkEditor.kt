@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.bac.BacFormulas
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.mix.MixedDrink
 import fi.tuska.beerclock.drinks.mix.MixedDrinkInfo
 import fi.tuska.beerclock.drinks.mix.MixedDrinkItem
@@ -40,8 +41,6 @@ import fi.tuska.beerclock.ui.components.GaugeValue
 import fi.tuska.beerclock.ui.components.UnitAvatar
 import fi.tuska.beerclock.ui.composables.ViewModel
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 private val logger = getLogger("MixedDrinkEditor")
 private val gap = 16.dp
@@ -124,15 +123,17 @@ fun ColumnScope.MixedDrinkEditor(vm: MixedDrinkEditorViewModel, onClose: () -> U
     }
 }
 
-class MixedDrinkEditorViewModel(proto: MixedDrink) : ViewModel(), KoinComponent {
+class MixedDrinkEditorViewModel(
+    proto: MixedDrink,
+    val prefs: GlobalUserPreferences = koinGet(),
+    val mixService: MixedDrinksService = koinGet(),
+) : ViewModel() {
     val id = proto.id
-    val prefs: GlobalUserPreferences = get()
     var name by mutableStateOf(proto.info.name)
     var instructions by mutableStateOf(proto.info.instructions ?: "")
     var image by mutableStateOf(proto.info.image)
     var category by mutableStateOf(proto.info.category)
     var items = mutableStateListOf<MixedDrinkItem>()
-    val mixService = MixedDrinksService()
     var itemEditor by mutableStateOf<MixedDrinkItemEditorViewModel?>(null)
         private set
 

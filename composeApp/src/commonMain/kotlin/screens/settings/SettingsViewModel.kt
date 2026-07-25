@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import fi.tuska.beerclock.backup.isDataImportExportSupported
 import fi.tuska.beerclock.backup.isJAlcoMeterImportSupported
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.settings.UserStore
 import fi.tuska.beerclock.ui.composables.ViewModel
@@ -16,17 +17,16 @@ import fi.tuska.beerclock.ui.theme.supportsDynamicTheme
 import fi.tuska.beerclock.wear.WearSyncService
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
-internal class SettingsViewModel(val snackbar: SnackbarHostState) : ViewModel(), KoinComponent {
-
+internal class SettingsViewModel(
+    val snackbar: SnackbarHostState,
     // Initialize editors based on the global state
-    private val prefs: GlobalUserPreferences = get()
-
-    // Push updated to user prefs using the UserStore. The updated will be automatically
+    private val prefs: GlobalUserPreferences = koinGet(),
+    // Push updates to user prefs using the UserStore. The updates will be automatically
     // reflected in the global user prefs state as well.
-    private val store = UserStore()
+    private val store: UserStore = koinGet(),
+    private val wearSync: WearSyncService = koinGet(),
+) : ViewModel() {
 
     val dynamicThemeSupported = supportsDynamicTheme()
 
@@ -49,19 +49,19 @@ internal class SettingsViewModel(val snackbar: SnackbarHostState) : ViewModel(),
 
     // Settings the watch displays (or that affect its BAC math) push a fresh
     // status on change (WEAR-02); setters report whether the value changed
-    fun saveWeight() = launch { if (store.setWeight(weightKg)) WearSyncService.triggerSync() }
-    fun saveGender() = launch { if (store.setGender(gender)) WearSyncService.triggerSync() }
+    fun saveWeight() = launch { if (store.setWeight(weightKg)) wearSync.triggerSync() }
+    fun saveGender() = launch { if (store.setGender(gender)) wearSync.triggerSync() }
     fun saveStartOfDay() =
-        launch { if (store.setStartOfDay(startOfDay)) WearSyncService.triggerSync() }
+        launch { if (store.setStartOfDay(startOfDay)) wearSync.triggerSync() }
     fun saveGramsInUnitText() =
-        launch { if (store.setAlcoholGramsInUnit(gramsInUnit)) WearSyncService.triggerSync() }
-    fun saveLocale() = launch { if (store.setLocale(locale)) WearSyncService.triggerSync() }
+        launch { if (store.setAlcoholGramsInUnit(gramsInUnit)) wearSync.triggerSync() }
+    fun saveLocale() = launch { if (store.setLocale(locale)) wearSync.triggerSync() }
     fun saveTheme() = launch { store.setTheme(theme) }
     fun saveDynamicPalette() = launch { store.setDynamicPalette(dynamicPalette) }
     fun saveDrivingLimitBac() = launch { store.setDrivingLimitBac(drivingLimitBac) }
-    fun saveMaxBAC() = launch { if (store.setMAXBac(maxBac)) WearSyncService.triggerSync() }
+    fun saveMaxBAC() = launch { if (store.setMAXBac(maxBac)) wearSync.triggerSync() }
     fun saveMaxDailyUnits() =
-        launch { if (store.setMaxDailyUnits(maxDailyUnits)) WearSyncService.triggerSync() }
+        launch { if (store.setMaxDailyUnits(maxDailyUnits)) wearSync.triggerSync() }
     fun saveMaxWeeklyUnits() = launch { store.setMaxWeeklyUnits(maxWeeklyUnits) }
 
     @Composable

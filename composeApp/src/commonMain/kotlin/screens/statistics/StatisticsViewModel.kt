@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import cafe.adriel.voyager.navigator.Navigator
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.drinks.DrinkUnitInfo
@@ -15,21 +16,18 @@ import fi.tuska.beerclock.util.TimeInterval
 import fi.tuska.beerclock.util.toList
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 private val logger = getLogger("StatisticsViewModel")
 
 class StatisticsViewModel(
     requestedPeriod: StatisticsPeriod?,
     private val previousData: StatisticsData? = null,
-) :
-    ViewModel(), KoinComponent {
+    val times: DrinkTimeService = koinGet(),
+    val drinkService: DrinkService = koinGet(),
+    private val prefs: GlobalUserPreferences = koinGet(),
+) : ViewModel() {
     lateinit var navigator: Navigator
-    val times = DrinkTimeService()
     val period = requestedPeriod ?: StatisticsWeek(times.currentDrinkDay())
-    val drinkService = DrinkService()
-    private val prefs: GlobalUserPreferences = get()
 
     init {
         logger.info("Loading statistics for $period: reference: ${period.date}, interval ${period.range}")

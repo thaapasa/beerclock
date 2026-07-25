@@ -12,13 +12,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.backup.processLocally
 import fi.tuska.beerclock.database.processSQLiteDatabase
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.ui.composables.SnackbarViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
 import kotlin.time.Clock
 
 
@@ -28,11 +28,10 @@ private val logger = getLogger("ImportJAlcoMeter")
 class ImportJAlcoMeterViewModel(
     private val context: Context,
     snackbar: SnackbarHostState,
-) : SnackbarViewModel(snackbar), KoinComponent {
+    private val drinkService: DrinkService = koinGet(),
+) : SnackbarViewModel(snackbar) {
     var importing by mutableStateOf(false)
         private set
-
-    private val drinkService: DrinkService = DrinkService()
 
     private var status by mutableStateOf<ImportStatus?>(null)
 

@@ -5,13 +5,12 @@ import android.net.Uri
 import androidx.compose.material3.SnackbarHostState
 import fi.tuska.beerclock.backup.copyToUri
 import fi.tuska.beerclock.database.exportDatabaseSnapshot
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import app.cash.sqldelight.db.SqlDriver
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import java.io.File
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
@@ -23,7 +22,8 @@ private val logger = getLogger("ExportData")
 class ExportDataViewModel(
     context: Context,
     snackbar: SnackbarHostState,
-) : ImportExportViewModel(context, snackbar), KoinComponent {
+    private val sqlDriver: SqlDriver = koinGet(),
+) : ImportExportViewModel(context, snackbar) {
 
     fun export(targetFile: Uri) {
         if (processing) return
@@ -38,7 +38,7 @@ class ExportDataViewModel(
                 // connection is open and includes pending WAL content (BUG-02)
                 val snapshot = File.createTempFile("beerclock-export", ".db", context.cacheDir)
                 val bytes = try {
-                    exportDatabaseSnapshot(get<SqlDriver>(), snapshot)
+                    exportDatabaseSnapshot(sqlDriver, snapshot)
                     snapshot.copyToUri(context, targetFile)
                 } finally {
                     snapshot.delete()

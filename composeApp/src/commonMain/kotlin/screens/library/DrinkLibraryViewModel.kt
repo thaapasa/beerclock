@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import cafe.adriel.voyager.navigator.Navigator
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.Category
 import fi.tuska.beerclock.drinks.DrinkDetails
 import fi.tuska.beerclock.drinks.DrinkDetailsFromEditor
@@ -35,8 +36,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Clock
 
 private val logger = getLogger("DrinkLibraryViewModel")
@@ -48,10 +47,10 @@ class DrinkLibraryViewModel(
     initialCategory: Category? = null,
     private val updateCategory: ((cat: Category?) -> Unit)? = null,
     snackbar: SnackbarHostState? = null,
+    private val drinks: DrinkService = koinGet(),
+    private val eventBus: EventBus = koinGet(),
 ) :
-    SnackbarViewModel(snackbar ?: SnackbarHostState()), KoinComponent {
-    private val drinks = DrinkService()
-    private val eventBus: EventBus = get()
+    SnackbarViewModel(snackbar ?: SnackbarHostState()) {
     var selectedCategory by mutableStateOf<Category?>(initialCategory)
         private set
 

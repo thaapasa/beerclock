@@ -1,6 +1,7 @@
 package fi.tuska.beerclock.wear
 
 import fi.tuska.beerclock.bac.BacStatus
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.DrinkTimeService
@@ -9,17 +10,20 @@ import fi.tuska.beerclock.settings.GlobalUserPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Clock
 
 private val logger = getLogger("WearSync")
 
-class WearSyncService(private val drinkService: DrinkService) : KoinComponent {
-    private val times = DrinkTimeService()
-    private val prefs: GlobalUserPreferences = get()
+class WearSyncService(
+    private val times: DrinkTimeService = koinGet(),
+    private val prefs: GlobalUserPreferences = koinGet(),
+    private val appScope: CoroutineScope = koinGet(),
+    // Lazy: DrinkService and WearSyncService reference each other; the drink
+    // service is only needed when a sync actually runs
+    drinkService: Lazy<DrinkService> = lazy { koinGet() },
+) {
+    private val drinkService: DrinkService by drinkService
 
     suspend fun getCurrentBacStatus(preloadedDrinks: List<DrinkRecordInfo>?): CurrentBacStatus {
         val today = times.currentDrinkDay()
@@ -49,24 +53,19 @@ class WearSyncService(private val drinkService: DrinkService) : KoinComponent {
         sendCurrentBacStatusToWatch(status)
     }
 
-    companion object {
-        // Application-scope so a sync survives the screen that triggered it
-        // (ViewModel scopes die on navigation)
-        private val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
-        /**
-         * Fire-and-forget push of the current status to the watch. Use from
-         * places that change data the watch shows (settings, import) but have
-         * no suitable long-lived scope (WEAR-02).
-         */
-        fun triggerSync() {
-            syncScope.launch {
-                try {
-                    WearSyncService(DrinkService()).sendStatusToWatch()
-                } catch (e: Exception) {
-                    // Fire-and-forget: a failed sync must never crash the app
-                    logger.error("Wear sync failed: $e")
-                }
+    /**
+     * Fire-and-forget push of the current status to the watch, run in the
+     * application scope so it survives the screen that triggered it. Use from
+     * places that change data the watch shows (settings, import) but have no
+     * suitable long-lived scope (WEAR-02).
+     */
+    fun triggerSync() {
+        appScope.launch(Dispatchers.IO) {
+            try {
+                sendStatusToWatch()
+            } catch (e: Exception) {
+                // Fire-and-forget: a failed sync must never crash the app
+                logger.error("Wear sync failed: $e")
             }
         }
     }

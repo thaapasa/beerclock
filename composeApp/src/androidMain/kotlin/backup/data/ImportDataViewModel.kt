@@ -7,14 +7,13 @@ import fi.tuska.beerclock.backup.processLocally
 import fi.tuska.beerclock.database.BackupVersionTooNewException
 import fi.tuska.beerclock.database.BeerDatabase
 import fi.tuska.beerclock.database.importDatabaseFromBackup
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.wear.WearSyncService
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import app.cash.sqldelight.db.SqlDriver
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Clock
 
 private val logger = getLogger("ImportData")
@@ -22,7 +21,10 @@ private val logger = getLogger("ImportData")
 class ImportDataViewModel(
     context: Context,
     snackbar: SnackbarHostState,
-) : ImportExportViewModel(context, snackbar), KoinComponent {
+    private val db: BeerDatabase = koinGet(),
+    private val sqlDriver: SqlDriver = koinGet(),
+    private val wearSync: WearSyncService = koinGet(),
+) : ImportExportViewModel(context, snackbar) {
 
     fun import(sourceFile: Uri) {
         if (processing) return
@@ -38,12 +40,12 @@ class ImportDataViewModel(
                 // single transaction on the open connection (see BUG-02); a
                 // failure or cancellation rolls back instead of corrupting
                 sourceFile.processLocally(context, suffix = ".db") { temp ->
-                    importDatabaseFromBackup(context, get<BeerDatabase>(), get<SqlDriver>(), temp)
+                    importDatabaseFromBackup(context, db, sqlDriver, temp)
                 }
                 val delta = Clock.System.now() - startTime
                 logger.info("Imported DB content in $delta")
                 // Imported data replaces everything the watch shows (WEAR-02)
-                WearSyncService.triggerSync()
+                wearSync.triggerSync()
                 showMessage(
                     strings.settings.importDataMsgComplete(
                         displayName,

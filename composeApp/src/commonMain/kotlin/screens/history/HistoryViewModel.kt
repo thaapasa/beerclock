@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.navigator.Navigator
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.events.DrinkRecordDeletedEvent
@@ -29,8 +30,6 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 private val logger = getLogger("HistoryViewModel")
 
@@ -38,15 +37,13 @@ class HistoryViewModel(
     atDate: LocalDate?,
     initialDailyGaugeValue: Double = 0.0,
     initialWeeklyGaugeValue: Double = 0.0,
+    private val times: DrinkTimeService = koinGet(),
+    private val eventBus: EventBus = koinGet(),
+    private val prefs: GlobalUserPreferences = koinGet(),
 ) :
     DrinkObservingViewModel(SnackbarHostState()),
-    BacStatusViewModel,
-    KoinComponent {
+    BacStatusViewModel {
     lateinit var navigator: Navigator
-    private val times = DrinkTimeService()
-    private val eventBus: EventBus = get()
-
-    private val prefs: GlobalUserPreferences = get()
     private val strings get() = Strings.get()
 
     val date = atDate ?: times.currentDrinkDay()

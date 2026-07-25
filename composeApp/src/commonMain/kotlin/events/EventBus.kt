@@ -1,13 +1,12 @@
 package fi.tuska.beerclock.events
 
 
+import fi.tuska.beerclock.di.koinGet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
 
 class EventBus {
     // No replay: the app-level DrinkEventNotifier is alive before any event is
@@ -21,8 +20,10 @@ class EventBus {
 }
 
 
-class EventObserver(val coroutineScope: CoroutineScope) : KoinComponent {
-    val eventBus: EventBus by inject()
+class EventObserver(
+    val coroutineScope: CoroutineScope,
+    val eventBus: EventBus = koinGet(),
+) {
 
     // Generic function to observe specific event types
     inline fun <reified T : Event> observeEventsOfType(

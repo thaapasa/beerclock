@@ -137,6 +137,21 @@ drinks of an aggregate while its detail flow is collected → no crash.
 
 **Effort:** Medium. **Pairs well with:** ARCH-05.
 
+**Status: DONE 2026-07-25.** Services (`DrinkService`, `DrinkTimeService`,
+`MixedDrinksService`, `UserStore`, `WearSyncService`, `SnackbarService`,
+`DrinkEventNotifier`) are registered as singles in `commonModule()` with
+constructor injection; one application `CoroutineScope` (SupervisorJob +
+Main + logging exception handler) is provided by Koin and injected into
+snackbar/notifier/wear-sync work. Consumers take dependencies as constructor
+parameters defaulting to `di/koinGet()` (global-Koin resolve), so ViewModels
+created in composables get the shared singletons while tests can pass
+substitutes without a Koin swap. The DrinkService↔WearSyncService cycle is
+broken with a `Lazy` on the sync side; `WearSyncService.triggerSync()` is now
+an instance method. `KoinComponent` remains only at true entry points
+(`Strings` companion, `Theme`) and in the ARCH-05 value objects
+(`BasicDrinkInfo`, `MixedDrink*`, `BacStatus`, `BacGraphData`,
+`StatisticsData`), which are that item's scope.
+
 **Problem:** Koin is used as a pure service locator. `commonModule()`
 (`di/Koin.kt:24-39`) registers only ~5 things; everything else is `new`-ed ad hoc
 and reaches into Koin via `KoinComponent` + field `get()`:

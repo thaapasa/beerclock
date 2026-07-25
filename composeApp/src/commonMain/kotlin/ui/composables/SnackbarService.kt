@@ -2,12 +2,10 @@ package fi.tuska.beerclock.ui.composables
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.logging.getLogger
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.koin.core.component.KoinComponent
 
 private val logger = getLogger("SnackbarService")
 
@@ -17,12 +15,12 @@ private val logger = getLogger("SnackbarService")
  * each ViewModel owned a host and a message could land on a host that was no
  * longer on screen.
  */
-class SnackbarService {
-    val hostState = SnackbarHostState()
-
+class SnackbarService(
     // Application scope: messages and their undo actions survive the screen
     // that triggered them
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val scope: CoroutineScope = koinGet(),
+) {
+    val hostState = SnackbarHostState()
 
     fun showMessage(message: String) {
         scope.launch {
@@ -47,7 +45,7 @@ class SnackbarService {
         }
     }
 
-    companion object : KoinComponent {
-        fun get(): SnackbarService = getKoin().get()
+    companion object {
+        fun get(): SnackbarService = koinGet()
     }
 }

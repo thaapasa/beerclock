@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.database.DatabaseInfo
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.images.AppImage
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.localization.TextWithLinks
@@ -33,8 +34,6 @@ import fi.tuska.beerclock.util.CommonParcelize
 import fi.tuska.beerclock.util.getAppVersion
 import fi.tuska.beerclock.util.getDeviceModel
 import fi.tuska.beerclock.util.getOSVersion
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 @CommonParcelize
 object AboutScreen : ParcelableScreen {
@@ -98,8 +97,7 @@ fun AboutPage(innerPadding: PaddingValues) {
 }
 
 
-class AboutViewModel : ViewModel(), KoinComponent {
-    val dbInfo: DatabaseInfo = get()
+class AboutViewModel(val dbInfo: DatabaseInfo = koinGet()) : ViewModel() {
     val appVersion = getAppVersion()
     val deviceModel = getDeviceModel()
     val osVersion = getOSVersion()

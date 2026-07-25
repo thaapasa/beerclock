@@ -10,12 +10,11 @@ import androidx.compose.runtime.setValue
 import fi.tuska.beerclock.backup.processLocally
 import fi.tuska.beerclock.database.processSQLiteDatabase
 import fi.tuska.beerclock.ui.composables.SnackbarViewModel
-import org.koin.core.component.KoinComponent
 
 data class BackupDataInfo(val drinkLibraryEntries: Long, val drinkRecordEntries: Long)
 
 open class ImportExportViewModel(val context: Context, snackbar: SnackbarHostState) :
-    SnackbarViewModel(snackbar), KoinComponent {
+    SnackbarViewModel(snackbar) {
     var processing by mutableStateOf(false)
         protected set
 

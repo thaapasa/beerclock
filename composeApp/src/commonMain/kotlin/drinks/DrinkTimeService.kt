@@ -1,5 +1,6 @@
 package fi.tuska.beerclock.drinks
 
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.util.MinutesInDay
 import fi.tuska.beerclock.util.TimeInterval
@@ -16,8 +17,6 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -27,8 +26,7 @@ import kotlin.time.Instant
  * in which case drinks that are consumed before that time are shown in the list for the
  * previous day.
  */
-class DrinkTimeService : KoinComponent {
-    private val prefs: GlobalUserPreferences = get()
+class DrinkTimeService(private val prefs: GlobalUserPreferences = koinGet()) {
 
     val zone = TimeZone.currentSystemDefault()
 

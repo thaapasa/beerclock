@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import cafe.adriel.voyager.navigator.Navigator
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.BasicDrinkInfo
 import fi.tuska.beerclock.drinks.DrinkDetailsFromEditor
 import fi.tuska.beerclock.drinks.DrinkInfo
@@ -33,8 +34,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 
 private val logger = getLogger("NewDrinkViewModel")
 
@@ -45,11 +44,11 @@ class NewDrinkViewModel(
     private val navigator: Navigator,
     private val date: LocalDate?,
     searchString: String? = null,
+    private val drinks: DrinkService = koinGet(),
+    private val eventBus: EventBus = koinGet(),
     private val updateSearch: (query: String) -> Unit,
-) : SnackbarViewModel(SnackbarHostState()), KoinComponent {
-    private val drinks = DrinkService()
+) : SnackbarViewModel(SnackbarHostState()) {
     private val libraryVm = DrinkLibraryViewModel(navigator, snackbar = snackbar)
-    private val eventBus: EventBus = get()
 
     override fun onDispose() {
         super.onDispose()

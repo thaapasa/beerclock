@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.mix.MixedDrink
 import fi.tuska.beerclock.drinks.mix.MixedDrinkInfo
 import fi.tuska.beerclock.drinks.mix.MixedDrinksService
@@ -135,8 +136,10 @@ fun MixedDrinkDialogButtons(
     }
 }
 
-class MixedDrinkDialogViewModel(private val mix: MixedDrinkInfo) : ViewModel() {
-    private val mixService = MixedDrinksService()
+class MixedDrinkDialogViewModel(
+    private val mix: MixedDrinkInfo,
+    private val mixService: MixedDrinksService = koinGet(),
+) : ViewModel() {
     var mixData by mutableStateOf<MixedDrink?>(null)
         private set
 
