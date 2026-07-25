@@ -1,5 +1,6 @@
 package fi.tuska.beerclock.ui.composables
 
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import fi.tuska.beerclock.di.koinGet
@@ -30,10 +31,12 @@ class SnackbarService(
 
     fun showWithAction(message: String, actionLabel: String, onAction: suspend () -> Unit) {
         scope.launch {
+            // Short: with an actionLabel M3 defaults to Indefinite, which
+            // would keep the message on screen until manually dismissed
             val result = hostState.showSnackbar(
                 message = message,
                 actionLabel = actionLabel,
-                withDismissAction = true,
+                duration = SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) {
                 try {
