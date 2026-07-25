@@ -23,8 +23,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
-expect fun getFullscreenDialogSafeAreaPadding(): PaddingValues
-
 val FullScreenDialogProperties =
     DialogProperties(
         dismissOnBackPress = true,

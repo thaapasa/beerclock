@@ -60,7 +60,7 @@ they may have drifted.
 | [x] | ARCH-05 | Decouple domain value objects from Koin | Medium |
 | [~] | ARCH-06 | Calculator divergence now pinned by tests; structural merge deferred (see architecture.md) | Medium |
 | [x] | ARCH-07 | Stop caching `Strings.get()` in ViewModel fields | Small |
-| [~] | ARCH-08 | Housekeeping: a/b/c/d/e/f/g/h/i/j/k done; l (iOS deprecated APIs) remains | Small each |
+| [x] | ARCH-08 | Housekeeping (all items a–l done) | Small each |
 
 ### Build & tooling — [build.md](build.md)
 

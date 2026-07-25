@@ -347,4 +347,7 @@ Each is trivial-to-small; safe for any session to pick up individually.
 - **ARCH-08l** iOS deprecated APIs: `iosMain/.../Dialog.ios.kt:12` uses
   `UIApplication.keyWindow` (zero padding when nil on multi-scene);
   `Links.ios.kt:12` uses deprecated `openURL:` and ignores the failure result
-  (Android path logs failures).
+  (Android path logs failures). **DONE 2026-07-25:** both were dead code and
+  are deleted instead of modernized — links open via Compose
+  `LinkAnnotation.Url` (platform UriHandler), and
+  `getFullscreenDialogSafeAreaPadding` had no callers.
