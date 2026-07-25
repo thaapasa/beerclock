@@ -14,6 +14,10 @@ struct ComposeView: UIViewControllerRepresentable {
 struct ContentView: View {
     var body: some View {
         ComposeView()
-            .ignoresSafeArea(.keyboard) // Compose has own keyboard handler
+            // Compose must span the full screen and apply safe-area insets
+            // itself (Scaffold/TopAppBar/NavigationBar do this); letting
+            // SwiftUI inset the view as well doubles every bar's padding
+            // (BUG-16). .all also covers the keyboard, which Compose handles.
+            .ignoresSafeArea(.all)
     }
 }
