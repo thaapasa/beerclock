@@ -2,7 +2,6 @@ package fi.tuska.beerclock.drinks
 
 import fi.tuska.beerclock.database.DrinkLibrary
 import fi.tuska.beerclock.images.DrinkImage
-import fi.tuska.beerclock.util.CommonParcelize
 import kotlinx.serialization.Serializable
 
 /**
@@ -10,7 +9,6 @@ import kotlinx.serialization.Serializable
  * to create new drink record entries.
  */
 @Serializable
-@CommonParcelize
 class DrinkInfo(
     val id: Long,
     private val info: BasicDrinkInfo,

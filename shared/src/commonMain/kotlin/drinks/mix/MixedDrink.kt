@@ -9,14 +9,10 @@ import fi.tuska.beerclock.drinks.BasicDrinkInfo
 import fi.tuska.beerclock.drinks.Category
 import fi.tuska.beerclock.images.DrinkImage
 import fi.tuska.beerclock.settings.UserPreferences
-import fi.tuska.beerclock.util.CommonIgnoredOnParcel
-import fi.tuska.beerclock.util.CommonParcelable
-import fi.tuska.beerclock.util.CommonParcelize
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
 @Serializable
-@CommonParcelize
 data class MixedDrinkInfo(
     val id: Long? = null,
     val name: String,
@@ -26,7 +22,7 @@ data class MixedDrinkInfo(
     // Content-derived so equal-content objects compare equal (DB rows override
     // with the stable "$id-$version" key)
     val key: String = "$id-$name-$instructions-${image.name}-$category",
-) : KeyedObject(), CommonParcelable {
+) : KeyedObject() {
 
     @Transient
     internal override val identityKey: String = key
@@ -55,13 +51,11 @@ data class MixedDrinkInfo(
 }
 
 
-@CommonParcelize
 data class MixedDrinkOverview(
     val info: MixedDrinkInfo,
     val quantityLiters: Double,
     val alcoholLiters: Double,
-) : KeyedObject(), CommonParcelable {
-    @CommonIgnoredOnParcel
+) : KeyedObject() {
     val key = info.key
 
     internal override val identityKey: String get() = info.key
@@ -96,7 +90,6 @@ data class MixedDrinkOverview(
 
 
 @Serializable
-@CommonParcelize
 data class MixedDrinkItem(
     val id: Long? = null,
     val name: String,
@@ -105,13 +98,12 @@ data class MixedDrinkItem(
     // Content-derived so equal-content objects compare equal (DB rows override
     // with the stable "$id-$version" key)
     val key: String = "$id-$name-$abvPercentage-$quantityCl",
-) : KeyedObject(), CommonParcelable {
+) : KeyedObject() {
 
     @Transient
     internal override val identityKey: String = key
 
     @Transient
-    @CommonIgnoredOnParcel
     val totalAlcoholGrams =
         BacFormulas.getAlcoholGrams(quantityCl = quantityCl, abvPercentage = abvPercentage)
 
@@ -131,29 +123,22 @@ data class MixedDrinkItem(
 
 
 @Serializable
-@CommonParcelize
 data class MixedDrink(
     val info: MixedDrinkInfo,
     val items: List<MixedDrinkItem>,
-) : CommonParcelable {
+) {
     @Transient
-    @CommonIgnoredOnParcel
     val id = info.id
     @Transient
-    @CommonIgnoredOnParcel
     val key = info.key
 
     @Transient
-    @CommonIgnoredOnParcel
     val totalQuantityCl = items.sumOf { it.quantityCl }
     @Transient
-    @CommonIgnoredOnParcel
     val totalAlcoholGrams = items.sumOf { it.totalAlcoholGrams }
     @Transient
-    @CommonIgnoredOnParcel
     val totalAlcoholCl = items.sumOf { it.quantityCl * it.abvPercentage / 100.0 }
     @Transient
-    @CommonIgnoredOnParcel
     val totalAbv = if (totalQuantityCl > 0) (totalAlcoholCl / totalQuantityCl) * 100.0 else 0.0
 
     fun totalUnits(prefs: UserPreferences): Double =
