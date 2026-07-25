@@ -152,16 +152,15 @@ dialect, Koin 4.2.2, kotlinx-datetime 0.8.0, coroutines 1.11.0, koalaplot
 0.11.2 (API breaks ported in graphs/), full Wear stack at wear-compose 1.6.2.
 
 Deliberately NOT taken, follow-ups for a future item:
-- **AGP 9.x + Gradle 9.x** — breaking major; wrapper stays 8.13 (AGP 8.13's
-  floor). KGP now warns Gradle 8.13 is deprecated, so this moves up in
-  priority. IMPORTANT: on AGP 9 the single-module layout (KMP androidTarget +
-  com.android.application in one module) is on the way out — the current KMP
-  template splits into a shared module using the new
-  com.android.kotlin.multiplatform.library plugin plus a thin androidApp.
-  Owner's reference project at ../LatestKmpTest (Gradle 9.1 + AGP 9.0.1) shows
-  the target shape, incl. the new withHostTest/withDeviceTestBuilder test DSL.
-- **androidx lifecycle 2.11** — requires compileSdk 37, above AGP 8.13's
-  ceiling; pinned to 2.10.0. Revisit with the AGP 9 move.
+- **AGP 9.x + Gradle 9.x** — **DONE 2026-07-25** on `agp9-restructure`:
+  module split (composeApp → `shared` KMP library on
+  com.android.kotlin.multiplatform.library + thin `androidApp`), then
+  Gradle 9.1.0 + AGP 9.0.1 (built-in Kotlin: kotlin-android plugin removed
+  from androidApp/wearOs).
+- **androidx lifecycle 2.11** — **DONE 2026-07-25**: JetBrains multiplatform
+  line at 2.11.0-beta01, the last 2.11.x accepting compileSdk 36 (beta02+
+  and stable require compileSdk 37 + AGP 9.1). Revisit with next compileSdk
+  bump.
 - **Voyager** — stays 1.0.1 (works under Kotlin 2.4 incl. K/N native cache);
   new upstream line uses a `<kotlin>-<cmp>` versioning scheme. Superseded by
   ARCH-01 direction anyway.
