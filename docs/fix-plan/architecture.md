@@ -162,9 +162,8 @@ created in composables get the shared singletons while tests can pass
 substitutes without a Koin swap. The DrinkService↔WearSyncService cycle is
 broken with a `Lazy` on the sync side; `WearSyncService.triggerSync()` is now
 an instance method. `KoinComponent` remains only at true entry points
-(`Strings` companion, `Theme`) and in the ARCH-05 value objects
-(`BasicDrinkInfo`, `MixedDrink*`, `BacStatus`, `BacGraphData`,
-`StatisticsData`), which are that item's scope.
+(`Strings` companion, `Theme`); ARCH-05 later removed it from the value
+objects as well.
 
 **Problem:** Koin is used as a pure service locator. `commonModule()`
 (`di/Koin.kt:24-39`) registers only ~5 things; everything else is `new`-ed ad hoc

@@ -5,8 +5,12 @@ import fi.tuska.beerclock.bac.InstantBacCalculator
 import fi.tuska.beerclock.settings.UserPreferences
 import fi.tuska.beerclock.testutil.startTestKoin
 import fi.tuska.beerclock.testutil.stopTestKoin
+import fi.tuska.beerclock.util.TimeInterval
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.test.AfterTest
@@ -95,6 +99,44 @@ class DrinkTimeServiceTest {
         val range = service.currentWeekRange(LocalDate(2026, 1, 1))
         assertEquals(service.dayStartTime(LocalDate(2025, 12, 29)), range.start)
         assertEquals(service.dayStartTime(LocalDate(2026, 1, 5)), range.end)
+    }
+
+    @Test
+    fun lengthInDaysCountsDrinkingDays() {
+        val service = DrinkTimeService()
+        val interval = service.intervalOfDays(LocalDate(2025, 7, 1), LocalDate(2025, 7, 8))
+        assertEquals(7, service.lengthInDays(interval, historicalDates = false))
+        // Fully in the past, so the historical clamp changes nothing
+        assertEquals(7, service.lengthInDays(interval, historicalDates = true))
+    }
+
+    @Test
+    fun lengthInDaysUsesDrinkingDayBoundaries() {
+        val service = DrinkTimeService()
+        // 02:00 local is before the 04:00 day start, so both endpoints map to
+        // the previous drinking day: Jul 1 .. Jul 5 -> 4 days
+        val interval = TimeInterval(
+            start = Instant.parse("2025-07-01T23:00:00Z"),
+            end = Instant.parse("2025-07-05T23:00:00Z"),
+        )
+        assertEquals(4, service.lengthInDays(interval, historicalDates = false))
+    }
+
+    @Test
+    fun lengthInDaysClampsFutureDays() {
+        val service = DrinkTimeService()
+        val today = service.currentDrinkDay()
+        val future = service.intervalOfDays(
+            today.plus(1, DateTimeUnit.DAY), today.plus(5, DateTimeUnit.DAY)
+        )
+        assertEquals(0, service.lengthInDays(future, historicalDates = true))
+        assertEquals(4, service.lengthInDays(future, historicalDates = false))
+
+        val spanning = service.intervalOfDays(
+            today.minus(3, DateTimeUnit.DAY), today.plus(3, DateTimeUnit.DAY)
+        )
+        assertEquals(3, service.lengthInDays(spanning, historicalDates = true))
+        assertEquals(6, service.lengthInDays(spanning, historicalDates = false))
     }
 
     @Test

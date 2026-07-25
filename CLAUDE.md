@@ -48,7 +48,10 @@ Kotlin sources under `shared/src/*/kotlin/` do **not** include the
 ## Architecture
 
 - **DI: Koin.** `di/Koin.kt` defines `commonModule()` plus `expect fun platformModule()`
-  with actuals in `androidMain`/`iosMain`. Services are resolved via `KoinComponent`.
+  with actuals in `androidMain`/`iosMain`. Services are registered as singles in
+  `commonModule()`; consumers take dependencies as constructor parameters defaulting
+  to `di/koinGet()` (tests can pass substitutes directly). `KoinComponent` survives
+  only at true entry points (`Strings` companion, `Theme`).
   The expect/actual pattern is used throughout for platform code (`util/`, `logging/`,
   `backup/`, `wear/`, dialogs, theme).
 - **Database: SQLDelight.** Schema `.sq` files in

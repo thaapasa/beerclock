@@ -50,10 +50,15 @@ class SnackbarService(
                 duration = SnackbarDuration.Short,
             )
             if (result == SnackbarResult.ActionPerformed) {
-                try {
-                    onAction()
-                } catch (e: Exception) {
-                    logger.error("Snackbar action failed: ${e.stackTraceToString()}")
+                // Launch outside the show job: a newer message dismisses this
+                // snackbar by cancelling the show job, but must not cancel an
+                // action that is already running
+                scope.launch {
+                    try {
+                        onAction()
+                    } catch (e: Exception) {
+                        logger.error("Snackbar action failed: ${e.stackTraceToString()}")
+                    }
                 }
             }
         }
