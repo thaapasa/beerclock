@@ -32,8 +32,8 @@ pins; the CMP plugin resolves Android artifacts itself. Then delete orphaned
 
 Also non-standard: both `compose.material` **and** `compose.material3` in
 commonMain (`composeApp/build.gradle.kts:49-50`) — doubles design-system payload.
-Check which M2 usages remain and migrate to M3 only (may be a larger UI task;
-if so, split it out).
+**RESOLVED 2026-07-25** (`agp9-restructure`): no M2 usages remained; dependency
+deleted. Watch UI also migrated to Wear Compose Material 3 in the same batch.
 
 ## BUILD-04 — wearOs: dead composeOptions, deprecated kotlinOptions, BOM bypass
 
