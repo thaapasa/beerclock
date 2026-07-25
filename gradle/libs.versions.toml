@@ -10,7 +10,9 @@ android-targetSdk = "36"
 wear-targetSdk = "34"
 androidx-activity = "1.13.0"
 androidx-datastore = "1.1.7"
-androidx-lifecycle = "2.10.0"
+# Pinned to beta01: later 2.11.x map to androidx lifecycle builds that demand
+# compileSdk 37 + AGP 9.1; revisit with the next compileSdk bump
+androidx-lifecycle = "2.11.0-beta01"
 composeMultiplatform = "1.11.1"
 # Compose Material3 is versioned separately from the rest of Compose Multiplatform
 composeMaterial3 = "1.9.0"
