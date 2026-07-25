@@ -1,22 +1,25 @@
 package fi.tuska.beerclock.bac
 
 import fi.tuska.beerclock.bac.AlcoholAtTime.Companion.interpolateFromList
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.settings.GlobalUserPreferences
+import fi.tuska.beerclock.settings.UserPreferences
 import kotlinx.datetime.LocalDate
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-class BacStatus(sortedInputDrinks: List<DrinkRecordInfo>, drinkDay: LocalDate) : KoinComponent {
-
-    private val times = DrinkTimeService()
-    private val dayStart = times.dayStartTime(drinkDay)
+class BacStatus(
+    sortedInputDrinks: List<DrinkRecordInfo>,
+    drinkDay: LocalDate,
+    private val times: DrinkTimeService = koinGet(),
     // Snapshot of the preferences this status was calculated with
-    private val prefs = get<GlobalUserPreferences>().prefs
+    private val prefs: UserPreferences = koinGet<GlobalUserPreferences>().prefs,
+) {
+
+    private val dayStart = times.dayStartTime(drinkDay)
 
     fun drivingLimitBac() = prefs.drivingLimitBac
 

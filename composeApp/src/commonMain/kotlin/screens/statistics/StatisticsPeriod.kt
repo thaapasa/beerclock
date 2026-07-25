@@ -25,7 +25,6 @@ abstract class StatisticsPeriod(
     val period: StatisticsPeriodType,
 ) : CommonParcelable {
     abstract val range: TimeInterval
-    private val times = DrinkTimeService()
     open fun toYear() = StatisticsYear(date)
     open fun toMonth() = StatisticsMonth(date)
     open fun toWeek() = StatisticsWeek(date)
@@ -49,7 +48,7 @@ class StatisticsYear(
     @CommonIgnoredOnParcel
     val year = date.year
     @CommonIgnoredOnParcel
-    override val range = TimeInterval.ofYear(year)
+    override val range = DrinkTimeService().intervalOfYear(year)
 
     override fun toYear() = this
     override fun toString() = "Year $year"
@@ -71,7 +70,7 @@ class StatisticsMonth(
     @CommonIgnoredOnParcel
     val month = date.month
     @CommonIgnoredOnParcel
-    override val range = TimeInterval.ofMonth(year, month)
+    override val range = DrinkTimeService().intervalOfMonth(year, month)
 
     override fun toMonth() = this
     override fun toString() = "Month $year/${(month.ordinal + 1).zeroPad(2)}"
@@ -91,7 +90,7 @@ class StatisticsWeek(
     @CommonIgnoredOnParcel
     val weekOfYear = date.toWeekOfYear()
     @CommonIgnoredOnParcel
-    override val range = TimeInterval.ofWeek(weekOfYear)
+    override val range = DrinkTimeService().intervalOfWeek(weekOfYear)
 
     override fun toWeek() = this
     override fun toString() = "Week ${weekOfYear.year}-${weekOfYear.weekNumber.zeroPad(2)}"

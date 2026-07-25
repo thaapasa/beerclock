@@ -111,7 +111,7 @@ class HomeViewModel(
         val dayStart = times.dayStartTime(drinkDay)
         drinks.addAll(newDrinks.filter { it.time >= dayStart })
         bacStatus = BacStatus(newDrinks, drinkDay)
-        dailyUnitsGauge.setValue(drinks.sumOf { it.units() }, prefs.prefs.maxDailyUnits)
+        dailyUnitsGauge.setValue(drinks.sumOf { it.units(prefs.prefs) }, prefs.prefs.maxDailyUnits)
         weeklyUnitsGauge.setValue(weekUnits, prefs.prefs.maxWeeklyUnits)
         updateBacStatus()
     }

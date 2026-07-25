@@ -3,7 +3,11 @@ package fi.tuska.beerclock.drinks
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.util.MinutesInDay
+import fi.tuska.beerclock.util.OneMonth
+import fi.tuska.beerclock.util.OneWeek
 import fi.tuska.beerclock.util.TimeInterval
+import fi.tuska.beerclock.util.WeekOfYear
+import fi.tuska.beerclock.util.firstDayOfWeek
 import fi.tuska.beerclock.util.fromMinutesOfDay
 import fi.tuska.beerclock.util.getFirstDayOfWeek
 import fi.tuska.beerclock.util.toMinutesOfDay
@@ -12,7 +16,9 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
@@ -96,6 +102,46 @@ class DrinkTimeService(private val prefs: GlobalUserPreferences = koinGet()) {
      */
     fun dayTimeRange(from: LocalDate, to: LocalDate = from): TimeInterval =
         TimeInterval(dayStartTime(from), dayEndTime(to))
+
+    /**
+     * @return closed-open range of the given days (start date's day start is
+     * included, end date's is not), aligned to drinking-day boundaries.
+     */
+    fun intervalOfDays(startDate: LocalDate, endDate: LocalDate): TimeInterval =
+        TimeInterval(start = dayStartTime(startDate), end = dayStartTime(endDate))
+
+    fun intervalOfYear(year: Int): TimeInterval {
+        val startDay = LocalDate(year = year, month = Month.JANUARY, day = 1)
+        val endDay = LocalDate(year = year + 1, month = Month.JANUARY, day = 1)
+        return intervalOfDays(startDay, endDay)
+    }
+
+    fun intervalOfMonth(year: Int, month: Month): TimeInterval {
+        val startDay = LocalDate(year = year, month = month, day = 1)
+        return intervalOfDays(startDay, startDay.plus(OneMonth))
+    }
+
+    fun intervalOfWeek(weekOfYear: WeekOfYear): TimeInterval {
+        val startDay = firstDayOfWeek(weekOfYear)
+        return intervalOfDays(startDay, startDay.plus(OneWeek))
+    }
+
+    /**
+     * @return the number of drinking days the interval covers. With
+     * [historicalDates], days in the future are not counted.
+     */
+    fun lengthInDays(interval: TimeInterval, historicalDates: Boolean): Int {
+        val rangeStart = currentDrinkDay(interval.start)
+        val rangeEnd = currentDrinkDay(interval.end)
+        if (!historicalDates) return rangeStart.daysUntil(rangeEnd)
+
+        val today = currentDrinkDay()
+        return when {
+            rangeStart > today -> 0
+            rangeEnd > today -> rangeStart.daysUntil(today)
+            else -> rangeStart.daysUntil(rangeEnd)
+        }
+    }
 
     /**
      * For a given drinking date and time entered by user:

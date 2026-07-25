@@ -256,7 +256,7 @@ class DrinkService(
                     endTime = range.end.toDbTime()
                 ).executeAsList().map(CategoryStatistics::fromDb)
             }
-            StatisticsByCategory(list, period, prefs)
+            StatisticsByCategory(list, period, times)
         }
     }
 

@@ -7,15 +7,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.drinks.CategoryStatistics
 import fi.tuska.beerclock.drinks.DrinkTimeService
+import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.images.smallImage
 import fi.tuska.beerclock.localization.Strings
+import fi.tuska.beerclock.settings.currentUserPrefs
 import fi.tuska.beerclock.ui.components.AppListItem
 import fi.tuska.beerclock.ui.components.Gauge
+import fi.tuska.beerclock.ui.components.GaugeValue
 import fi.tuska.beerclock.ui.components.UnitAvatar
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.minus
@@ -37,7 +41,17 @@ fun CategoryStatisticsView(stats: StatisticsData) {
                 )
             }",
             trailingContent = {
-                Gauge(byCategory.weeklyGaugeValue)
+                // Gauge presentation lives here, not in the domain aggregate
+                // (ARCH-05)
+                val prefs = currentUserPrefs()
+                val weeklyGauge = remember(byCategory, prefs) {
+                    GaugeValue(
+                        initialValue = byCategory.weeklyUnits,
+                        maxValue = prefs.maxWeeklyUnits,
+                        appIcon = AppIcon.CALENDAR_WEEK,
+                    )
+                }
+                Gauge(weeklyGauge)
             })
         StatisticsGraph(stats)
         CategoryRow(byCategory.totalStats)

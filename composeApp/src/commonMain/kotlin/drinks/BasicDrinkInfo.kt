@@ -3,12 +3,10 @@ package fi.tuska.beerclock.drinks
 import fi.tuska.beerclock.bac.BacFormulas
 import fi.tuska.beerclock.database.KeyedObject
 import fi.tuska.beerclock.images.DrinkImage
-import fi.tuska.beerclock.settings.GlobalUserPreferences
+import fi.tuska.beerclock.settings.UserPreferences
 import fi.tuska.beerclock.util.CommonIgnoredOnParcel
 import fi.tuska.beerclock.util.CommonParcelable
 import fi.tuska.beerclock.util.CommonParcelize
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -37,10 +35,7 @@ open class BasicDrinkInfo(
     val note: String? = null,
     /** Categorization of the drink */
     val category: Category? = null,
-) : KeyedObject(key), KoinComponent, CommonParcelable {
-
-    @CommonIgnoredOnParcel
-    protected val prefs: GlobalUserPreferences = get()
+) : KeyedObject(key), CommonParcelable {
 
     /** Amount of alcohol in the drink, in liters */
     @CommonIgnoredOnParcel
@@ -52,17 +47,17 @@ open class BasicDrinkInfo(
     val alcoholGrams: Double = BacFormulas.getAlcoholGrams(alcoholLiters = alcoholLiters)
 
     /**
-     * Given the selection of how many grams of alcohol are there in a single standard unit:
-     * (from user preferences):
+     * Given the selection of how many grams of alcohol are there in a single standard unit
+     * (from the given user preferences):
      * @return the number of units there are in this drink
      */
-    fun units() = BacFormulas.getUnitsFromAlcoholWeight(alcoholGrams, prefs.prefs)
+    fun units(prefs: UserPreferences) = BacFormulas.getUnitsFromAlcoholWeight(alcoholGrams, prefs)
 
     /**
      * Calculate the time it takes for your liver to burn off all the alcohol in this drink.
      */
-    fun burnOffTime(): Duration {
-        val burnRate = prefs.prefs.alcoholBurnOffRate
+    fun burnOffTime(prefs: UserPreferences): Duration {
+        val burnRate = prefs.alcoholBurnOffRate
         val hoursToBurn = alcoholGrams / burnRate
         val minutesToBurn = (hoursToBurn * 60).roundToInt()
         val fullHours = minutesToBurn / 60
@@ -81,4 +76,3 @@ open class BasicDrinkInfo(
         )
     }
 }
-

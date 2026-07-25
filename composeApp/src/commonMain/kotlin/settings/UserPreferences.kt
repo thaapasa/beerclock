@@ -1,9 +1,12 @@
 package fi.tuska.beerclock.settings
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import fi.tuska.beerclock.bac.BacFormulas
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.localization.AppLocale
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.ui.theme.ThemeSelection
@@ -94,3 +97,11 @@ class GlobalUserPreferences(state: UserPreferences) {
         logger.debug("Updated: $prefs")
     }
 }
+
+/**
+ * The current user preferences, for composables. Reads the global prefs
+ * Compose state, so callers recompose when preferences change.
+ */
+@Composable
+fun currentUserPrefs(): UserPreferences =
+    remember { koinGet<GlobalUserPreferences>() }.prefs

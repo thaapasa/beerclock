@@ -13,6 +13,7 @@ import fi.tuska.beerclock.drinks.BasicDrinkInfo
 import fi.tuska.beerclock.drinks.DrinkDetails
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.localization.Strings
+import fi.tuska.beerclock.settings.currentUserPrefs
 import kotlin.time.Instant
 
 @Composable
@@ -23,6 +24,7 @@ fun DrinkInfoTable(
 ) {
     val strings = Strings.get()
     val times = DrinkTimeService()
+    val prefs = currentUserPrefs()
     DrinkInfoRow(
         strings.drink.categoryLabel,
         strings.drink.categoryName(drink.category),
@@ -32,14 +34,14 @@ fun DrinkInfoTable(
         strings.drink.sizeInfoLabel,
         strings.drink.sizeInfo(drink.quantityCl, abvPercentage = drink.abvPercentage)
     )
-    DrinkInfoRow(strings.drink.unitsInfoLabel, strings.drink.unitsInfo(drink.units()))
+    DrinkInfoRow(strings.drink.unitsInfoLabel, strings.drink.unitsInfo(drink.units(prefs)))
     DrinkInfoRow(
         strings.drink.alcoholGramsInfoLabel,
         strings.drink.alcoholAmountInfo(grams = drink.alcoholGrams, liters = drink.alcoholLiters)
     )
     DrinkInfoRow(
         strings.drink.burnOffTimeInfoLabel,
-        strings.drink.burnOffTimeInfo(drink.burnOffTime())
+        strings.drink.burnOffTimeInfo(drink.burnOffTime(prefs))
     )
     drinkDetails?.let {
         DrinkInfoRow(

@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.drinks.BasicDrinkInfo
 import fi.tuska.beerclock.images.smallImage
 import fi.tuska.beerclock.localization.Strings
+import fi.tuska.beerclock.settings.currentUserPrefs
 import fi.tuska.beerclock.ui.components.AppListItem
 import fi.tuska.beerclock.ui.components.UnitAvatar
 
@@ -31,7 +32,7 @@ fun BasicDrinkItem(
             onClick = { onClick(drink) },
             onLongClick = { onLongClick(drink) }),
         icon = { drink.image.smallImage() },
-        trailingContent = { UnitAvatar(units = drink.units()) },
+        trailingContent = { UnitAvatar(units = drink.units(currentUserPrefs())) },
         tonalElevation = 1.dp,
     )
 }

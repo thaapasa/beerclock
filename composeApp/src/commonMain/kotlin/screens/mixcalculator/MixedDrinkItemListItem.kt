@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.drinks.mix.MixedDrinkItem
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
+import fi.tuska.beerclock.settings.currentUserPrefs
 import fi.tuska.beerclock.ui.components.AppListItem
 import fi.tuska.beerclock.ui.components.Gauge
 import fi.tuska.beerclock.ui.components.GaugeValue
@@ -51,7 +52,7 @@ fun MixedDrinkItemListItem(
                 Row {
                     Gauge(quantityGauge, formatter = { Strings.get().drink.quantity(it) })
                     Spacer(modifier = Modifier.width(8.dp))
-                    UnitAvatar(units = item.units())
+                    UnitAvatar(units = item.units(currentUserPrefs()))
                 }
             },
             modifier = Modifier.clickable(onClick = { onModify?.invoke(item) })

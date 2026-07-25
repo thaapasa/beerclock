@@ -1,5 +1,6 @@
 package fi.tuska.beerclock.testutil
 
+import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.events.EventBus
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.settings.PreferenceStore
@@ -42,6 +43,7 @@ fun startTestKoin(
             single { store }
             single { GlobalUserPreferences(prefs) }
             single { EventBus() }
+            single { DrinkTimeService(get()) }
         }
     )
 }

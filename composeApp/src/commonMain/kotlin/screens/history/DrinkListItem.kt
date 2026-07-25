@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.images.smallImage
 import fi.tuska.beerclock.localization.Strings
+import fi.tuska.beerclock.settings.currentUserPrefs
 import fi.tuska.beerclock.ui.components.AppListItem
 import fi.tuska.beerclock.ui.components.UnitAvatar
 import fi.tuska.beerclock.ui.composables.SwipeControl
@@ -34,7 +35,7 @@ fun DrinkListItem(
                 abvPercentage = drink.abvPercentage
             ),
             icon = { drink.image.smallImage() },
-            trailingContent = { UnitAvatar(units = drink.units()) },
+            trailingContent = { UnitAvatar(units = drink.units(currentUserPrefs())) },
             modifier = Modifier.clickable { selected = !selected },
         )
     }

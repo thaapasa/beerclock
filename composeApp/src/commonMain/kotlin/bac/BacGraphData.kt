@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.bac.AlcoholAtTime.Companion.interpolateFromList
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.graphs.AreaPlot
 import fi.tuska.beerclock.graphs.GraphDefinition
@@ -16,19 +17,17 @@ import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraphScope
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import kotlin.math.max
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-class BacGraphData(private val events: List<AlcoholAtTime>) :
-    KoinComponent {
-
-    private val prefs: GlobalUserPreferences = get()
-    private val times = DrinkTimeService()
+class BacGraphData(
+    private val events: List<AlcoholAtTime>,
+    private val prefs: GlobalUserPreferences = koinGet(),
+    private val times: DrinkTimeService = koinGet(),
+) {
     private val strings get() = Strings.get()
     private val dayStart =
         times.dayStartTime(times.currentDrinkDay(events.firstOrNull()?.time ?: times.now()))

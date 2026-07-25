@@ -14,13 +14,12 @@ import io.github.koalaplot.core.xygraph.FloatLinearAxisModel
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import org.koin.core.component.KoinComponent
 import kotlin.math.max
 
 abstract class StatisticsData(
     val period: StatisticsPeriod,
     val categoryStatistics: StatisticsByCategory,
-) : KoinComponent {
+) {
     abstract val xValues: List<Float>
     abstract val yValues: List<Float>
     abstract fun graphDef(): GraphDefinition
@@ -40,7 +39,7 @@ abstract class DailyStatisticsData(
     units: List<Pair<LocalDate, Double>>,
     private val maxDailyUnits: Double,
 ) : StatisticsData(period, categoryStatistics) {
-    private val days = period.range.lengthInDays(false)
+    private val days = categoryStatistics.times.lengthInDays(period.range, false)
     private val maxUnits =
         max(units.maxBy { it.second }.second, maxDailyUnits) + 0.5
 

@@ -181,6 +181,29 @@ work has a single owner.
 
 **Effort:** Medium. **Unblocks:** TEST-01/02/03, BUG-07, BUG-08 testing.
 
+**Status: DONE 2026-07-25** (calculators were done earlier with TEST-01).
+- `BasicDrinkInfo`, `MixedDrink`, `MixedDrinkItem` are plain value classes;
+  `units()`/`burnOffTime()`/`totalUnits` take `UserPreferences` as a
+  parameter. Composables read prefs via `settings/currentUserPrefs()`
+  (reactive, reads the global Compose state).
+- `MixedDrinkInfo`/`MixedDrinkItem` default keys are content-derived (no
+  more `Clock.System.now()` identity); DB rows keep `"$id-$version"`.
+- Layering fixed: `util/TimeInterval` is a pure value type; drinking-day
+  interval construction (`intervalOfDays/Year/Month/Week`) and
+  `lengthInDays` moved into `DrinkTimeService`.
+- `StatisticsByCategory` no longer builds `GaugeValue`/`AppIcon`; the gauge
+  is built in `CategoryStatisticsView`. `StatisticsData` dropped
+  `KoinComponent`.
+- `BacStatus`/`BacGraphData` take `times`/`prefs` as constructor parameters
+  (Koin-resolved defaults at the app seam; tests pass explicit values).
+
+Left as-is, deliberately: `DrinkInfo`/`DrinkRecordInfo` still wrap + copy
+`BasicDrinkInfo` fields (Parcelize wants constructor properties; memory-only
+duplication); `StatisticsPeriod.range` constructs `DrinkTimeService()` with
+default-injected prefs (Parcelable screen params can't carry the service);
+`CategoryStatistics.title` is localized at load time (objects are
+short-lived, reloaded per view).
+
 **Problem:** Value objects are Koin components:
 - `drinks/BasicDrinkInfo.kt:40-43` (and `MixedDrink`, `MixedDrinkItem`) resolve
   `GlobalUserPreferences` at construction; they are simultaneously `open class` +

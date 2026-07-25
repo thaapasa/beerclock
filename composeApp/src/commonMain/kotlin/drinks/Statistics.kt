@@ -3,13 +3,10 @@ package fi.tuska.beerclock.drinks
 import fi.tuska.beerclock.database.GetDrinkUnitInfoForPeriod
 import fi.tuska.beerclock.database.GetStatisticsByCategory
 import fi.tuska.beerclock.database.fromDbTime
-import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.images.DrinkImage
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.screens.statistics.StatisticsPeriod
 import fi.tuska.beerclock.screens.statistics.StatisticsPeriodType
-import fi.tuska.beerclock.settings.UserPreferences
-import fi.tuska.beerclock.ui.components.GaugeValue
 import kotlin.time.Instant
 
 data class CategoryStatistics(
@@ -49,23 +46,17 @@ fun List<CategoryStatistics>.calculateTotals(): CategoryStatistics {
 class StatisticsByCategory(
     byCategories: List<CategoryStatistics>,
     val period: StatisticsPeriod,
-    prefs: UserPreferences,
+    val times: DrinkTimeService,
 ) {
-    val times = DrinkTimeService()
     val range = period.range
     val totalStats = byCategories.calculateTotals()
     val list = byCategories.sortedBy { it.order }
-    val daysGone = range.lengthInDays(historicalDates = true)
+    val daysGone = times.lengthInDays(range, historicalDates = true)
 
     val weeksGone = daysGone.toDouble() / 7.0
     val weeklyUnits =
         if (period.period == StatisticsPeriodType.WEEK) totalStats.totalUnits
         else if (weeksGone > 0.0) totalStats.totalUnits / weeksGone else 0.0
-    val weeklyGaugeValue = GaugeValue(
-        initialValue = weeklyUnits,
-        maxValue = prefs.maxWeeklyUnits,
-        appIcon = AppIcon.CALENDAR_WEEK
-    )
 }
 
 

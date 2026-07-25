@@ -27,6 +27,7 @@ import fi.tuska.beerclock.drinks.mix.MixedDrinkInfo
 import fi.tuska.beerclock.drinks.mix.MixedDrinksService
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
+import fi.tuska.beerclock.settings.currentUserPrefs
 import fi.tuska.beerclock.localization.enspace
 import fi.tuska.beerclock.ui.components.DrinkDialog
 import fi.tuska.beerclock.ui.components.Gauge
@@ -56,7 +57,7 @@ fun ColumnScope.MixedDrinkDialog(mix: MixedDrinkInfo, drinksVm: MixedDrinksViewM
                     Text(
                         "${
                             strings.drink.quantity(data.totalQuantityCl)
-                        }$enspace${strings.drink.unitsLabeled(data.totalUnits)}",
+                        }$enspace${strings.drink.unitsLabeled(data.totalUnits(currentUserPrefs()))}",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Text(

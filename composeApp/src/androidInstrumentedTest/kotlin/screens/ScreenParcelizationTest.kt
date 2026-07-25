@@ -5,6 +5,7 @@ import fi.tuska.beerclock.drinks.BasicDrinkInfo
 import fi.tuska.beerclock.drinks.Category
 import fi.tuska.beerclock.drinks.CategoryStatistics
 import fi.tuska.beerclock.drinks.DrinkInfo
+import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.drinks.StatisticsByCategory
 import fi.tuska.beerclock.drinks.drinkDef
@@ -28,7 +29,6 @@ import fi.tuska.beerclock.screens.statistics.MonthlyStatisticsData
 import fi.tuska.beerclock.screens.statistics.StatisticsMonth
 import fi.tuska.beerclock.screens.statistics.StatisticsScreen
 import fi.tuska.beerclock.screens.today.HomeScreen
-import fi.tuska.beerclock.settings.UserPreferences
 import fi.tuska.beerclock.util.parcelizeAndRead
 import junit.framework.TestCase
 import kotlinx.datetime.LocalDate
@@ -98,7 +98,7 @@ class ScreenParcelizationTest {
                     )
                 ),
                 period = period,
-                prefs = UserPreferences()
+                times = DrinkTimeService()
             ),
             units = listOf(date to 2.1),
             maxDailyUnits = 7.0

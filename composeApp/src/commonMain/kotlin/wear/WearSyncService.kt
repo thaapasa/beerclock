@@ -30,7 +30,7 @@ class WearSyncService(
         val dayStart = times.dayStartTime(today)
         val drinks = preloadedDrinks ?: drinkService.getDrinksForHomeScreen(today)
         val bacStatus = BacStatus(drinks, today)
-        val dailyUnits = drinks.filter { it.time >= dayStart }.sumOf { it.units() }
+        val dailyUnits = drinks.filter { it.time >= dayStart }.sumOf { it.units(prefs.prefs) }
         val now = Clock.System.now()
         return CurrentBacStatus(
             locale = prefs.prefs.locale?.locale,

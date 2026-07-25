@@ -88,7 +88,7 @@ class HistoryViewModel(
         launch {
             drinks.collect { drinks ->
                 dailyUnitsGauge.setValue(
-                    drinks.mapOr({ list -> list.sumOf { it.units() } }, initialDailyGaugeValue),
+                    drinks.mapOr({ list -> list.sumOf { it.units(prefs.prefs) } }, initialDailyGaugeValue),
                     prefs.prefs.maxDailyUnits
                 )
             }
