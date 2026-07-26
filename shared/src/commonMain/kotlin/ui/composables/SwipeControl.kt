@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,7 +31,7 @@ fun SwipeControl(
     onModify: () -> Unit,
     content: @Composable RowScope.() -> Unit,
 ) {
-    var clicks by mutableStateOf(0)
+    var clicks by remember { mutableStateOf(0) }
     // We must wrap the callbacks since the confirmValueChange function is remembered and
     // will not update if the callbacks change
     val wrappedModify = WrappedAction(onModify)
