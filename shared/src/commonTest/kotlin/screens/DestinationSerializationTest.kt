@@ -59,11 +59,13 @@ class DestinationSerializationTest {
     @Test
     fun shouldSerializeHistoryDestination() {
         val date = LocalDate(2021, 5, 14)
-        val restored = roundTrip(Destination.History(date, initialDailyGaugeValue = 3.5))
-            as Destination.History
+        val restored = roundTrip(
+            Destination.History(date, initialDailyGaugeValue = 3.5, initialBacGaugeValue = 1.2)
+        ) as Destination.History
         assertEquals(date, restored.startDate)
         assertEquals(3.5, restored.initialDailyGaugeValue)
         assertEquals(0.0, restored.initialWeeklyGaugeValue)
+        assertEquals(1.2, restored.initialBacGaugeValue)
     }
 
     @Test

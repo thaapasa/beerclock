@@ -14,6 +14,7 @@ import fi.tuska.beerclock.bac.BacStatus
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.drinks.DrinkTimeService
+import fi.tuska.beerclock.drinks.displayedForDay
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
@@ -108,7 +109,7 @@ class HomeViewModel(
     private fun setDrinks(newDrinks: List<DrinkRecordInfo>, weekUnits: Double) {
         drinks.clear()
         val dayStart = times.dayStartTime(drinkDay)
-        drinks.addAll(newDrinks.filter { it.time >= dayStart })
+        drinks.addAll(newDrinks.displayedForDay(dayStart))
         bacStatus = BacStatus(newDrinks, drinkDay)
         dailyUnitsGauge.setValue(drinks.sumOf { it.units(prefs.prefs) }, prefs.prefs.maxDailyUnits)
         weeklyUnitsGauge.setValue(weekUnits, prefs.prefs.maxWeeklyUnits)

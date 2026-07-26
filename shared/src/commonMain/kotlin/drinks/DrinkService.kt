@@ -42,25 +42,32 @@ class DrinkService(
         return drinks.map(DrinkRecordInfo::fromRecord).reversed()
     }
 
-    fun flowDrinksForDay(date: LocalDate): Flow<List<DrinkRecordInfo>> {
-        val range = times.dayTimeRange(date)
+    /**
+     * Time range needed to compute BAC for [date]: the previous drinking day
+     * (BAC carryover seed) plus [date] itself.
+     */
+    private fun bacRange(date: LocalDate) =
+        times.dayTimeRange(date.minus(1, DateTimeUnit.DAY), date)
+
+    /** Drinks in the BAC range of [date], in ascending time order. */
+    fun flowDrinksForBacRange(date: LocalDate): Flow<List<DrinkRecordInfo>> {
+        val range = bacRange(date)
         return db.drinkRecordQueries.selectByTime(
             startTime = range.start.toDbTime(),
             endTime = range.end.toDbTime(),
         ).asFlow().mapToList(Dispatchers.IO)
-            .map { it.map(DrinkRecordInfo::fromRecord).reversed() }
+            .map { it.map(DrinkRecordInfo::fromRecord) }
     }
 
     suspend fun getDrinksForHomeScreen(today: LocalDate): List<DrinkRecordInfo> {
-        val yesterday = today.minus(1, DateTimeUnit.DAY)
-        val range = times.dayTimeRange(yesterday, today)
+        val range = bacRange(today)
         val drinks = withContext(Dispatchers.IO) {
             db.drinkRecordQueries.selectByTime(
                 startTime = range.start.toDbTime(),
                 endTime = range.end.toDbTime(),
             ).executeAsList()
         }
-        logger.info("Found ${drinks.size} drinks for $yesterday - $today")
+        logger.info("Found ${drinks.size} drinks in the BAC range of $today")
         return drinks.map(DrinkRecordInfo::fromRecord)
     }
 
@@ -278,3 +285,12 @@ class DrinkService(
 
     val operations = DrinkOperations(db)
 }
+
+/**
+ * The drinks shown for the day starting at [dayStart], newest first: the
+ * exact complement of the BAC carryover partition (time < dayStart) in
+ * BacStatus, so a drink at exactly the day start is never double-counted
+ * or dropped.
+ */
+fun List<DrinkRecordInfo>.displayedForDay(dayStart: Instant): List<DrinkRecordInfo> =
+    filter { it.time >= dayStart }.reversed()

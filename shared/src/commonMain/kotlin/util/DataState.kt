@@ -9,6 +9,13 @@ sealed class DataState<out T> {
     fun <R> mapOr(f: (value: T) -> R, defaultValue: R): R {
         return if (this is Success) f(this.data) else defaultValue
     }
+
+    fun <R> map(f: (value: T) -> R): DataState<R> = when (this) {
+        is Success -> Success(f(this.data))
+        is Initial -> Initial
+        is Loading -> Loading
+        is Error -> this
+    }
     
     fun valueOrNull(): T? {
         return if (this is Success) this.data else null

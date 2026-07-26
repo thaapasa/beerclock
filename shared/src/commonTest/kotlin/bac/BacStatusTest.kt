@@ -76,4 +76,35 @@ class BacStatusTest {
         val status = statusFor()
         assertEquals(drinkTime, status.timeWhenBacAt(0.5, now = drinkTime))
     }
+
+    @Test
+    fun maxBacIsZeroForEmptyDay() {
+        assertEquals(0.0, statusFor().maxBac())
+    }
+
+    @Test
+    fun maxBacMatchesSingleDrinkPeak() {
+        val status = statusFor(drink(drinkTime))
+        // One 33 cl 4.6% beer = 11.977 g = 0.241 ‰ for the default prefs
+        assertEquals(0.241, status.maxBac(), 0.001)
+    }
+
+    @Test
+    fun maxBacIncludesCarryoverFromPreviousDay() {
+        val times = fi.tuska.beerclock.drinks.DrinkTimeService()
+        val dayStart = times.dayStartTime(times.currentDrinkDay(drinkTime))
+        // A large drink well before the day starts; enough alcohol remains
+        // unburned at day start to show up as carryover
+        val status = statusFor(drink(dayStart - 2.hours, cl = 100.0, abv = 40.0))
+        assertTrue(status.maxBac() > 0.0, "carryover should yield a nonzero peak")
+        // The drink itself is before this day, so it peaks at day start
+        assertEquals(
+            BacFormulas.bloodAlcoholConcentration(
+                status.atTime(dayStart).alcoholGrams,
+                fi.tuska.beerclock.settings.UserPreferences(),
+            ),
+            status.maxBac(),
+            0.001,
+        )
+    }
 }

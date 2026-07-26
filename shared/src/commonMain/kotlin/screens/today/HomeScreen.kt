@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
@@ -21,15 +23,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
+import fi.tuska.beerclock.screens.Destination
+import fi.tuska.beerclock.screens.LocalNavigator
+import fi.tuska.beerclock.screens.drinks.DrinkList
 import fi.tuska.beerclock.screens.drinks.create.NewDrinkButton
 import fi.tuska.beerclock.screens.rememberTabRootViewModel
 import fi.tuska.beerclock.ui.components.BacStatusCard
+import fi.tuska.beerclock.ui.components.DailyBacGraph
 import fi.tuska.beerclock.ui.components.HelpButton
 import fi.tuska.beerclock.ui.layout.MainLayout
 
 @Composable
 fun HomeScreen() {
     val vm = rememberTabRootViewModel("home") { HomeViewModel() }
+    val navigator = LocalNavigator.current
 
     LaunchedEffect(Unit) {
         vm.loadTodaysDrinks()
@@ -38,11 +45,20 @@ fun HomeScreen() {
     MainLayout(
         actionButton = { NewDrinkButton() },
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(innerPadding).padding(16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
             BacStatusCard(vm)
             StatusHighlights(vm)
             Spacer(modifier = Modifier.height(16.dp))
             DailyBacGraph(bac = vm.bacStatus, now = vm.now)
+            DrinkList(
+                vm.drinks,
+                modifier = Modifier.padding(top = 16.dp).clip(RoundedCornerShape(16.dp)),
+                onModify = { navigator.push(Destination.EditDrink(it)) },
+                onDelete = vm::deleteDrink,
+            )
         }
     }
 }

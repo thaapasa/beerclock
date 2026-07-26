@@ -1,4 +1,4 @@
-package fi.tuska.beerclock.screens.history
+package fi.tuska.beerclock.screens.drinks
 
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable

@@ -3,7 +3,9 @@ package fi.tuska.beerclock.screens.history
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,9 +21,11 @@ import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.screens.Destination
 import fi.tuska.beerclock.screens.LocalNavigator
+import fi.tuska.beerclock.screens.drinks.DrinkList
 import fi.tuska.beerclock.screens.drinks.create.AddDrinkToDateButton
 import fi.tuska.beerclock.screens.rememberTabRootViewModel
 import fi.tuska.beerclock.ui.components.BacStatusCard
+import fi.tuska.beerclock.ui.components.DailyBacGraph
 import fi.tuska.beerclock.ui.components.DatePickerIcon
 import fi.tuska.beerclock.ui.components.SegmentDivider
 import fi.tuska.beerclock.ui.components.SegmentedButton
@@ -45,6 +49,7 @@ fun HistoryScreen(destination: Destination.History) {
                 destination.startDate,
                 initialDailyGaugeValue = destination.initialDailyGaugeValue,
                 initialWeeklyGaugeValue = destination.initialWeeklyGaugeValue,
+                initialBacGaugeValue = destination.initialBacGaugeValue,
             )
         }
     }
@@ -54,7 +59,10 @@ fun HistoryScreen(destination: Destination.History) {
             AddDrinkToDateButton(date = vm.date)
         })
     { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(innerPadding).padding(16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
             SegmentedButton {
                 AppIcon.CHEVRON_LEFT.iconButton(
                     contentDescription = strings.history.prevDay,
@@ -76,6 +84,10 @@ fun HistoryScreen(destination: Destination.History) {
                 ) { navigator.replace(vm.nextDayDestination()) }
             }
             BacStatusCard(vm, modifier = Modifier.padding(top = 16.dp))
+            val bacStatus by vm.bacStatus.collectAsState()
+            bacStatus?.let {
+                DailyBacGraph(bac = it, modifier = Modifier.padding(top = 16.dp))
+            }
             val drinks by vm.drinks.collectAsState()
             DrinkList(
                 drinks.valueOrNull() ?: listOf(),

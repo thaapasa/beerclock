@@ -1,4 +1,4 @@
-package fi.tuska.beerclock.screens.history
+package fi.tuska.beerclock.screens.drinks
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -16,7 +16,6 @@ import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
-import fi.tuska.beerclock.screens.drinks.DrinkInfoTable
 import fi.tuska.beerclock.ui.components.DrinkDialog
 import fi.tuska.beerclock.ui.components.DrinkNotes
 

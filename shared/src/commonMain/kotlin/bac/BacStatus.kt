@@ -34,6 +34,14 @@ class BacStatus(
     fun atTime(time: Instant) =
         interpolateFromList(instantEvents, time, prefs.alcoholBurnOffRate)
 
+    /**
+     * Peak BAC (‰) during the drinking day, including carryover from the
+     * previous day (instant-absorption model, same as the home BAC gauge).
+     */
+    fun maxBac(): Double = instantEvents.maxOfOrNull {
+        BacFormulas.bloodAlcoholConcentration(it.alcoholGrams, prefs)
+    } ?: 0.0
+
     fun timeWhenBacAt(bacLevel: Double, now: Instant = Clock.System.now()): Instant {
         val status = atTime(now)
         val targetGrams = BacFormulas.alcoholGramsWhenBacIs(bacLevel, prefs)

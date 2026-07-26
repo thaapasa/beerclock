@@ -47,6 +47,7 @@ sealed interface Destination : NavKey {
         /** Seed for the gauges so they don't flash empty when changing days. */
         val initialDailyGaugeValue: Double = 0.0,
         val initialWeeklyGaugeValue: Double = 0.0,
+        val initialBacGaugeValue: Double = 0.0,
     ) : Destination
 
     @Serializable

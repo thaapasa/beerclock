@@ -220,6 +220,7 @@ interface Strings {
 
     interface HelpStrings {
         val bacStatusGauge: HelpText
+        val maxBacGauge: HelpText
         val dailyUnitsGauge: HelpText
         val weeklyUnitsGauge: HelpText
     }

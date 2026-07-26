@@ -272,6 +272,10 @@ object EnStrings : Strings {
             "BAC status",
             "This gauge shows an estimation of your blood alcohol concentration at the moment, based on all the drinks you have consumed. The calculations assume that all the alcohol would be immediately absorbed into your body."
         )
+        override val maxBacGauge = HelpText(
+            "Peak blood alcohol",
+            "This gauge shows the highest estimated blood alcohol concentration you reached during this drinking day, including alcohol carried over from the previous day."
+        )
         override val dailyUnitsGauge = HelpText(
             "Daily units",
             "This gauge shows how many units of alcohol you have consumed during this drinking day."

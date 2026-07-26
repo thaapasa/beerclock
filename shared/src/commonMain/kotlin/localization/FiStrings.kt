@@ -281,6 +281,10 @@ object FiStrings : Strings {
             "Promillet",
             "Tämä mittari näyttää laskennallisen arvion siitä, kuinka monta promillea alkoholia on veressäsi. Laskuissa oletetaan että kaikki juomasi alkoholi olisi imeytynyt heti elimistöösi."
         )
+        override val maxBacGauge = HelpText(
+            "Päivän korkeimmat promillet",
+            "Tämä mittari näyttää korkeimman laskennallisen arvion veresi alkoholipitoisuudesta tämän juomapäivän aikana, mukaan lukien edelliseltä päivältä palamatta jäänyt alkoholi."
+        )
         override val dailyUnitsGauge = HelpText(
             "Päivittäiset annokset",
             "Tämä mittari näyttää kuinka monta annosta alkoholia olet nauttinut tämän juomapäivän aikana."
