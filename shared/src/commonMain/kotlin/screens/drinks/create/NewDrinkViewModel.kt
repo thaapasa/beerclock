@@ -1,8 +1,9 @@
 package fi.tuska.beerclock.screens.drinks.create
 
+import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.BasicDrinkInfo
+import fi.tuska.beerclock.drinks.DrinkActions
 import fi.tuska.beerclock.drinks.DrinkTimeService
-import fi.tuska.beerclock.events.DrinkRecordAddedEvent
 import fi.tuska.beerclock.images.DrinkImage
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.screens.drinks.DrinkEditorViewModel
@@ -13,6 +14,7 @@ private val logger = getLogger("NewDrinkScreen")
 class NewDrinkViewModel(
     proto: BasicDrinkInfo?,
     date: LocalDate?,
+    private val drinkActions: DrinkActions = koinGet(),
 ) : DrinkEditorViewModel() {
 
     val times = DrinkTimeService()
@@ -25,8 +27,7 @@ class NewDrinkViewModel(
         savingAction {
             val newDrink = toSaveDetails()
             logger.info("Adding drink to database: $newDrink")
-            val d = drinkService.insertDrink(newDrink)
-            eventBus.post(DrinkRecordAddedEvent(d))
+            drinkActions.addDrink(newDrink)
             onDone()
         }
     }

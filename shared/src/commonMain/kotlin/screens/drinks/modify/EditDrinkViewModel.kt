@@ -1,7 +1,6 @@
 package fi.tuska.beerclock.screens.drinks.modify
 
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
-import fi.tuska.beerclock.events.DrinkRecordUpdatedEvent
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.screens.drinks.DrinkEditorViewModel
 
@@ -17,8 +16,7 @@ class EditDrinkViewModel(val drink: DrinkRecordInfo) : DrinkEditorViewModel() {
         savingAction {
             val modifiedDrink = toSaveDetails()
             logger.info("Updating drink ${drink.id} to database: $modifiedDrink")
-            val updated = drinkService.updateDrinkRecord(drink.id, modifiedDrink)
-            eventBus.post(DrinkRecordUpdatedEvent(updated))
+            drinkService.updateDrinkRecord(drink.id, modifiedDrink)
             onDone()
         }
     }

@@ -27,9 +27,11 @@ class AppNavigator(private val backStack: NavBackStack<NavKey>) {
         logStack("push")
     }
 
-    /** No-op at the stack root (same as Voyager's pop). */
-    fun pop() {
-        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+    /** Pops [count] entries, stopping at the stack root (same as Voyager's pop). */
+    fun pop(count: Int = 1) {
+        repeat(count) {
+            if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+        }
         logStack("pop")
     }
 

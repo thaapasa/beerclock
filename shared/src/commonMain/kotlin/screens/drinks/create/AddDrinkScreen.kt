@@ -21,7 +21,10 @@ fun AddDrinkScreen(destination: Destination.AddDrink) {
     DrinkDialogLayout(title = strings.drinkDialog.createTitle, saveButton = { modifier ->
         TextButton(
             enabled = !vm.isSaving && vm.isValid(),
-            onClick = { vm.addDrink(onDone = navigator::pop) },
+            // AddDrink is only ever pushed from the new-drink search screen;
+            // saving finishes the whole add flow, so pop the search screen
+            // too. Cancel (X/back) pops just this editor, back to the search.
+            onClick = { vm.addDrink(onDone = { navigator.pop(2) }) },
             modifier = modifier.padding(end = 8.dp)
         ) { Text(strings.drinkDialog.submit) }
     }) {

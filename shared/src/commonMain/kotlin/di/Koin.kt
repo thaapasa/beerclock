@@ -3,10 +3,10 @@ package fi.tuska.beerclock.di
 import fi.tuska.beerclock.database.BeerDatabase
 import fi.tuska.beerclock.database.DatabaseInfo
 import fi.tuska.beerclock.database.DbInfoQueries
+import fi.tuska.beerclock.drinks.DrinkActions
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.drinks.mix.MixedDrinksService
-import fi.tuska.beerclock.events.DrinkEventNotifier
 import fi.tuska.beerclock.events.EventBus
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.settings.GlobalUserPreferences
@@ -64,6 +64,7 @@ fun commonModule() = module {
     }
     single(createdAtStart = true) { EventBus() }
     single { SnackbarService(get()) }
+    single { DrinkActions(get(), get()) }
     single { UserStore(get(), get()) }
     single { DrinkTimeService(get()) }
     // WearSyncService and DrinkService depend on each other; the sync service
@@ -71,9 +72,6 @@ fun commonModule() = module {
     single { WearSyncService(get(), get(), get(), lazy { get() }) }
     single { DrinkService(get(), get(), get()) }
     single { MixedDrinksService(get()) }
-    single(createdAtStart = true) {
-        DrinkEventNotifier(get(), get(), get(), get()).also { it.start() }
-    }
 }
 
 expect fun platformModule(): Module

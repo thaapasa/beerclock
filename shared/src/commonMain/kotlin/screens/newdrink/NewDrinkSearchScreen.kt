@@ -34,10 +34,8 @@ fun NewDrinkSearchScreen(destination: Destination.NewDrinkSearch) {
     val searchResults by vm.searchResults.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    // Close this screen when a drink has been recorded — directly from the
-    // list, or via the add-drink editor pushed on top. The flag lives in the
-    // ViewModel: this screen is not composed while the editor is topmost, so
-    // the pop runs when this next composes (right after the editor pops)
+    // Close this screen when a drink has been recorded directly from the
+    // list (the add-drink editor path instead pops both screens itself)
     if (vm.drinkRecorded) {
         LaunchedEffect(Unit) {
             navigator.pop()

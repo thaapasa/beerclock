@@ -8,13 +8,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.viewModelScope
 import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.BasicDrinkInfo
+import fi.tuska.beerclock.drinks.DrinkActions
 import fi.tuska.beerclock.drinks.DrinkDetailsFromEditor
 import fi.tuska.beerclock.drinks.DrinkInfo
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.drinkDef
-import fi.tuska.beerclock.events.DrinkRecordAddedEvent
-import fi.tuska.beerclock.events.EventBus
-import fi.tuska.beerclock.events.EventObserver
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
@@ -43,7 +41,7 @@ data class NewDrinkSearchResult(val drinks: List<BasicDrinkInfo>, val showEmptyW
 class NewDrinkViewModel(
     private val date: LocalDate?,
     private val drinks: DrinkService = koinGet(),
-    private val eventBus: EventBus = koinGet(),
+    private val drinkActions: DrinkActions = koinGet(),
 ) : SnackbarViewModel() {
     private val libraryVm = DrinkLibraryViewModel()
 
@@ -54,21 +52,13 @@ class NewDrinkViewModel(
     }
 
     /**
-     * Set when a drink record is added — from this screen's list or from the
-     * add-drink editor pushed on top. The screen closes itself when it sees
-     * this. Observed here rather than in the screen because the screen is not
-     * composed while the editor is topmost: a composition-scoped collector
-     * would miss the event, but this ViewModel lives as long as the entry is
-     * on the back stack.
+     * Set when a drink record is added directly from this screen's list; the
+     * screen closes itself when it sees this. The add-drink editor path does
+     * not need it — the editor closes the whole flow itself by popping both
+     * screens (see AddDrinkScreen).
      */
     var drinkRecorded by mutableStateOf(false)
         private set
-
-    init {
-        EventObserver(viewModelScope).observeEventsOfType<DrinkRecordAddedEvent> {
-            drinkRecorded = true
-        }
-    }
 
     var searchQuery by mutableStateOf("")
     private val strings get() = Strings.get()
@@ -138,12 +128,12 @@ class NewDrinkViewModel(
         open(Destination.AddDrink(date, proto = drink))
     }
 
-    /** The screen closes itself when it sees the DrinkRecordAddedEvent. */
+    /** The screen closes itself when it sees [drinkRecorded]. */
     private fun drinkDrink(drink: BasicDrinkInfo) {
         launch {
             logger.info("Drinking drink: $drink")
-            val d = drinks.insertDrink(DrinkDetailsFromEditor.fromBasicInfo(drink, date))
-            eventBus.post(DrinkRecordAddedEvent(d))
+            drinkActions.addDrink(DrinkDetailsFromEditor.fromBasicInfo(drink, date))
+            drinkRecorded = true
         }
     }
 
