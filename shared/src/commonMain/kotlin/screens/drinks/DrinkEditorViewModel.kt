@@ -12,7 +12,6 @@ import fi.tuska.beerclock.drinks.Category
 import fi.tuska.beerclock.drinks.DrinkDetailsFromEditor
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.DrinkTimeService
-import fi.tuska.beerclock.events.EventBus
 import fi.tuska.beerclock.images.toDrinkImage
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import androidx.lifecycle.ViewModel
@@ -29,7 +28,6 @@ open class DrinkEditorViewModel(
     protected val drinkService: DrinkService = koinGet(),
     private val times: DrinkTimeService = koinGet(),
     private val prefs: GlobalUserPreferences = koinGet(),
-    val eventBus: EventBus = koinGet(),
 ) : ViewModel() {
 
     val drinks = mutableStateListOf<DrinkRecord>()

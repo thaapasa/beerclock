@@ -16,11 +16,6 @@ import fi.tuska.beerclock.drinks.DrinkDetailsFromEditor
 import fi.tuska.beerclock.drinks.DrinkInfo
 import fi.tuska.beerclock.drinks.DrinkNote
 import fi.tuska.beerclock.drinks.DrinkService
-import fi.tuska.beerclock.events.DrinkInfoAddedEvent
-import fi.tuska.beerclock.events.DrinkInfoDeletedEvent
-import fi.tuska.beerclock.events.DrinkInfoUpdatedEvent
-import fi.tuska.beerclock.events.EventBus
-import fi.tuska.beerclock.events.EventObserver
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
@@ -30,6 +25,7 @@ import fi.tuska.beerclock.ui.composables.SnackbarViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import fi.tuska.beerclock.ui.composables.launch
@@ -42,7 +38,7 @@ private val logger = getLogger("DrinkLibraryViewModel")
 class DrinkLibraryViewModel(
     initialCategory: Category? = null,
     private val drinks: DrinkService = koinGet(),
-    private val eventBus: EventBus = koinGet(),
+    private val editResults: LibraryEditResults = koinGet(),
 ) : SnackbarViewModel() {
     var selectedCategory by mutableStateOf<Category?>(initialCategory)
         private set
@@ -51,16 +47,18 @@ class DrinkLibraryViewModel(
     private var scrollToItemId by mutableStateOf<Long?>(null)
 
     init {
-        val observer = EventObserver(viewModelScope)
-        observer.observeEventsOfType<DrinkInfoDeletedEvent> { showDrinkDeleted(it.drink) }
-        observer.observeEventsOfType<DrinkInfoAddedEvent> {
-            selectedCategory = it.drink.category
-            scrollToItemId = it.drink.id
-            showDrinkAdded(it.drink)
-        }
-        observer.observeEventsOfType<DrinkInfoUpdatedEvent> {
-            selectedCategory = it.drink.category
-            scrollToItemId = it.drink.id
+        // Result from a pushed drink info editor: jump to the saved drink's
+        // category and scroll to it (this ViewModel survives beneath the
+        // editor destination)
+        launch {
+            editResults.results.filterNotNull().collect { result ->
+                selectedCategory = result.drink.category
+                scrollToItemId = result.drink.id
+                if (result is LibraryEditResult.Added) {
+                    showDrinkAdded(result.drink)
+                }
+                editResults.clear(result)
+            }
         }
     }
 
@@ -150,7 +148,7 @@ class DrinkLibraryViewModel(
     fun deleteDrink(drink: DrinkInfo) {
         launch {
             drinks.deleteDrinkInfoById(drink.id)
-            eventBus.post(DrinkInfoDeletedEvent(drink))
+            showDrinkDeleted(drink)
         }
     }
 

@@ -9,6 +9,7 @@ import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.drinks.mix.MixedDrinksService
 import fi.tuska.beerclock.events.EventBus
 import fi.tuska.beerclock.logging.getLogger
+import fi.tuska.beerclock.screens.library.LibraryEditResults
 import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.settings.UserStore
 import fi.tuska.beerclock.ui.composables.SnackbarService
@@ -65,6 +66,7 @@ fun commonModule() = module {
     single(createdAtStart = true) { EventBus() }
     single { SnackbarService(get()) }
     single { DrinkActions(get(), get()) }
+    single { LibraryEditResults() }
     single { UserStore(get(), get()) }
     single { DrinkTimeService(get()) }
     // WearSyncService and DrinkService depend on each other; the sync service

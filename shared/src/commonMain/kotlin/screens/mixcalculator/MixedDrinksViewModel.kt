@@ -11,15 +11,16 @@ import fi.tuska.beerclock.drinks.mix.MixedDrink
 import fi.tuska.beerclock.drinks.mix.MixedDrinkInfo
 import fi.tuska.beerclock.drinks.mix.MixedDrinkOverview
 import fi.tuska.beerclock.drinks.mix.MixedDrinksService
-import fi.tuska.beerclock.events.DrinkInfoAddedEvent
-import fi.tuska.beerclock.events.EventObserver
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.screens.Destination
+import fi.tuska.beerclock.screens.library.LibraryEditResult
+import fi.tuska.beerclock.screens.library.LibraryEditResults
 import fi.tuska.beerclock.ui.composables.SnackbarViewModel
 import fi.tuska.beerclock.ui.composables.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 
 private val logger = getLogger("MixedDrinksVM")
@@ -27,14 +28,24 @@ private val logger = getLogger("MixedDrinksVM")
 class MixedDrinksViewModel(
     private val mixService: MixedDrinksService = koinGet(),
     private val drinks: DrinkService = koinGet(),
+    private val editResults: LibraryEditResults = koinGet(),
 ) : SnackbarViewModel() {
 
     var openedMix by mutableStateOf<MixedDrinkInfo?>(null)
         private set
 
     init {
-        val observer = EventObserver(viewModelScope)
-        observer.observeEventsOfType<DrinkInfoAddedEvent> { showDrinkAdded(it.drink) }
+        // saveToLibrary defers the actual insert to the CreateDrinkInfo
+        // editor; the result coming back here is how this screen learns the
+        // save happened and shows the undo snackbar
+        launch {
+            editResults.results.filterNotNull().collect { result ->
+                if (result is LibraryEditResult.Added) {
+                    showDrinkAdded(result.drink)
+                }
+                editResults.clear(result)
+            }
+        }
     }
 
     val mixedDrinkResults: StateFlow<List<MixedDrinkOverview>> =
