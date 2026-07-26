@@ -91,7 +91,10 @@ Kotlin sources under `shared/src/*/kotlin/` do **not** include the
   interface with `EnStrings` and `FiStrings` implementations. New user-visible text
   must be added to the interface and both language objects.
 - **BAC math** is in `bac/` (calculators, formulas, graph data), drink domain logic in
-  `drinks/`, cross-component messaging via `events/EventBus`.
+  `drinks/`. No event bus: screens observe drink data through SQLDelight query
+  flows (`DrinkService.flow*`); record add/delete + undo snackbars go through
+  `drinks/DrinkActions`; library editors hand results to the screen beneath via
+  `screens/library/LibraryEditResults` (state, cleared after handling).
 - **Wear sync:** common `expect` API in `wear/`; Android actual uses
   `play-services-wearable` to sync state to the `wearOs` app.
 - **Serialization:** navigation state persists via kotlinx-serialization (see
