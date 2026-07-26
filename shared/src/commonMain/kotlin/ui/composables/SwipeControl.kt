@@ -13,16 +13,15 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.images.AppIcon
-import fi.tuska.beerclock.ui.components.WrappedAction
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,25 +30,29 @@ fun SwipeControl(
     onModify: () -> Unit,
     content: @Composable RowScope.() -> Unit,
 ) {
-    var clicks by remember { mutableStateOf(0) }
-    // We must wrap the callbacks since the confirmValueChange function is remembered and
-    // will not update if the callbacks change
-    val wrappedModify = WrappedAction(onModify)
-    val wrappedDelete = WrappedAction(onDelete)
-    val dismissState = rememberSwipeToDismissBoxState(confirmValueChange = {
-        when (it) {
-            SwipeToDismissBoxValue.StartToEnd -> wrappedModify()
-            SwipeToDismissBoxValue.EndToStart -> wrappedDelete()
-            else -> return@rememberSwipeToDismissBoxState false
+    val dismissState = rememberSwipeToDismissBoxState()
+    val scope = rememberCoroutineScope()
+    val currentModify by rememberUpdatedState(onModify)
+    val currentDelete by rememberUpdatedState(onDelete)
+    // Stable lambda: onDismiss keys a LaunchedEffect inside SwipeToDismissBox,
+    // and it must not restart (and re-fire) while the box sits dismissed.
+    // (The old confirmValueChange veto approach fired several times per
+    // gesture — one swipe pushed the same editor destination repeatedly.)
+    val onDismiss: (SwipeToDismissBoxValue) -> Unit = remember {
+        {
+            when (it) {
+                SwipeToDismissBoxValue.StartToEnd -> currentModify()
+                SwipeToDismissBoxValue.EndToStart -> currentDelete()
+                SwipeToDismissBoxValue.Settled -> {}
+            }
+            // The row stays in the list (modify navigates away; delete is
+            // reversible via the undo snackbar), so snap it back
+            scope.launch { dismissState.reset() }
         }
-        clicks++
-        false
-    })
-    LaunchedEffect(clicks) {
-        dismissState.reset()
     }
     SwipeToDismissBox(
         state = dismissState,
+        onDismiss = onDismiss,
         enableDismissFromEndToStart = true,
         enableDismissFromStartToEnd = true,
         backgroundContent = {
