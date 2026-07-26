@@ -7,6 +7,9 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import fi.tuska.beerclock.logging.getLogger
+
+private val logger = getLogger("AppNavigator")
 
 /**
  * Owned back-stack management on top of Navigation 3's [NavBackStack].
@@ -21,22 +24,29 @@ class AppNavigator(private val backStack: NavBackStack<NavKey>) {
 
     fun push(destination: Destination) {
         backStack.add(destination)
+        logStack("push")
     }
 
     /** No-op at the stack root (same as Voyager's pop). */
     fun pop() {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+        logStack("pop")
     }
 
     fun replace(destination: Destination) {
         backStack[backStack.lastIndex] = destination
+        logStack("replace")
     }
 
     /** Bottom-bar tab switch: reset the stack to the tab root (the old replaceAll semantics). */
     fun switchTo(root: Destination) {
         backStack.clear()
         backStack.add(root)
+        logStack("switchTo")
     }
+
+    private fun logStack(op: String) =
+        logger.debug("$op -> [${backStack.joinToString { it::class.simpleName ?: "?" }}]")
 }
 
 val LocalNavigator = staticCompositionLocalOf<AppNavigator> {
