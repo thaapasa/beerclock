@@ -2,7 +2,6 @@ package fi.tuska.beerclock.wear
 
 import fi.tuska.beerclock.bac.BacStatus
 import fi.tuska.beerclock.di.koinGet
-import fi.tuska.beerclock.drinks.DrinkRecordInfo
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.logging.getLogger
@@ -25,10 +24,10 @@ class WearSyncService(
 ) {
     private val drinkService: DrinkService by drinkService
 
-    suspend fun getCurrentBacStatus(preloadedDrinks: List<DrinkRecordInfo>?): CurrentBacStatus {
+    suspend fun getCurrentBacStatus(): CurrentBacStatus {
         val today = times.currentDrinkDay()
         val dayStart = times.dayStartTime(today)
-        val drinks = preloadedDrinks ?: drinkService.getDrinksForHomeScreen(today)
+        val drinks = drinkService.getDrinksForHomeScreen(today)
         val bacStatus = BacStatus(drinks, today)
         val dailyUnits = drinks.filter { it.time >= dayStart }.sumOf { it.units(prefs.prefs) }
         val now = Clock.System.now()
@@ -44,12 +43,12 @@ class WearSyncService(
         )
     }
 
-    suspend fun sendStatusToWatch(preloadedDrinks: List<DrinkRecordInfo>? = null) {
+    suspend fun sendStatusToWatch() {
         if (!isWatchSupported()) {
             logger.debug("Watch not supported, skipping status sync")
             return
         }
-        val status = getCurrentBacStatus(preloadedDrinks)
+        val status = getCurrentBacStatus()
         sendCurrentBacStatusToWatch(status)
     }
 

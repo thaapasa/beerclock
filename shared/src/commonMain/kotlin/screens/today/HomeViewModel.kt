@@ -13,7 +13,9 @@ import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.bac.BacFormulas.bloodAlcoholConcentration
 import fi.tuska.beerclock.bac.BacStatus
 import fi.tuska.beerclock.di.koinGet
+import fi.tuska.beerclock.drinks.DrinkActions
 import fi.tuska.beerclock.drinks.DrinkRecordInfo
+import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.drinks.displayedForDay
 import fi.tuska.beerclock.images.AppIcon
@@ -23,7 +25,7 @@ import fi.tuska.beerclock.settings.GlobalUserPreferences
 import fi.tuska.beerclock.ui.components.BacStatusViewModel
 import fi.tuska.beerclock.ui.components.DateView
 import fi.tuska.beerclock.ui.components.GaugeValueWithHelp
-import fi.tuska.beerclock.ui.composables.DrinkObservingViewModel
+import fi.tuska.beerclock.ui.composables.SnackbarViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -42,7 +44,9 @@ val pauseBetweenUpdates = 30.seconds
 class HomeViewModel(
     private val times: DrinkTimeService = koinGet(),
     private val prefs: GlobalUserPreferences = koinGet(),
-) : DrinkObservingViewModel(),
+    private val drinkService: DrinkService = koinGet(),
+    private val drinkActions: DrinkActions = koinGet(),
+) : SnackbarViewModel(),
     BacStatusViewModel {
     private val strings get() = Strings.get()
 
@@ -78,6 +82,12 @@ class HomeViewModel(
     init {
         observeTodaysDrinks()
         updateBacContinuously()
+    }
+
+    fun deleteDrink(drink: DrinkRecordInfo) {
+        launch {
+            drinkActions.deleteDrink(drink)
+        }
     }
 
     fun canDrive(): Boolean = bacGauge.value < prefs.prefs.drivingLimitBac

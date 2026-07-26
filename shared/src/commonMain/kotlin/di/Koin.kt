@@ -7,7 +7,6 @@ import fi.tuska.beerclock.drinks.DrinkActions
 import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.DrinkTimeService
 import fi.tuska.beerclock.drinks.mix.MixedDrinksService
-import fi.tuska.beerclock.events.EventBus
 import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.screens.library.LibraryEditResults
 import fi.tuska.beerclock.settings.GlobalUserPreferences
@@ -63,7 +62,6 @@ fun commonModule() = module {
             databaseVersion = BeerDatabase.Schema.version
         )
     }
-    single(createdAtStart = true) { EventBus() }
     single { SnackbarService(get()) }
     single { DrinkActions(get(), get()) }
     single { LibraryEditResults() }
