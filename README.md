@@ -13,10 +13,8 @@ it has been created from their
 [project template](https://github.com/JetBrains/compose-multiplatform-template).
 
 <p align="center" width="100%">
-<img src="beertime.jpeg" alt="Beer time" width="500" /><br />
-<i>Illustration courtesy of DALL-E 3 via Bing<br />
-Prompt: dark and moody image of a beer glass as a clock with the time slowly ticking away</i>
-</p>
+<img src="beertime.webp" alt="Beer time" width="500" /><br />
+<i>Illustration courtesy of ChatGPT</i></p>
 
 Read the [project diary](./diary/README.md) for some description in
 how the project was setup.
