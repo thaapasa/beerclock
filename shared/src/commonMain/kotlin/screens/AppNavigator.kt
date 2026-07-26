@@ -22,7 +22,18 @@ class AppNavigator(private val backStack: NavBackStack<NavKey>) {
     /** Topmost destination; the bottom bar derives tab selection from this. */
     val current: NavKey get() = backStack.last()
 
+    /**
+     * No-op when [destination] equals the current top: no flow in the app
+     * stacks two identical destinations on purpose, but gesture callbacks
+     * and double-taps can fire the same push more than once (a swipe used to
+     * push the same editor up to four times), and every duplicate costs the
+     * user an extra back press.
+     */
     fun push(destination: Destination) {
+        if (backStack.last() == destination) {
+            logger.debug("push skipped, $destination already topmost")
+            return
+        }
         backStack.add(destination)
         logStack("push")
     }

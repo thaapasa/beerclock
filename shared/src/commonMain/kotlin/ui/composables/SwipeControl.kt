@@ -39,15 +39,19 @@ fun SwipeControl(
     // (The old confirmValueChange veto approach fired several times per
     // gesture — one swipe pushed the same editor destination repeatedly.)
     val onDismiss: (SwipeToDismissBoxValue) -> Unit = remember {
-        {
-            when (it) {
-                SwipeToDismissBoxValue.StartToEnd -> currentModify()
-                SwipeToDismissBoxValue.EndToStart -> currentDelete()
-                SwipeToDismissBoxValue.Settled -> {}
+        { value ->
+            scope.launch {
+                // Snap back BEFORE the action: modify navigates away at once,
+                // and a state still saved as dismissed would re-fire onDismiss
+                // when this screen is restored. The row stays in the list
+                // (delete is reversible via the undo snackbar).
+                dismissState.snapTo(SwipeToDismissBoxValue.Settled)
+                when (value) {
+                    SwipeToDismissBoxValue.StartToEnd -> currentModify()
+                    SwipeToDismissBoxValue.EndToStart -> currentDelete()
+                    SwipeToDismissBoxValue.Settled -> {}
+                }
             }
-            // The row stays in the list (modify navigates away; delete is
-            // reversible via the undo snackbar), so snap it back
-            scope.launch { dismissState.reset() }
         }
     }
     SwipeToDismissBox(
