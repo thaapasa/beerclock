@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fi.tuska.beerclock.bac.BacFormulas.bloodAlcoholConcentration
@@ -23,8 +24,10 @@ import fi.tuska.beerclock.ui.components.BacStatusViewModel
 import fi.tuska.beerclock.ui.components.DateView
 import fi.tuska.beerclock.ui.components.GaugeValueWithHelp
 import fi.tuska.beerclock.ui.composables.DrinkObservingViewModel
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.isActive
 import fi.tuska.beerclock.ui.composables.launch
 import kotlin.time.Clock
@@ -35,6 +38,7 @@ private val logger = getLogger("HomeViewModel")
 
 val pauseBetweenUpdates = 30.seconds
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModel(
     private val times: DrinkTimeService = koinGet(),
     private val prefs: GlobalUserPreferences = koinGet(),
@@ -63,15 +67,16 @@ class HomeViewModel(
     override val gauges = listOf(bacGauge, dailyUnitsGauge, weeklyUnitsGauge)
 
     var drinkDay by mutableStateOf(times.currentDrinkDay())
+        private set
     val drinks = mutableStateListOf<DrinkRecordInfo>()
     var bacStatus by mutableStateOf(BacStatus(drinks, drinkDay))
         private set
-    private var loadJob: Job? = null
     var now by mutableStateOf(Clock.System.now())
     var isYesterday by mutableStateOf(times.toLocalDateTime(now).time < prefs.prefs.startOfDay)
         private set
 
     init {
+        observeTodaysDrinks()
         updateBacContinuously()
     }
 
@@ -84,8 +89,23 @@ class HomeViewModel(
         DateView(drinkDay, modifier = Modifier.padding(16.dp))
     }
 
-    override suspend fun invalidateDrinks() {
-        loadTodaysDrinks()
+    /**
+     * Observe today's drinks reactively: any write to the drink records
+     * (add, edit, delete, undo, import) re-emits here — no reload events
+     * needed. Day rollover changes [drinkDay], which re-subscribes the
+     * queries for the new day.
+     */
+    private fun observeTodaysDrinks() {
+        launch {
+            snapshotFlow { drinkDay }
+                .flatMapLatest { day ->
+                    combine(
+                        drinkService.flowDrinksForBacRange(day),
+                        drinkService.flowUnitsForWeek(day, prefs.prefs),
+                    ) { newDrinks, weekUnits -> newDrinks to weekUnits }
+                }
+                .collect { (newDrinks, weekUnits) -> setDrinks(newDrinks, weekUnits) }
+        }
     }
 
     private fun updateBacContinuously() {
@@ -96,14 +116,6 @@ class HomeViewModel(
                 updateBacStatus()
             }
         }
-    }
-
-    suspend fun loadTodaysDrinks() {
-        drinkDay = times.currentDrinkDay()
-        logger.info("Loading today's drinks for $drinkDay")
-        val newDrinks = drinkService.getDrinksForHomeScreen(drinkDay)
-        val weekUnits = drinkService.getUnitsForWeek(drinkDay, prefs.prefs)
-        setDrinks(newDrinks, weekUnits)
     }
 
     private fun setDrinks(newDrinks: List<DrinkRecordInfo>, weekUnits: Double) {
@@ -126,15 +138,10 @@ class HomeViewModel(
             ), prefs.prefs.maxBac
         )
 
-        if (drinkDay != times.currentDrinkDay()) {
-            // Guard against piling up loads if one takes longer than the
-            // 30-second refresh interval (BUG-14)
-            if (loadJob?.isActive != true) {
-                logger.info("New drink day starts, reload drinks")
-                loadJob = launch {
-                    loadTodaysDrinks()
-                }
-            }
+        val today = times.currentDrinkDay()
+        if (drinkDay != today) {
+            logger.info("New drink day starts, switching to $today")
+            drinkDay = today
         }
     }
 }
