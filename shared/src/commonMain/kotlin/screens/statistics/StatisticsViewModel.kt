@@ -15,6 +15,7 @@ import fi.tuska.beerclock.util.DataState
 import fi.tuska.beerclock.util.TimeInterval
 import fi.tuska.beerclock.util.toList
 import fi.tuska.beerclock.ui.composables.launch
+import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 
 private val logger = getLogger("StatisticsViewModel")
@@ -37,12 +38,17 @@ class StatisticsViewModel(
     fun displayStatistics() = statistics.valueOrNull() ?: previousData
 
     init {
+        // Reactive: any drink record write re-emits, so even the app-lifetime
+        // tab-root instance stays current (it used to load once and go stale)
         launch {
-            val stats = drinkService.getStatisticsByCategory(period, prefs.prefs)
-            val drinks = drinkService.getDrinkUnitsForPeriod(period, prefs.prefs)
-            val byDates = drinks.byDates(period.range)
-            val data = toStatisticsData(period, stats, byDates.toList(), prefs.prefs)
-            statistics = DataState.Success(data)
+            combine(
+                drinkService.flowStatisticsByCategory(period, prefs.prefs),
+                drinkService.flowDrinkUnitsForPeriod(period, prefs.prefs),
+            ) { stats, drinks ->
+                toStatisticsData(period, stats, drinks.byDates(period.range).toList(), prefs.prefs)
+            }.collect {
+                statistics = DataState.Success(it)
+            }
         }
     }
 

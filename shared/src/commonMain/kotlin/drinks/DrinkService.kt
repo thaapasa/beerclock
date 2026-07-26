@@ -250,37 +250,30 @@ class DrinkService(
         }
     }
 
-    suspend fun getStatisticsByCategory(
+    fun flowStatisticsByCategory(
         period: StatisticsPeriod,
         prefs: UserPreferences,
-    ): StatisticsByCategory {
+    ): Flow<StatisticsByCategory> {
         val range = period.range
-        return withContext(Dispatchers.IO) {
-            val list = db.transactionWithResult {
-                db.statisticsQueries.getStatisticsByCategory(
-                    multiplier = prefs.alcoholAbvLitersToUnitMultiplier,
-                    startTime = range.start.toDbTime(),
-                    endTime = range.end.toDbTime()
-                ).executeAsList().map(CategoryStatistics::fromDb)
-            }
-            StatisticsByCategory(list, period, times)
-        }
+        return db.statisticsQueries.getStatisticsByCategory(
+            multiplier = prefs.alcoholAbvLitersToUnitMultiplier,
+            startTime = range.start.toDbTime(),
+            endTime = range.end.toDbTime()
+        ).asFlow().mapToList(Dispatchers.IO)
+            .map { list -> StatisticsByCategory(list.map(CategoryStatistics::fromDb), period, times) }
     }
 
-    suspend fun getDrinkUnitsForPeriod(
+    fun flowDrinkUnitsForPeriod(
         period: StatisticsPeriod,
         prefs: UserPreferences,
-    ): List<DrinkUnitInfo> {
+    ): Flow<List<DrinkUnitInfo>> {
         val range = period.range
-        return withContext(Dispatchers.IO) {
-            return@withContext db.transactionWithResult {
-                db.statisticsQueries.getDrinkUnitInfoForPeriod(
-                    multiplier = prefs.alcoholAbvLitersToUnitMultiplier,
-                    startTime = range.start.toDbTime(),
-                    endTime = range.end.toDbTime()
-                ).executeAsList().map(DrinkUnitInfo::fromDb)
-            }
-        }
+        return db.statisticsQueries.getDrinkUnitInfoForPeriod(
+            multiplier = prefs.alcoholAbvLitersToUnitMultiplier,
+            startTime = range.start.toDbTime(),
+            endTime = range.end.toDbTime()
+        ).asFlow().mapToList(Dispatchers.IO)
+            .map { list -> list.map(DrinkUnitInfo::fromDb) }
     }
 
     val operations = DrinkOperations(db)
