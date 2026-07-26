@@ -6,8 +6,8 @@ android-compileSdk = "36"
 # Current KMP template default baseline (java.time needs 26+, so no desugaring either way)
 android-minSdk = "28"
 android-targetSdk = "36"
-# Wear OS is pinned lower than the phone app (Wear requirement, see f73da6f)
-wear-targetSdk = "34"
+# Wear OS target may trail the phone app when Wear platform releases lag
+wear-targetSdk = "36"
 androidx-activity = "1.13.0"
 androidx-datastore = "1.1.7"
 # Pinned to beta01: later 2.11.x map to androidx lifecycle builds that demand
