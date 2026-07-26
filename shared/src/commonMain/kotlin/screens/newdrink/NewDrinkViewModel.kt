@@ -14,6 +14,7 @@ import fi.tuska.beerclock.drinks.DrinkService
 import fi.tuska.beerclock.drinks.drinkDef
 import fi.tuska.beerclock.events.DrinkRecordAddedEvent
 import fi.tuska.beerclock.events.EventBus
+import fi.tuska.beerclock.events.EventObserver
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.logging.getLogger
@@ -50,6 +51,23 @@ class NewDrinkViewModel(
         // The library ViewModel is a manually-constructed child, so no store
         // clears it; stop its coroutines with this ViewModel
         libraryVm.viewModelScope.cancel()
+    }
+
+    /**
+     * Set when a drink record is added — from this screen's list or from the
+     * add-drink editor pushed on top. The screen closes itself when it sees
+     * this. Observed here rather than in the screen because the screen is not
+     * composed while the editor is topmost: a composition-scoped collector
+     * would miss the event, but this ViewModel lives as long as the entry is
+     * on the back stack.
+     */
+    var drinkRecorded by mutableStateOf(false)
+        private set
+
+    init {
+        EventObserver(viewModelScope).observeEventsOfType<DrinkRecordAddedEvent> {
+            drinkRecorded = true
+        }
     }
 
     var searchQuery by mutableStateOf("")

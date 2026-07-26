@@ -14,21 +14,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.viewmodel.compose.viewModel
-import fi.tuska.beerclock.di.koinGet
 import fi.tuska.beerclock.drinks.DrinkInfo
-import fi.tuska.beerclock.events.DrinkRecordAddedEvent
-import fi.tuska.beerclock.events.EventBus
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.localization.Strings
 import fi.tuska.beerclock.screens.Destination
 import fi.tuska.beerclock.screens.LocalNavigator
 import fi.tuska.beerclock.ui.composables.SwipeControl
 import fi.tuska.beerclock.ui.layout.MainLayout
-import kotlinx.coroutines.flow.filterIsInstance
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,12 +34,12 @@ fun NewDrinkSearchScreen(destination: Destination.NewDrinkSearch) {
     val searchResults by vm.searchResults.collectAsState()
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    // Close this screen when a drink is recorded (only while it is topmost:
-    // when the add-drink editor is open on top, this effect is not composed,
-    // and the editor closes just itself — same behavior as before)
-    val eventBus = remember { koinGet<EventBus>() }
-    LaunchedEffect(Unit) {
-        eventBus.events.filterIsInstance<DrinkRecordAddedEvent>().collect {
+    // Close this screen when a drink has been recorded — directly from the
+    // list, or via the add-drink editor pushed on top. The flag lives in the
+    // ViewModel: this screen is not composed while the editor is topmost, so
+    // the pop runs when this next composes (right after the editor pops)
+    if (vm.drinkRecorded) {
+        LaunchedEffect(Unit) {
             navigator.pop()
         }
     }
