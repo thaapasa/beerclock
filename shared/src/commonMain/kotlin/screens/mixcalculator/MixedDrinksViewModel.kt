@@ -20,8 +20,8 @@ import fi.tuska.beerclock.ui.composables.SnackbarViewModel
 import fi.tuska.beerclock.ui.composables.launch
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
+import kotlin.random.Random
 
 private val logger = getLogger("MixedDrinksVM")
 
@@ -34,16 +34,18 @@ class MixedDrinksViewModel(
     var openedMix by mutableStateOf<MixedDrinkInfo?>(null)
         private set
 
+    /** Marks this instance as the opener in the editor destinations it pushes. */
+    private val requestToken = Random.nextLong().toString(16)
+
     init {
         // saveToLibrary defers the actual insert to the CreateDrinkInfo
         // editor; the result coming back here is how this screen learns the
         // save happened and shows the undo snackbar
         launch {
-            editResults.results.filterNotNull().collect { result ->
+            editResults.consume(requestToken) { result ->
                 if (result is LibraryEditResult.Added) {
                     showDrinkAdded(result.drink)
                 }
-                editResults.clear(result)
             }
         }
     }
@@ -85,7 +87,7 @@ class MixedDrinksViewModel(
         closeDialog()
         launch {
             val mix = mixService.getDrinkMix(mixId)
-            open(Destination.CreateDrinkInfo(proto = mix.asDrinkInfo()))
+            open(Destination.CreateDrinkInfo(requester = requestToken, proto = mix.asDrinkInfo()))
         }
     }
 

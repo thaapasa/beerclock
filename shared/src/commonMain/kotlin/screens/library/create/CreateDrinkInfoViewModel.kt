@@ -10,6 +10,7 @@ import fi.tuska.beerclock.screens.library.LibraryEditResults
 private val logger = getLogger("NewDrinkScreen")
 
 class CreateDrinkInfoViewModel(
+    private val requester: String,
     proto: BasicDrinkInfo? = null,
     private val editResults: LibraryEditResults = koinGet(),
 ) : DrinkEditorViewModel() {
@@ -23,7 +24,7 @@ class CreateDrinkInfoViewModel(
             val newDrink = toSaveDetails()
             logger.info("Adding new drink info to database: $newDrink")
             val created = drinkService.insertDrinkInfo(newDrink)
-            editResults.post(LibraryEditResult.Added(created))
+            editResults.post(LibraryEditResult.Added(requester, created))
             onDone()
         }
     }

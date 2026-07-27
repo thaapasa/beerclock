@@ -91,10 +91,18 @@ sealed interface Destination : NavKey {
     data class DrinkLibrary(val initialCategory: Category? = null) : Destination
 
     @Serializable
-    data class CreateDrinkInfo(val proto: BasicDrinkInfo? = null) : Destination
+    data class CreateDrinkInfo(
+        /** [LibraryEditResults] token of the opener; the save result carries it back. */
+        val requester: String,
+        val proto: BasicDrinkInfo? = null,
+    ) : Destination
 
     @Serializable
-    data class EditDrinkInfo(val drink: DrinkInfo) : Destination
+    data class EditDrinkInfo(
+        val drink: DrinkInfo,
+        /** [LibraryEditResults] token of the opener; the save result carries it back. */
+        val requester: String,
+    ) : Destination
 
     @Serializable
     data class MixedDrinkEditor(val proto: MixedDrink? = null) : Destination

@@ -22,13 +22,14 @@ import fi.tuska.beerclock.logging.getLogger
 import fi.tuska.beerclock.screens.Destination
 import fi.tuska.beerclock.screens.newdrink.TextListInfo
 import fi.tuska.beerclock.ui.composables.SnackbarViewModel
+import fi.tuska.beerclock.ui.composables.isItemFullyVisible
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlin.random.Random
 import fi.tuska.beerclock.ui.composables.launch
 import kotlin.time.Clock
 
@@ -47,18 +48,20 @@ class DrinkLibraryViewModel(
     private var viewingDrink by mutableStateOf<DrinkInfo?>(null)
     private var scrollToItemId by mutableStateOf<Long?>(null)
 
+    /** Marks this instance as the opener in the editor destinations it pushes. */
+    private val requestToken = Random.nextLong().toString(16)
+
     init {
-        // Result from a pushed drink info editor: jump to the saved drink's
-        // category and scroll to it (this ViewModel survives beneath the
-        // editor destination)
+        // Result from a drink info editor this instance pushed: jump to the
+        // saved drink's category and scroll to it (this ViewModel survives
+        // beneath the editor destination)
         launch {
-            editResults.results.filterNotNull().collect { result ->
+            editResults.consume(requestToken) { result ->
                 selectedCategory = result.drink.category
                 scrollToItemId = result.drink.id
                 if (result is LibraryEditResult.Added) {
                     showDrinkAdded(result.drink)
                 }
-                editResults.clear(result)
             }
         }
     }
@@ -101,12 +104,7 @@ class DrinkLibraryViewModel(
             // the restored list has not measured yet, and an empty layoutInfo
             // would make a perfectly visible item look off-screen
             snapshotFlow { state.layoutInfo.visibleItemsInfo }.first { it.isNotEmpty() }
-            val info = state.layoutInfo
-            val visible = info.visibleItemsInfo.firstOrNull { it.key == resultList[index].key }
-            val fullyVisible = visible != null &&
-                visible.offset >= info.viewportStartOffset &&
-                visible.offset + visible.size <= info.viewportEndOffset
-            if (!fullyVisible) {
+            if (!state.layoutInfo.isItemFullyVisible(resultList[index].key)) {
                 logger.info("Scrolling to item $scrollId at index $index (+1)")
                 // +1 because the list has a header row before the results
                 state.animateScrollToItem(index + 1)
@@ -147,7 +145,12 @@ class DrinkLibraryViewModel(
     fun addNewDrink(open: (Destination) -> Unit) {
         this.viewingDrink = null
         logger.info("Adding new drink")
-        open(Destination.CreateDrinkInfo(proto = selectedCategory?.toBasicDrinkInfo()))
+        open(
+            Destination.CreateDrinkInfo(
+                requester = requestToken,
+                proto = selectedCategory?.toBasicDrinkInfo(),
+            )
+        )
     }
 
     fun viewDrink(drink: DrinkInfo) {
@@ -157,7 +160,7 @@ class DrinkLibraryViewModel(
     fun editDrink(drink: DrinkInfo, open: (Destination) -> Unit) {
         logger.info("Editing drink $drink")
         this.viewingDrink = null
-        open(Destination.EditDrinkInfo(drink))
+        open(Destination.EditDrinkInfo(drink, requester = requestToken))
     }
 
     fun deleteDrink(drink: DrinkInfo) {

@@ -11,6 +11,7 @@ private val logger = getLogger("NewDrinkScreen")
 
 class EditDrinkInfoViewModel(
     val drink: DrinkInfo,
+    private val requester: String,
     private val editResults: LibraryEditResults = koinGet(),
 ) : DrinkEditorViewModel() {
 
@@ -23,7 +24,7 @@ class EditDrinkInfoViewModel(
             val modifiedDrink = toSaveDetails()
             logger.info("Updating drink info ${drink.id} to database: $modifiedDrink")
             val updated = drinkService.updateDrinkInfo(drink.id, modifiedDrink)
-            editResults.post(LibraryEditResult.Updated(updated))
+            editResults.post(LibraryEditResult.Updated(requester, updated))
             onDone()
         }
     }

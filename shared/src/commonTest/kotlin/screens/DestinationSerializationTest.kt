@@ -121,11 +121,12 @@ class DestinationSerializationTest {
     fun shouldSerializeEditDrinkInfoDestination() {
         val original = DrinkInfo(id = 14, info = testDrink)
         val restored = roundTrip(
-            Destination.EditDrinkInfo(original)
+            Destination.EditDrinkInfo(original, requester = "abc123")
         ) as Destination.EditDrinkInfo
         assertEquals(14, restored.drink.id)
         assertEquals(testDrink.name, restored.drink.name)
         assertEquals(original, restored.drink)
+        assertEquals("abc123", restored.requester)
     }
 
     @Test
@@ -144,9 +145,10 @@ class DestinationSerializationTest {
 
     @Test
     fun shouldSerializeCreateDrinkInfoDestination() {
-        val restored = roundTrip(Destination.CreateDrinkInfo(proto = testDrink))
+        val restored = roundTrip(Destination.CreateDrinkInfo(requester = "abc123", proto = testDrink))
             as Destination.CreateDrinkInfo
         assertEquals(testDrink, restored.proto)
+        assertEquals("abc123", restored.requester)
     }
 
     @Test

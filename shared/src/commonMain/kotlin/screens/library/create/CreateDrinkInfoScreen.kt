@@ -15,7 +15,7 @@ import fi.tuska.beerclock.screens.drinks.editor.DrinkEditor
 @Composable
 fun CreateDrinkInfoScreen(destination: Destination.CreateDrinkInfo) {
     val navigator = LocalNavigator.current
-    val vm = viewModel { CreateDrinkInfoViewModel(destination.proto) }
+    val vm = viewModel { CreateDrinkInfoViewModel(destination.requester, destination.proto) }
     val strings = Strings.get()
 
     DrinkDialogLayout(title = strings.library.newDrinkTitle, saveButton = { modifier ->
