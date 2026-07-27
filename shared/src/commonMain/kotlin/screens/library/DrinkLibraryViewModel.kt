@@ -70,6 +70,11 @@ class DrinkLibraryViewModel(
         )
     }
 
+    // Lazily, not WhileSubscribed: the screen is not composed while an editor
+    // is pushed on top, and ScrollToEventItem consumes its scroll target
+    // against the first list it sees on return — with a timed-out shared
+    // flow that was the stale pre-edit list, scrolling to the item's old
+    // position (and a renamed/recategorized item's index had changed)
     val libraryResults: StateFlow<List<DrinkInfo>> =
         snapshotFlow { selectedCategory }
             .flatMapLatest {
@@ -77,7 +82,7 @@ class DrinkLibraryViewModel(
             }.stateIn(
                 scope = viewModelScope,
                 initialValue = listOf(),
-                started = SharingStarted.WhileSubscribed(5_000)
+                started = SharingStarted.Lazily
             )
 
     @Composable
@@ -91,7 +96,7 @@ class DrinkLibraryViewModel(
             if (scrollId != null) {
                 val index = resultList.indexOfFirst { it.id == scrollId }
                 if (index >= 0) {
-                    logger.info("Scrolling to item $scrollId at index $scrollId (+1)")
+                    logger.info("Scrolling to item $scrollId at index $index (+1)")
                     // +1 because the list has a header row before the results
                     state.scrollToItem(index + 1)
                     scrollToItemId = null
