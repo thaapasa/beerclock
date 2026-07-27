@@ -22,6 +22,11 @@ import kotlinx.serialization.modules.subclass
  * process death. Every subclass must be registered in the polymorphic
  * serializers module below — destination keys are serialized through the
  * NavKey base type, and iOS has no reflection-based fallback.
+ *
+ * Saved state can outlive an app update (task restored from recents after
+ * the package was replaced), so a field added to an existing destination
+ * must have a default value — decoding pre-update state would otherwise
+ * crash on the missing field.
  */
 @Serializable
 sealed interface Destination : NavKey {
@@ -92,16 +97,20 @@ sealed interface Destination : NavKey {
 
     @Serializable
     data class CreateDrinkInfo(
-        /** [LibraryEditResults] token of the opener; the save result carries it back. */
-        val requester: String,
+        /**
+         * [LibraryEditResults] token of the opener; the save result carries it
+         * back. Defaulted only for decode tolerance (see class comment) — a
+         * restored "" matches no live consumer and the result goes unhandled.
+         */
+        val requester: String = "",
         val proto: BasicDrinkInfo? = null,
     ) : Destination
 
     @Serializable
     data class EditDrinkInfo(
         val drink: DrinkInfo,
-        /** [LibraryEditResults] token of the opener; the save result carries it back. */
-        val requester: String,
+        /** [LibraryEditResults] token of the opener; see [CreateDrinkInfo.requester]. */
+        val requester: String = "",
     ) : Destination
 
     @Serializable
