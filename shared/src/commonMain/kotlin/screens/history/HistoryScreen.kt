@@ -85,9 +85,7 @@ fun HistoryScreen(destination: Destination.History) {
             }
             BacStatusCard(vm, modifier = Modifier.padding(top = 16.dp))
             val bacStatus by vm.bacStatus.collectAsState()
-            bacStatus?.let {
-                DailyBacGraph(bac = it, modifier = Modifier.padding(top = 16.dp))
-            }
+            DailyBacGraph(bac = bacStatus, modifier = Modifier.padding(top = 16.dp))
             val drinks by vm.drinks.collectAsState()
             DrinkList(
                 drinks.valueOrNull() ?: listOf(),

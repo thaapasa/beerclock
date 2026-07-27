@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import fi.tuska.beerclock.bac.BacGraphData
 import fi.tuska.beerclock.bac.BacStatus
 import fi.tuska.beerclock.graphs.XYGraph
 import fi.tuska.beerclock.images.AppIcon
@@ -24,19 +26,25 @@ import kotlin.time.Clock
 import kotlin.time.Instant
 
 
+/**
+ * BAC graph for one day. A null [bac] (data still loading) renders the same
+ * card with empty axes so the layout doesn't jump when the data arrives.
+ */
 @Composable
 fun DailyBacGraph(
-    bac: BacStatus,
+    bac: BacStatus?,
     now: Instant = Clock.System.now(),
     modifier: Modifier = Modifier,
 ) {
-    val graph = bac.graphData
+    val graph = bac?.graphData ?: remember { BacGraphData(listOf()) }
     Card(modifier = modifier.fillMaxWidth().height(280.dp)) {
         XYGraph(graph = graph.graphDef(), modifier = Modifier.padding(4.dp), showYGridLines = true)
         {
-            DaySeparator(this, graph.toGraphX(ZeroHour) + 24f, graph.maxY)
-            DrivingLimit(this, bac.drivingLimitBac().toFloat(), maxX = 24f, maxY = graph.maxY)
-            graph.BacAreaPlot(this, now)
+            if (bac != null) {
+                DaySeparator(this, graph.toGraphX(ZeroHour) + 24f, graph.maxY)
+                DrivingLimit(this, bac.drivingLimitBac().toFloat(), maxX = 24f, maxY = graph.maxY)
+                graph.BacAreaPlot(this, now)
+            }
         }
     }
 }
