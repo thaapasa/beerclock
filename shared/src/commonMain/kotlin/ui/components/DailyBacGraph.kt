@@ -17,7 +17,7 @@ import fi.tuska.beerclock.bac.BacStatus
 import fi.tuska.beerclock.graphs.XYGraph
 import fi.tuska.beerclock.images.AppIcon
 import fi.tuska.beerclock.util.ZeroHour
-import io.github.koalaplot.core.line.LinePlot
+import io.github.koalaplot.core.line.LinePlot2
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.xygraph.HorizontalLineAnnotation
 import io.github.koalaplot.core.xygraph.Point
@@ -52,7 +52,7 @@ fun DailyBacGraph(
 
 @Composable
 fun DaySeparator(scope: XYGraphScope<Float, Float>, x: Float, maxY: Float) {
-    scope.LinePlot(
+    scope.LinePlot2(
         data = listOf(Point(x, 0.0f), Point(x, maxY * 0.9f)),
         lineStyle = LineStyle(
             brush = SolidColor(MaterialTheme.colorScheme.onSurfaceVariant),
@@ -60,7 +60,7 @@ fun DaySeparator(scope: XYGraphScope<Float, Float>, x: Float, maxY: Float) {
             alpha = 0.5f
         ),
     )
-    scope.LinePlot(
+    scope.LinePlot2(
         data = listOf(Point(x, maxY * 0.95f)),
         symbol = {
             AppIcon.MOON.icon(
@@ -82,7 +82,7 @@ fun DrivingLimit(scope: XYGraphScope<Float, Float>, yPos: Float, maxX: Float, ma
             alpha = 0.8f
         ),
     )
-    scope.LinePlot(
+    scope.LinePlot2(
         data = listOf(Point(maxX - 0.7f, yPos + yOffs)),
         symbol = {
             AppIcon.CAR.icon(

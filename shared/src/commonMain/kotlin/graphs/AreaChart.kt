@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import io.github.koalaplot.core.line.AreaBaseline
-import io.github.koalaplot.core.line.AreaPlot
+import io.github.koalaplot.core.line.AreaPlot2
 import io.github.koalaplot.core.style.AreaStyle
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.xygraph.Point
@@ -18,7 +18,7 @@ fun XYGraphScope<Float, Float>.AreaPlot(
     color: Color = MaterialTheme.colorScheme.primary,
     alpha: Float = 1f,
 ) {
-    AreaPlot(
+    AreaPlot2(
         data = data,
         lineStyle = LineStyle(
             brush = SolidColor(color),
@@ -29,6 +29,6 @@ fun XYGraphScope<Float, Float>.AreaPlot(
             brush = SolidColor(color),
             alpha = alpha * 0.66f
         ),
-        areaBaseline = AreaBaseline.ConstantLine(0f)
+        areaBaseline = AreaBaseline.HorizontalLine(0f)
     )
 }

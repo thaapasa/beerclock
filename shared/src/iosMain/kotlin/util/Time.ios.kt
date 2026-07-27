@@ -2,6 +2,7 @@ package fi.tuska.beerclock.util
 
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.number
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarUnitWeekOfYear
 import platform.Foundation.NSCalendarUnitYearForWeekOfYear
@@ -12,8 +13,8 @@ actual fun LocalDate.toWeekOfYear(): WeekOfYear {
     val date = this
     val components = NSDateComponents().apply {
         year = date.year.toLong()
-        month = date.monthNumber.toLong()
-        day = date.dayOfMonth.toLong()
+        month = date.month.number.toLong()
+        day = date.day.toLong()
     }
     val nsDate = calendar.dateFromComponents(components)!!
     val weekOfYear = calendar.component(NSCalendarUnitWeekOfYear, nsDate).toInt()
