@@ -23,7 +23,7 @@ how the project was setup.
 
 <p align="center" width="100%">
 <img src="screenshot-main.png" alt="App main screen" width="240" style="padding-right: 8px;"/>
-<img src="screenshot-history.png" alt="Drink history" width="240" style="padding-right: 8px;" />
+<img src="screenshot-drink-details.png" alt="Drink details" width="240" style="padding-right: 8px;" />
 <img src="screenshot-statistics.png" alt="Statistics" width="240" /><br />
 </p>
 
