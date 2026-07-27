@@ -26,6 +26,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import fi.tuska.beerclock.ui.composables.launch
@@ -93,15 +94,24 @@ class DrinkLibraryViewModel(
         // the results have been loaded, and keep trying to scroll until a matching event
         // has been found.
         LaunchedEffect(scrollId, resultList) {
-            if (scrollId != null) {
-                val index = resultList.indexOfFirst { it.id == scrollId }
-                if (index >= 0) {
-                    logger.info("Scrolling to item $scrollId at index $index (+1)")
-                    // +1 because the list has a header row before the results
-                    state.scrollToItem(index + 1)
-                    scrollToItemId = null
-                }
+            if (scrollId == null) return@LaunchedEffect
+            val index = resultList.indexOfFirst { it.id == scrollId }
+            if (index < 0) return@LaunchedEffect
+            // Wait for a layout pass: right after returning from the editor
+            // the restored list has not measured yet, and an empty layoutInfo
+            // would make a perfectly visible item look off-screen
+            snapshotFlow { state.layoutInfo.visibleItemsInfo }.first { it.isNotEmpty() }
+            val info = state.layoutInfo
+            val visible = info.visibleItemsInfo.firstOrNull { it.key == resultList[index].key }
+            val fullyVisible = visible != null &&
+                visible.offset >= info.viewportStartOffset &&
+                visible.offset + visible.size <= info.viewportEndOffset
+            if (!fullyVisible) {
+                logger.info("Scrolling to item $scrollId at index $index (+1)")
+                // +1 because the list has a header row before the results
+                state.animateScrollToItem(index + 1)
             }
+            scrollToItemId = null
         }
     }
 
