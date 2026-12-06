@@ -17,6 +17,9 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 
+.mcp.json
+*.local.toml
+
 /*.db
 /composeApp/release
 /wearOs/release
