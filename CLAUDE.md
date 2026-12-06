@@ -138,3 +138,8 @@ in sync.
   Compose Multiplatform/Gradle build errors (JDK mismatch, cleaning, etc.)
 - When updating Compose Multiplatform/Kotlin versions, check the compatibility notes
   linked in `README.md`.
+
+## Design
+
+The UI design is a Brilliant project in `design/Kaljakello/`. See `design/Kaljakello/README.md` for
+its structure and for how it maps to the code. Code reviews skip `design/`.
