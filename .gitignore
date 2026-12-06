@@ -19,6 +19,7 @@ captures
 
 .mcp.json
 *.local.toml
+.claude/*.local.json
 
 /*.db
 /composeApp/release
